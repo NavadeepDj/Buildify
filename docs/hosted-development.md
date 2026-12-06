@@ -11,8 +11,9 @@ applied migration, configured sender, and real two-device verification are still
 required. Adding these files does not provision Supabase or prove Gmail delivery.
 
 This first slice uses email/password plus email codes. Native confirmation
-deep links, password recovery, legacy-project ownership migration, cloud device
-registration, subscriptions, and remote management remain separate tasks. The
+deep links, password recovery, legacy-project ownership migration, subscriptions,
+and remote management remain separate tasks. Device registration is available
+through the Android development pilot below. The
 legacy local authentication UI/service is retained for migration/reference tests;
 the application entry point uses hosted authentication and never falls back to
 checking a local password. Local hosting is available without a cloud login.
@@ -216,4 +217,28 @@ References: [Flutter signup](https://supabase.com/docs/reference/dart/auth-signu
 [email templates](https://supabase.com/docs/guides/auth/auth-email-templates),
 [SMTP](https://supabase.com/docs/guides/auth/auth-smtp),
 [environment workflow](https://supabase.com/docs/guides/deployment/managing-environments).
+
+## Android device enrollment pilot
+
+The development pilot enrolls the Android installation signed in as the
+configured pilot owner. It uses the management API separately from mobile
+catalog sync. A pilot credential can verify its own device identity.
+
+The private management checkout contains the matching migration and deployment
+steps in `docs/device-enrollment-pilot.md`. Build the opted-in Android app:
+
+```powershell
+flutter build apk --debug --dart-define-from-file=config/supabase.development.json --dart-define=DEVICE_ENROLLMENT_PILOT=true
+```
+
+On the second phone, sign in to the verified development account and open
+**Your account → Device enrollment**. Name the device and select **Register
+this device**. Wait for the server to verify the saved credential. Fully close
+and reopen the app, then select **Verify device** to check the same registration
+after process restart. Use **Revoke registration** when the test is over.
+
+The pilot runs on Android and covers enrollment and credential verification.
+Project ownership, heartbeat and remote start/stop are separate milestones.
+See the [frontend handoff](device-enrollment-frontend.md) for the API scope,
+implementation entry points, and UI acceptance criteria.
 

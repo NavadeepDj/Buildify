@@ -43,6 +43,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        DeviceEnrollmentStorage(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         voiceCalls = VoiceCallViewFactory(this, flutterEngine.dartExecutor.binaryMessenger)
         flutterEngine.platformViewsController.registry.registerViewFactory("buildify.ai/voice-call", voiceCalls!!)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "buildify.ai/voice-microphone")

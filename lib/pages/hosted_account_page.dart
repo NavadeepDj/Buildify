@@ -8,6 +8,7 @@ import '../providers/hosted_account_provider.dart';
 import '../providers/management_account_provider.dart';
 import '../services/hosted_account_service.dart';
 import '../widgets/buildify_logo.dart';
+import '../widgets/device_enrollment_panel.dart';
 import '../widgets/management_account_panel.dart';
 
 /// Cloud account UI. Legacy SQLite accounts remain separate during migration.
@@ -747,6 +748,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
             account.email,
             style: caption.copyWith(color: Colors.white, fontSize: 14),
           ),
+          DeviceEnrollmentPanel(owner: account.id),
           const SizedBox(height: 16),
           const Text(
             'Signing out ends this account session. It does not delete or stop local projects.',
