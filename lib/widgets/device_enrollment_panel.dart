@@ -59,6 +59,7 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
     widget.owner,
   );
   bool _busy = false;
+  bool _revoking = false;
   bool _verified = false;
   bool _failed = false;
   String? _message;
@@ -73,6 +74,7 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
     if (_busy) return;
     setState(() {
       _busy = true;
+      _revoking = revoke;
       _message = null;
       _failed = false;
     });
@@ -95,6 +97,7 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
     if (!mounted) return;
     setState(() {
       _busy = false;
+      _revoking = false;
       _message = message;
       _failed = !succeeded;
       _verified = succeeded && !revoke;
@@ -153,7 +156,7 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
                   onPressed: enabled ? () => _run(revoke: false) : null,
                   child: Text(switch (snapshot.data) {
                     LocalDeviceEnrollment.saved =>
-                      _busy ? 'Verifying…' : 'Verify device',
+                      _busy && !_revoking ? 'Verifying…' : 'Verify device',
                     LocalDeviceEnrollment.pending =>
                       _busy ? 'Retrying…' : 'Retry registration',
                     _ => _busy ? 'Registering…' : 'Register this device',
@@ -162,7 +165,9 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
                 if (saved)
                   TextButton(
                     onPressed: enabled ? () => _run(revoke: true) : null,
-                    child: const Text('Revoke registration'),
+                    child: Text(
+                      _revoking ? 'Revoking…' : 'Revoke registration',
+                    ),
                   ),
               ],
             ),

@@ -108,4 +108,59 @@ void main() {
       );
     },
   );
+
+  testWidgets('failed registration keeps the pending record and offers retry', (
+    tester,
+  ) async {
+    final service = _Service();
+    service.action = Completer<String>();
+    await tester.pumpWidget(panel(service));
+    await tester.pumpAndSettle();
+    expect(find.text('Register this device'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'My phone');
+    await tester.tap(find.text('Register this device'));
+    await tester.pump();
+    expect(find.text('Registering…'), findsOneWidget);
+    service.state = LocalDeviceEnrollment.pending;
+    service.action!.completeError(
+      const DeviceEnrollmentFailure(
+        'Could not reach the enrollment service. Try again.',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Could not reach the enrollment service'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry registration'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    service.action = Completer<String>()..complete('device-id');
+    await tester.tap(find.text('Retry registration'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Verified by the server'), findsOneWidget);
+  });
+
+  testWidgets('revocation changes the view only after acknowledgement', (
+    tester,
+  ) async {
+    final service = _Service()..state = LocalDeviceEnrollment.saved;
+    service.action = Completer<String>();
+    await tester.pumpWidget(panel(service));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Revoke registration'));
+    await tester.pump();
+    expect(find.text('Verify device'), findsOneWidget);
+    expect(find.text('Revoking…'), findsOneWidget);
+    expect(find.text('Register this device'), findsNothing);
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Revoking…'))
+          .onPressed,
+      isNull,
+    );
+    service.action!.complete('acknowledged');
+    await tester.pumpAndSettle();
+    expect(find.text('Register this device'), findsOneWidget);
+    expect(find.text('Device registration revoked.'), findsOneWidget);
+  });
 }
