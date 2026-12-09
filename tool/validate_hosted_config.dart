@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:buildify_flutter/services/hosted_auth_config.dart';
+import 'package:buildify_flutter/services/management_api_config.dart';
 
 void main(List<String> args) {
   try {
@@ -19,6 +20,7 @@ void main(List<String> args) {
       'SUPABASE_URL',
       'SUPABASE_PUBLISHABLE_KEY',
       'GITHUB_CLIENT_ID',
+      'MANAGEMENT_API_URL',
     };
     if (data.keys.any((key) => !allowed.contains(key)) ||
         data.values.any((value) => value is! String)) {
@@ -42,6 +44,10 @@ void main(List<String> args) {
         'The project URL and public key are required.',
       );
     }
+    ManagementApiConfig.parse(
+      data['MANAGEMENT_API_URL'] as String? ?? '',
+      config,
+    );
     stdout.writeln(
       'Public hosted configuration validated for $expectedEnvironment.',
     );
