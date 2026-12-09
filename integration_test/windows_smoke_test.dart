@@ -60,6 +60,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
       }
     }
+    final skipTour = find.text('Skip');
+    if (skipTour.evaluate().isNotEmpty) {
+      await tester.tap(skipTour);
+      for (var frame = 0; frame < 5; frame++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
     final devicesButton = find.byTooltip('Devices');
     expect(devicesButton, findsOneWidget);
     await tester.tap(devicesButton);
