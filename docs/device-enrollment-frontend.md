@@ -8,8 +8,12 @@ and [remote management UI #91](https://github.com/NavadeepDj/Buildify/issues/91)
 The development management service accepts enrollment for a configured,
 confirmed account. The Android pilot APK registered one physical phone and
 saved its credential using Android Keystore-backed encryption. The development
-database showed one active device. Server verification of the saved credential
-after a full physical app restart remains an open check.
+database showed one active device. On 2026-12-09, the pilot phone retried its
+saved pending registration after the configured account was enabled, and the
+server verified its saved credential. A full Android process stop and cold start
+preserved the local registration. After signing in again, **Verify device**
+succeeded without registering a second device. Account session restoration
+still needs investigation; the app opened at sign-in after restart.
 
 Open **Your account → Device enrollment** on an Android development build.
 See [development setup and build command](hosted-development.md#android-device-enrollment-pilot).
