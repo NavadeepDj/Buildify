@@ -23,7 +23,6 @@ try {
       throw 'Device enrollment requires the development public config with a management API URL'
     }
     if ($SkipBuild) { throw 'Build the enrollment executable before packaging it' }
-    $buildArgs += '--dart-define=DEVICE_ENROLLMENT_PILOT=true'
   }
   if (!$SkipBuild) {
     & $Flutter @buildArgs

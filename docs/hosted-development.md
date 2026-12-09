@@ -220,18 +220,18 @@ References: [Flutter signup](https://supabase.com/docs/reference/dart/auth-signu
 
 ## Android device enrollment pilot
 
-The development pilot enrolls the Android installation signed in as the
-configured pilot owner. It uses the management API separately from mobile
-catalog sync. A pilot credential can verify its own device identity.
+Enrollment is available to every confirmed account in buildify-development.
+It uses the management API separately from mobile catalog sync. An enrollment
+credential can verify its own device identity.
 
 The private management checkout contains the matching migration and deployment
-steps in `docs/device-enrollment-pilot.md`. Build the opted-in Android app:
+steps in `docs/device-enrollment-pilot.md`. Build the Android app:
 
 ```powershell
-flutter build apk --debug --dart-define-from-file=config/supabase.development.json --dart-define=DEVICE_ENROLLMENT_PILOT=true
+flutter build apk --debug --dart-define-from-file=config/supabase.development.json
 ```
 
-On the second phone, sign in to the verified development account and open
+On the second phone, sign in to a verified development account and open
 **Your account → Device enrollment**. Name the device and select **Register
 this device**. Wait for the server to verify the saved credential. Fully close
 and reopen the app, then select **Verify device** to check the same registration
