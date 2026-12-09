@@ -5,7 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SecureAuthStorage extends LocalStorage {
   const SecureAuthStorage({
     required this.projectHost,
-    this.storage = const FlutterSecureStorage(),
+    this.storage = const FlutterSecureStorage(
+      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    ),
   });
 
   final String projectHost;
@@ -28,7 +30,9 @@ class SecureAuthStorage extends LocalStorage {
 class SecurePkceStorage extends GotrueAsyncStorage {
   const SecurePkceStorage({
     required this.projectHost,
-    this.storage = const FlutterSecureStorage(),
+    this.storage = const FlutterSecureStorage(
+      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    ),
   });
   final String projectHost;
   final FlutterSecureStorage storage;
