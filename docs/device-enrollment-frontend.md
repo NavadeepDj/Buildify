@@ -1,4 +1,4 @@
-# Android device enrollment frontend handoff
+# Device enrollment frontend handoff
 
 Tracking [device enrollment #84](https://github.com/NavadeepDj/Buildify/issues/84)
 and [remote management UI #91](https://github.com/NavadeepDj/Buildify/issues/91).
@@ -9,10 +9,13 @@ The development management service accepts enrollment for a configured,
 confirmed account. The Android pilot APK registered one physical phone and
 saved its credential using Android Keystore-backed encryption. The development
 database showed one active device. Server verification of the saved credential
-after a full physical app restart remains an open check.
+after a full physical app restart remains an open Android check. The Windows
+release enrolled the PC and successfully verified its saved credential after
+a full restart. Development showed one active registration per platform.
 
-Open **Your account → Device enrollment** on an Android development build.
-See [development setup and build command](hosted-development.md#android-device-enrollment-pilot).
+Open **Your account → Device enrollment** on an Android or Windows pilot build.
+See the [Android setup](hosted-development.md#android-device-enrollment-pilot)
+and the [Windows build and restart check](windows-development.md#device-enrollment-pilot).
 Use the configured pilot account for live testing. UI development and automated
 tests should use fake responses and test accounts. The project catalog can still
 sync independently through `public.account_devices` and `public.account_projects`.
@@ -22,14 +25,15 @@ Their IDs cannot be used as management enrollment IDs.
 
 - [Hosted account page](../lib/pages/hosted_account_page.dart) mounts the pilot panel.
 - [Enrollment panel](../lib/widgets/device_enrollment_panel.dart) owns presentation.
-  It is available on Android when `DEVICE_ENROLLMENT_PILOT=true` and hosted Auth
-  and management configuration are present.
+  It is available on Android and Windows when `DEVICE_ENROLLMENT_PILOT=true`
+  and hosted Auth and management configuration are present.
 - [Enrollment service](../lib/services/device_enrollment_service.dart) handles
   local state, requests, retry, and error mapping. Keep credentials behind this
   service. Give widgets only the state and messages they need.
 - [Android credential storage](../android/app/src/main/kotlin/com/example/buildify_flutter/DeviceEnrollmentStorage.kt)
-  implements encrypted atomic storage. Keep keys and raw secrets out of the UI,
-  logs, screenshots, test recordings, and regular preferences.
+  uses Keystore-backed encrypted storage. [Windows credential storage](../windows/runner/device_enrollment_storage.cpp)
+  uses Windows Credential Manager with a separate entry per project and account.
+  Keep raw credentials out of UI, logs, screenshots, and regular preferences.
 
 ## Frontend work to pick up
 
@@ -41,7 +45,7 @@ Their IDs cannot be used as management enrollment IDs.
    enrollment ID, name, and credential. Retry that exact request after a
    timeout or lost response. Explain that the name is fixed while retrying.
 3. Keep **Verify device** available after restart. A locally saved registration
-   means the phone has a credential. Show verified status only after the server
+   means the local installation has a credential. Show verified status only after the server
    confirms that credential. Device identity verification is a point-in-time
    check. It gives no ongoing online or hosting status.
 4. Surface actionable feedback for sign-in required, account ineligible, storage
@@ -65,7 +69,7 @@ The existing Flutter service supplies the publishable gateway key. The pilot
 routes accept native app requests.
 
 - `POST /v1/devices` uses the confirmed owner's session. It accepts the
-  enrollment ID, display name, Android platform, `v1` protocol, empty capabilities
+  enrollment ID, display name, platform (`android` or `windows`), `v1` protocol, empty capabilities
   list, and the generated secret. A successful first request or identical retry
   returns HTTP 201 and device metadata.
 - `GET /v1/agent/device` verifies the saved device credential and returns the

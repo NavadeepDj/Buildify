@@ -1,6 +1,7 @@
 param(
   [string]$Flutter = 'flutter',
   [string]$PublicConfig = '',
+  [switch]$DeviceEnrollmentPilot,
   [switch]$SkipBuild
 )
 $ErrorActionPreference = 'Stop'
@@ -16,6 +17,13 @@ try {
       if ($allowed -notcontains $property.Name) { throw "Unexpected app config field: $($property.Name)" }
     }
     $buildArgs += "--dart-define-from-file=$PublicConfig"
+  }
+  if ($DeviceEnrollmentPilot) {
+    if (!$PublicConfig -or $settings.BUILDIFY_ENV -ne 'development' -or !$settings.MANAGEMENT_API_URL) {
+      throw 'Device enrollment requires the development public config with a management API URL'
+    }
+    if ($SkipBuild) { throw 'Build the enrollment executable before packaging it' }
+    $buildArgs += '--dart-define=DEVICE_ENROLLMENT_PILOT=true'
   }
   if (!$SkipBuild) {
     & $Flutter @buildArgs

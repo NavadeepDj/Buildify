@@ -5,6 +5,7 @@
 #include <string>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "device_enrollment_storage.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -27,6 +28,13 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  enrollment_storage_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(),
+          "buildify.ai/device-enrollment-storage",
+          &flutter::StandardMethodCodec::GetInstance());
+  enrollment_storage_channel_->SetMethodCallHandler(
+      HandleDeviceEnrollmentStorage);
   metrics_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       flutter_controller_->engine()->messenger(), "hostany/windows",
       &flutter::StandardMethodCodec::GetInstance());
@@ -96,6 +104,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  enrollment_storage_channel_ = nullptr;
   metrics_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;

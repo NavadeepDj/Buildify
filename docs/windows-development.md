@@ -1,8 +1,8 @@
 # Windows desktop build and test handoff
 
-The public Flutter app has a Windows x64 development build. Device registration
-(#84), remote commands and paid routing are separate features; this work does not
-implement or deploy them. The device contract remains in draft PR #117.
+The public Flutter app has a Windows x64 development build. Device enrollment
+is available through an opt-in development pilot. Remote commands and paid
+routing are separate milestones.
 
 ## Build and run
 
@@ -59,6 +59,25 @@ build/automated smoke check, not human visual or production-readiness approval.
   No project migration, files deletion or #82 claim rule is introduced here.
 - A missing Windows named-tunnel connector does not start an endless automatic
   reconnect loop; local model hosting and deliberate quick tunnels still work.
+
+## Device enrollment pilot
+
+Build the pilot with the public development configuration.
+
+```powershell
+./scripts/build-windows.ps1 -PublicConfig config/supabase.development.json -DeviceEnrollmentPilot
+```
+
+Launch `build/windows/x64/runner/Release/buildify_flutter.exe`, sign in to the
+configured development account and choose **Your account → Device enrollment →
+Register this device**. Close the app, reopen it and select **Verify device**.
+The Windows installation uses its own registration and credential under the
+same account as the Android pilot. Its credential is stored in Windows
+Credential Manager for the current Windows user on this PC.
+
+On December 9, 2026, we verified the saved credential from a fresh Windows
+release process against the hosted development management service. The account
+had separate active Android and Windows registrations.
 
 ## Verification
 

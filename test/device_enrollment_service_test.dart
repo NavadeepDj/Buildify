@@ -62,18 +62,19 @@ void main() {
         binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
   );
 
-  DeviceEnrollmentService service(MockClientHandler handler) =>
-      DeviceEnrollmentService(
-        config: ManagementApiConfig(
-          baseUri: Uri.parse(
-            'https://test.supabase.co/functions/v1/management',
-          ),
-          publicKey: 'publishable',
-        ),
-        sessions: sessions,
-        storage: channel,
-        clientFactory: () => MockClient(handler),
-      );
+  DeviceEnrollmentService service(
+    MockClientHandler handler, {
+    DeviceEnrollmentPlatform platform = DeviceEnrollmentPlatform.android,
+  }) => DeviceEnrollmentService(
+    config: ManagementApiConfig(
+      baseUri: Uri.parse('https://test.supabase.co/functions/v1/management'),
+      publicKey: 'publishable',
+    ),
+    sessions: sessions,
+    platform: platform,
+    storage: channel,
+    clientFactory: () => MockClient(handler),
+  );
 
   test(
     'a failed secure-storage read-back stops enrollment before network access',
@@ -96,81 +97,86 @@ void main() {
     },
   );
 
-  test(
-    'a lost response retries the saved credential after restart and verification uses only that credential',
-    () async {
-      String? staged;
-      var enrollments = 0;
-      Future<http.Response> handler(http.Request request) async {
-        final path = request.url.path;
-        if (path.endsWith('/v1/devices')) {
+  for (final platform in DeviceEnrollmentPlatform.values) {
+    test(
+      '${platform.name}: retry after restart preserves the saved credential',
+      () async {
+        String? staged;
+        var enrollments = 0;
+        Future<http.Response> handler(http.Request request) async {
+          final path = request.url.path;
+          if (path.endsWith('/v1/devices')) {
+            expect(request.headers['authorization'], 'Bearer owner-token');
+            expect(values, hasLength(1));
+            final entry =
+                jsonDecode(values.values.single) as Map<String, dynamic>;
+            final payload = jsonDecode(request.body) as Map<String, dynamic>;
+            expect(payload['platform'], platform.name);
+            expect(payload['credential_secret'], entry['secret']);
+            expect(payload['enrollment_id'], entry['enrollmentId']);
+            expect(payload['display_name'], 'Second phone');
+            staged ??= request.body;
+            expect(request.body, staged);
+            if (++enrollments == 1) {
+              throw const FormatException('lost response');
+            }
+            return _response(201, {
+              'id': _device,
+              'enrollment_id': entry['enrollmentId'],
+              'platform': platform.name,
+              'status': 'active',
+              'credential_version': 1,
+            });
+          }
+          if (path.endsWith('/v1/agent/device')) {
+            final entry =
+                jsonDecode(values.values.single) as Map<String, dynamic>;
+            expect(entry['deviceId'], _device);
+            expect(
+              request.headers['authorization'],
+              'Bearer hny_device_$_device.${entry['secret']}',
+            );
+            return _response(200, {
+              'id': _device,
+              'credential_version': 1,
+              'protocol_version': 'v1',
+            });
+          }
+          expect(path, endsWith('/v1/devices/$_device/revoke'));
           expect(request.headers['authorization'], 'Bearer owner-token');
-          expect(values, hasLength(1));
-          final entry =
-              jsonDecode(values.values.single) as Map<String, dynamic>;
-          final payload = jsonDecode(request.body) as Map<String, dynamic>;
-          expect(payload['credential_secret'], entry['secret']);
-          expect(payload['enrollment_id'], entry['enrollmentId']);
-          expect(payload['display_name'], 'Second phone');
-          staged ??= request.body;
-          expect(request.body, staged);
-          if (++enrollments == 1) throw const FormatException('lost response');
-          return _response(201, {
-            'id': _device,
-            'enrollment_id': entry['enrollmentId'],
-            'status': 'active',
-            'credential_version': 1,
-          });
+          return _response(200, {'id': _device, 'status': 'revoked'});
         }
-        if (path.endsWith('/v1/agent/device')) {
-          final entry =
-              jsonDecode(values.values.single) as Map<String, dynamic>;
-          expect(entry['deviceId'], _device);
-          expect(
-            request.headers['authorization'],
-            'Bearer hny_device_$_device.${entry['secret']}',
-          );
-          return _response(200, {
-            'id': _device,
-            'credential_version': 1,
-            'protocol_version': 'v1',
-          });
-        }
-        expect(path, endsWith('/v1/devices/$_device/revoke'));
-        expect(request.headers['authorization'], 'Bearer owner-token');
-        return _response(200, {'id': _device, 'status': 'revoked'});
-      }
 
-      await expectLater(
-        service(handler).verifyOrRegister(_owner, 'Second phone'),
-        throwsA(isA<DeviceEnrollmentFailure>()),
-      );
-      expect(
-        await service(handler).localState(_owner),
-        LocalDeviceEnrollment.pending,
-      );
-      expect(
-        await service(handler).verifyOrRegister(_owner, 'Ignored edit'),
-        _device,
-      );
-      expect(
-        await service(handler).localState(_owner),
-        LocalDeviceEnrollment.saved,
-      );
-      expect(await service(handler).verifyOrRegister(_owner, ''), _device);
-      expect(enrollments, 2);
-      sessions.owner = _other;
-      expect(
-        await service(handler).localState(_other),
-        LocalDeviceEnrollment.none,
-      );
-      await expectLater(
-        service(handler).verifyOrRegister(_owner, 'Second phone'),
-        throwsA(isA<DeviceEnrollmentFailure>()),
-      );
-      sessions.owner = _owner;
-      await service(handler).revoke(_owner);
-      expect(values, isEmpty);
-    },
-  );
+        DeviceEnrollmentService reopened() =>
+            service(handler, platform: platform);
+        await expectLater(
+          reopened().verifyOrRegister(_owner, 'Second phone'),
+          throwsA(isA<DeviceEnrollmentFailure>()),
+        );
+        expect(
+          await reopened().localState(_owner),
+          LocalDeviceEnrollment.pending,
+        );
+        expect(
+          await reopened().verifyOrRegister(_owner, 'Ignored edit'),
+          _device,
+        );
+        expect(
+          await reopened().localState(_owner),
+          LocalDeviceEnrollment.saved,
+        );
+        expect(await reopened().verifyOrRegister(_owner, ''), _device);
+        expect(enrollments, 2);
+        sessions.owner = _other;
+        expect(await reopened().localState(_other), LocalDeviceEnrollment.none);
+        await expectLater(
+          reopened().verifyOrRegister(_owner, 'Second phone'),
+          throwsA(isA<DeviceEnrollmentFailure>()),
+        );
+        sessions.owner = _owner;
+        await reopened().revoke(_owner);
+        expect(values, isEmpty);
+      },
+    );
+  }
 }
