@@ -12,6 +12,9 @@ running Flutter with validated public configuration.
 [Device enrollment frontend handoff](device-enrollment-frontend.md)
 covers the deployed pilot, Flutter entry points, and next UI tasks.
 
+[Remote start and stop pilot contract](api/remote-command-pilot.md) covers
+the command queue and the handoff for the Windows host and second-device UI.
+
 [HostAny delivery tracks](hostany-delivery-tracks.md) maps epic #75 to Navadeep,
 Sujith, and Harita, including issue ownership, dependencies, and file handoffs.
 
