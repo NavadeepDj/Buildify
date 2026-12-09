@@ -20,16 +20,26 @@ class DeviceEnrollmentFailure implements Exception {
 
 enum LocalDeviceEnrollment { none, pending, saved }
 
+enum DeviceEnrollmentPlatform {
+  android('Android device'),
+  windows('Windows PC');
+
+  const DeviceEnrollmentPlatform(this.defaultName);
+  final String defaultName;
+}
+
 class DeviceEnrollmentService {
   DeviceEnrollmentService({
     required this.config,
     required this.sessions,
+    required this.platform,
     this.storage = const MethodChannel('buildify.ai/device-enrollment-storage'),
     this.clientFactory = http.Client.new,
   });
 
   final ManagementApiConfig config;
   final ManagementSessionSource sessions;
+  final DeviceEnrollmentPlatform platform;
   final MethodChannel storage;
   final http.Client Function() clientFactory;
   bool _busy = false;
@@ -78,7 +88,7 @@ class DeviceEnrollmentService {
             json: {
               'enrollment_id': record.enrollmentId,
               'display_name': record.name,
-              'platform': 'android',
+              'platform': platform.name,
               'protocol_version': 'v1',
               'capabilities': <String>[],
               'credential_secret': record.secret,
@@ -88,18 +98,20 @@ class DeviceEnrollmentService {
           if (id is! String ||
               !_uuidPattern.hasMatch(id) ||
               data['enrollment_id'] != record.enrollmentId ||
+              data['platform'] != platform.name ||
               data['status'] != 'active' ||
               data['credential_version'] != 1) {
             throw _invalidResponse;
           }
           _scope(owner);
-          record = _EnrollmentRecord(
+          final bound = _EnrollmentRecord(
             record.enrollmentId,
             record.name,
             record.secret,
             id,
           );
-          await _save(scope, record);
+          await _save(scope, bound, previous: record);
+          record = bound;
         }
         _scope(owner);
         final id = record.deviceId!;
@@ -122,8 +134,8 @@ class DeviceEnrollmentService {
   Future<void> revoke(String owner) => _exclusive(() async {
     final scope = _scope(owner);
     final record = await _read(scope);
-    final id = record?.deviceId;
-    if (id == null) return;
+    if (record == null || record.deviceId == null) return;
+    final id = record.deviceId!;
     final session = await sessions.read();
     if (session == null || session.userId != owner) throw _signIn;
     _scope(owner);
@@ -134,7 +146,7 @@ class DeviceEnrollmentService {
       expected: 200,
     );
     if (data['id'] != id || data['status'] != 'revoked') throw _invalidResponse;
-    await _storage<void>('delete', scope);
+    await _storage<void>('delete', scope, expected: record.encode());
   });
 
   String _scope(String owner) {
@@ -179,22 +191,32 @@ class DeviceEnrollmentService {
     throw _storageFailure;
   }
 
-  Future<void> _save(String scope, _EnrollmentRecord record) async {
-    final value = jsonEncode({
-      'enrollmentId': record.enrollmentId,
-      'name': record.name,
-      'secret': record.secret,
-      'deviceId': record.deviceId,
-    });
-    await _storage<void>('write', scope, value: value);
+  Future<void> _save(
+    String scope,
+    _EnrollmentRecord record, {
+    _EnrollmentRecord? previous,
+  }) async {
+    final value = record.encode();
+    await _storage<void>(
+      'write',
+      scope,
+      value: value,
+      expected: previous?.encode(),
+    );
     if (await _storage<String>('read', scope) != value) throw _storageFailure;
   }
 
-  Future<T?> _storage<T>(String method, String scope, {String? value}) async {
+  Future<T?> _storage<T>(
+    String method,
+    String scope, {
+    String? value,
+    String? expected,
+  }) async {
     try {
       return await storage.invokeMethod<T>(method, {
         'scope': scope,
         if (value != null) 'value': value,
+        if (expected != null) 'expected': expected,
       });
     } catch (_) {
       throw _storageFailure;
@@ -290,6 +312,13 @@ class _EnrollmentRecord {
   final String name;
   final String secret;
   final String? deviceId;
+
+  String encode() => jsonEncode({
+    'enrollmentId': enrollmentId,
+    'name': name,
+    'secret': secret,
+    'deviceId': deviceId,
+  });
 }
 
 const _signIn = DeviceEnrollmentFailure(

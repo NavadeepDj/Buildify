@@ -9,7 +9,7 @@ Track the model-first assistant roadmap in
 project, applying the account migration, configuring verification mail, and
 running Flutter with validated public configuration.
 
-[Android device enrollment frontend handoff](device-enrollment-frontend.md)
+[Device enrollment frontend handoff](device-enrollment-frontend.md)
 covers the deployed pilot, Flutter entry points, and next UI tasks.
 
 [HostAny delivery tracks](hostany-delivery-tracks.md) maps epic #75 to Navadeep,

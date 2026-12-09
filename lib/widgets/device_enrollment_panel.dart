@@ -8,17 +8,22 @@ import '../services/device_enrollment_service.dart';
 import '../services/management_account_service.dart';
 
 final _enrollmentServiceProvider = Provider<DeviceEnrollmentService?>((ref) {
-  if (!const bool.fromEnvironment('DEVICE_ENROLLMENT_PILOT') ||
-      kIsWeb ||
-      defaultTargetPlatform != TargetPlatform.android) {
+  if (!const bool.fromEnvironment('DEVICE_ENROLLMENT_PILOT') || kIsWeb) {
     return null;
   }
+  final platform = switch (defaultTargetPlatform) {
+    TargetPlatform.android => DeviceEnrollmentPlatform.android,
+    TargetPlatform.windows => DeviceEnrollmentPlatform.windows,
+    _ => null,
+  };
+  if (platform == null) return null;
   final config = ref.watch(managementApiConfigProvider);
   final client = ref.watch(hostedClientProvider);
   if (config == null || client == null) return null;
   return DeviceEnrollmentService(
     config: config,
     sessions: SupabaseManagementSessionSource(client),
+    platform: platform,
   );
 });
 
@@ -52,7 +57,9 @@ class _EnrollmentForm extends StatefulWidget {
 }
 
 class _EnrollmentFormState extends State<_EnrollmentForm> {
-  final _name = TextEditingController(text: 'Android device');
+  late final _name = TextEditingController(
+    text: widget.service.platform.defaultName,
+  );
   late Future<LocalDeviceEnrollment> _savedDevice = widget.service.localState(
     widget.owner,
   );
