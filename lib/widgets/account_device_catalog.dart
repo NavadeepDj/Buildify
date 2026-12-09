@@ -85,14 +85,17 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
                                       Icons.smartphone_outlined,
                                     ),
                                     title: Text(item.name),
-                                    subtitle: Text(
-                                      _deviceSubtitle(
-                                        context,
-                                        item,
-                                        repeated: duplicateNames.contains((
-                                          item.platform,
-                                          item.name,
-                                        )),
+                                    subtitle: Tooltip(
+                                      message: 'Full device ID: ${item.id}',
+                                      child: Text(
+                                        _deviceSubtitle(
+                                          context,
+                                          item,
+                                          repeated: duplicateNames.contains((
+                                            item.platform,
+                                            item.name,
+                                          )),
+                                        ),
                                       ),
                                     ),
                                     trailing: Icon(
@@ -140,7 +143,9 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
     };
     final text =
         '$platform · Last synced ${_timestamp(context, device.synced)}';
-    return repeated ? '$text\nDevice ID: ${device.id}' : text;
+    final shortId =
+        device.id.length > 13 ? device.id.substring(0, 13) : device.id;
+    return repeated ? '$text\nDevice ID: $shortId' : text;
   }
 }
 

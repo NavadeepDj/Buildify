@@ -9,31 +9,23 @@ void main() {
     'distinguishes repeated names and clears selection on account change',
     (tester) async {
       final synced = DateTime.utc(2026, 12, 9, 12);
+      const first = 'e7bea941-19a0-4e96-84cd-ed13939fe98a';
+      const second = '42dc8231-324e-42dd-b721-09b4be5a3812';
       final overrides = [
         catalogDevicesProvider('owner-a').overrideWith(
           (ref) async => [
-            (
-              id: 'device-a-1',
-              name: 'V2141',
-              platform: 'android',
-              synced: synced,
-            ),
-            (
-              id: 'device-a-2',
-              name: 'V2141',
-              platform: 'android',
-              synced: synced,
-            ),
+            (id: first, name: 'V2141', platform: 'android', synced: synced),
+            (id: second, name: 'V2141', platform: 'android', synced: synced),
           ],
         ),
         catalogProjectsProvider((
           accountId: 'owner-a',
-          deviceId: 'device-a-1',
+          deviceId: first,
         )).overrideWith((ref) async => [(id: 'project-a', name: 'Private A')]),
         catalogDevicesProvider('owner-b').overrideWith(
           (ref) async => [
             (
-              id: 'device-a-1',
+              id: first,
               name: 'Other phone',
               platform: 'android',
               synced: synced,
@@ -42,7 +34,7 @@ void main() {
         ),
         catalogProjectsProvider((
           accountId: 'owner-b',
-          deviceId: 'device-a-1',
+          deviceId: first,
         )).overrideWith((ref) async => [(id: 'project-b', name: 'Private B')]),
       ];
 
@@ -60,8 +52,9 @@ void main() {
       await tester.pumpWidget(screen('owner-a'));
       await tester.pumpAndSettle();
       expect(find.text('V2141'), findsNWidgets(2));
-      expect(find.textContaining('Device ID: device-a-1'), findsOneWidget);
-      expect(find.textContaining('Device ID: device-a-2'), findsOneWidget);
+      expect(find.textContaining('Device ID: e7bea941-19a0'), findsOneWidget);
+      expect(find.textContaining('Device ID: 42dc8231-324e'), findsOneWidget);
+      expect(find.byTooltip('Full device ID: $first'), findsOneWidget);
       expect(
         find.textContaining('does not confirm that a device is online'),
         findsOneWidget,
