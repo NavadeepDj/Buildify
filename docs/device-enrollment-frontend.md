@@ -8,8 +8,10 @@ and [remote management UI #91](https://github.com/NavadeepDj/Buildify/issues/91)
 The development management service accepts enrollment for any confirmed
 development account. The Android pilot APK registered one physical phone and
 saved its credential using Android Keystore-backed encryption. The development
-database showed one active device. Server verification of the saved credential
-after a full physical app restart remains an open Android check. The Windows
+database showed one active device. On 2026-12-09, the Android phone verified
+its saved credential after a full process restart and another sign-in, without
+creating a duplicate registration. Automatic account session restoration is
+still being investigated. The Windows
 release enrolled the PC and successfully verified its saved credential after
 a full restart. Development showed one active registration per platform.
 

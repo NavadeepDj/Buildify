@@ -7,7 +7,9 @@ import '../providers/management_account_provider.dart';
 import '../services/device_enrollment_service.dart';
 import '../services/management_account_service.dart';
 
-final _enrollmentServiceProvider = Provider<DeviceEnrollmentService?>((ref) {
+final deviceEnrollmentServiceProvider = Provider<DeviceEnrollmentService?>((
+  ref,
+) {
   const environment = String.fromEnvironment(
     'BUILDIFY_ENV',
     defaultValue: 'development',
@@ -37,7 +39,7 @@ class DeviceEnrollmentPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final service = ref.watch(_enrollmentServiceProvider);
+    final service = ref.watch(deviceEnrollmentServiceProvider);
     if (service == null) return const SizedBox.shrink();
     return _EnrollmentForm(
       key: ValueKey((owner, service)),
@@ -68,6 +70,9 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
     widget.owner,
   );
   bool _busy = false;
+  bool _revoking = false;
+  bool _verified = false;
+  bool _failed = false;
   String? _message;
 
   @override
@@ -77,11 +82,15 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
   }
 
   Future<void> _run({required bool revoke}) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
+      _revoking = revoke;
       _message = null;
+      _failed = false;
     });
     String message;
+    var succeeded = false;
     try {
       if (revoke) {
         await widget.service.revoke(widget.owner);
@@ -90,6 +99,7 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
         await widget.service.verifyOrRegister(widget.owner, _name.text);
         message = 'The server verified this device’s saved credential.';
       }
+      succeeded = true;
     } on DeviceEnrollmentFailure catch (error) {
       message = error.message;
     } catch (_) {
@@ -98,7 +108,10 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
     if (!mounted) return;
     setState(() {
       _busy = false;
+      _revoking = false;
       _message = message;
+      _failed = !succeeded;
+      _verified = succeeded && !revoke;
       _savedDevice = widget.service.localState(widget.owner);
     });
   }
@@ -111,7 +124,9 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
         final saved = snapshot.data == LocalDeviceEnrollment.saved;
         final pending = snapshot.data == LocalDeviceEnrollment.pending;
         final enabled =
-            !_busy && snapshot.connectionState == ConnectionState.done;
+            !_busy &&
+            snapshot.connectionState == ConnectionState.done &&
+            !snapshot.hasError;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -120,12 +135,24 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
               'Device enrollment',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            if (snapshot.hasError)
-              const Text('Could not read the saved enrollment.')
+            if (snapshot.connectionState != ConnectionState.done)
+              const Text('Checking saved registration…')
+            else if (snapshot.hasError)
+              const Text(
+                'Secure credential storage is unavailable. Check this device and reopen the account screen.',
+              )
+            else if (saved && _verified)
+              const Text(
+                'Verified by the server in this session. This does not indicate whether the device is online.',
+              )
             else if (saved)
-              const Text('This device has a saved registration.')
+              const Text(
+                'A registration is saved on this device. Verify its credential with the server.',
+              )
             else if (pending)
-              const Text('A registration is waiting to be confirmed.')
+              const Text(
+                'Registration is saved on this device. Retry the same request to confirm it. The device name cannot change during retry.',
+              )
             else
               TextField(
                 controller: _name,
@@ -139,20 +166,35 @@ class _EnrollmentFormState extends State<_EnrollmentForm> {
                 OutlinedButton(
                   onPressed: enabled ? () => _run(revoke: false) : null,
                   child: Text(switch (snapshot.data) {
-                    LocalDeviceEnrollment.saved => 'Verify device',
-                    LocalDeviceEnrollment.pending => 'Retry registration',
-                    _ => 'Register this device',
+                    LocalDeviceEnrollment.saved =>
+                      _busy && !_revoking ? 'Verifying…' : 'Verify device',
+                    LocalDeviceEnrollment.pending =>
+                      _busy ? 'Retrying…' : 'Retry registration',
+                    _ => _busy ? 'Registering…' : 'Register this device',
                   }),
                 ),
                 if (saved)
                   TextButton(
                     onPressed: enabled ? () => _run(revoke: true) : null,
-                    child: const Text('Revoke registration'),
+                    child: Text(
+                      _revoking ? 'Revoking…' : 'Revoke registration',
+                    ),
                   ),
               ],
             ),
             if (_message != null)
-              Semantics(liveRegion: true, child: Text(_message!)),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _message!,
+                  style:
+                      _failed
+                          ? TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          )
+                          : null,
+                ),
+              ),
           ],
         );
       },

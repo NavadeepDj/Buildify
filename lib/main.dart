@@ -44,19 +44,19 @@ Future<void> main() async {
   await configureWindowsAppStorage();
   SupabaseClient? client;
   HostedAuthConfig? authConfig;
+  SecureAuthStorage? authStorage;
   String? startupMessage;
   try {
     final config = HostedAuthConfig.fromDefines();
     authConfig = config;
     if (config != null) {
+      authStorage = SecureAuthStorage(projectHost: Uri.parse(config.url).host);
       final supabase = await Supabase.initialize(
         url: config.url,
         publishableKey: config.publishableKey,
         debug: false,
         authOptions: FlutterAuthClientOptions(
-          localStorage: SecureAuthStorage(
-            projectHost: Uri.parse(config.url).host,
-          ),
+          localStorage: authStorage,
           pkceAsyncStorage: SecurePkceStorage(
             projectHost: Uri.parse(config.url).host,
           ),
@@ -86,6 +86,12 @@ Future<void> main() async {
       overrides: [
         hostedClientProvider.overrideWithValue(client),
         hostedStartupMessageProvider.overrideWithValue(startupMessage),
+        hostedSessionPersistenceProvider.overrideWithValue(
+          authStorage?.persistSession,
+        ),
+        hostedSessionRemovalProvider.overrideWithValue(
+          authStorage?.removePersistedSession,
+        ),
         managementApiConfigProvider.overrideWithValue(managementConfig),
         managementStartupMessageProvider.overrideWithValue(managementMessage),
       ],

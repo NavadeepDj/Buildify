@@ -18,6 +18,7 @@ import '../widgets/voice_overlay_visibility.dart';
 import 'deployment_page.dart';
 import 'host_project_wizard.dart';
 import 'hosted_account_page.dart';
+import 'devices_page.dart';
 import 'service_detail_page.dart';
 import '../screens/ai_server_shell.dart';
 
@@ -336,6 +337,13 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
                   key: _topBarKey,
                   horizontalPadding: horizontalPadding,
                   onReplayTour: _triggerReplayTour,
+                  onOpenRemoteManagement: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DevicesPage(),
+                      ),
+                    );
+                  },
                 ),
                 Expanded(
                   child: ListView(
@@ -448,10 +456,12 @@ class _ProjectsTopBar extends StatelessWidget {
     super.key,
     required this.horizontalPadding,
     this.onReplayTour,
+    this.onOpenRemoteManagement,
   });
 
   final double horizontalPadding;
   final VoidCallback? onReplayTour;
+  final VoidCallback? onOpenRemoteManagement;
 
   @override
   Widget build(BuildContext context) {
@@ -485,6 +495,14 @@ class _ProjectsTopBar extends StatelessWidget {
               color: _ProjectsPalette.onSurface,
             ),
             tooltip: 'Guided Tour',
+          ),
+          IconButton(
+            tooltip: 'Devices',
+            onPressed: onOpenRemoteManagement,
+            icon: const Icon(
+              Icons.devices_outlined,
+              color: _ProjectsPalette.onSurface,
+            ),
           ),
           IconButton(
             tooltip: 'Buildify account',

@@ -60,6 +60,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
       }
     }
+    final devicesButton = find.byTooltip('Devices');
+    expect(devicesButton, findsOneWidget);
+    await tester.tap(devicesButton);
+    for (var frame = 0; frame < 5; frame++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('This device'), findsOneWidget);
+    expect(find.text('Account devices'), findsOneWidget);
     expect(tester.takeException(), null);
     // Leave the app mounted for a few frames to catch delayed plugin failures.
     await tester.pump(const Duration(seconds: 2));
