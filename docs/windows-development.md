@@ -1,7 +1,7 @@
 # Windows desktop build and test handoff
 
 The public Flutter app has a Windows x64 development build. Device enrollment
-is available through an opt-in development pilot. Remote commands and paid
+is available to confirmed development accounts. Remote commands and paid
 routing are separate milestones.
 
 ## Build and run
@@ -65,11 +65,11 @@ build/automated smoke check, not human visual or production-readiness approval.
 Build the pilot with the public development configuration.
 
 ```powershell
-./scripts/build-windows.ps1 -PublicConfig config/supabase.development.json -DeviceEnrollmentPilot
+./scripts/build-windows.ps1 -PublicConfig config/supabase.development.json
 ```
 
 Launch `build/windows/x64/runner/Release/buildify_flutter.exe`, sign in to the
-configured development account and choose **Your account → Device enrollment →
+a confirmed development account and choose **Your account → Device enrollment →
 Register this device**. Close the app, reopen it and select **Verify device**.
 The Windows installation uses its own registration and credential under the
 same account as the Android pilot. Its credential is stored in Windows

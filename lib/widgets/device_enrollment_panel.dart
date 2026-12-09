@@ -8,7 +8,11 @@ import '../services/device_enrollment_service.dart';
 import '../services/management_account_service.dart';
 
 final _enrollmentServiceProvider = Provider<DeviceEnrollmentService?>((ref) {
-  if (!const bool.fromEnvironment('DEVICE_ENROLLMENT_PILOT') || kIsWeb) {
+  const environment = String.fromEnvironment(
+    'BUILDIFY_ENV',
+    defaultValue: 'development',
+  );
+  if (environment != 'development' || kIsWeb) {
     return null;
   }
   final platform = switch (defaultTargetPlatform) {

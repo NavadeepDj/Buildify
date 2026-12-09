@@ -5,8 +5,8 @@ and [remote management UI #91](https://github.com/NavadeepDj/Buildify/issues/91)
 
 ## What works today
 
-The development management service accepts enrollment for a configured,
-confirmed account. The Android pilot APK registered one physical phone and
+The development management service accepts enrollment for any confirmed
+development account. The Android pilot APK registered one physical phone and
 saved its credential using Android Keystore-backed encryption. The development
 database showed one active device. Server verification of the saved credential
 after a full physical app restart remains an open Android check. The Windows
@@ -16,7 +16,7 @@ a full restart. Development showed one active registration per platform.
 Open **Your account → Device enrollment** on an Android or Windows pilot build.
 See the [Android setup](hosted-development.md#android-device-enrollment-pilot)
 and the [Windows build and restart check](windows-development.md#device-enrollment-pilot).
-Use the configured pilot account for live testing. UI development and automated
+Use a confirmed development account for live testing. UI development and automated
 tests should use fake responses and test accounts. The project catalog can still
 sync independently through `public.account_devices` and `public.account_projects`.
 Their IDs cannot be used as management enrollment IDs.
@@ -25,8 +25,8 @@ Their IDs cannot be used as management enrollment IDs.
 
 - [Hosted account page](../lib/pages/hosted_account_page.dart) mounts the pilot panel.
 - [Enrollment panel](../lib/widgets/device_enrollment_panel.dart) owns presentation.
-  It is available on Android and Windows when `DEVICE_ENROLLMENT_PILOT=true`
-  and hosted Auth and management configuration are present.
+  It is available on Android and Windows development builds with hosted Auth
+  and management configuration.
 - [Enrollment service](../lib/services/device_enrollment_service.dart) handles
   local state, requests, retry, and error mapping. Keep credentials behind this
   service. Give widgets only the state and messages they need.

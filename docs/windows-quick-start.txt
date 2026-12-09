@@ -18,6 +18,6 @@ Visual C++ Redistributable from https://aka.ms/vs/17/release/vc_redist.x64.exe.
 The app is currently unsigned; public distribution/signing is a separate release
 step. Do not disable Windows security protections to run it.
 
-When built with the development enrollment pilot, Your account includes a
+When built with the public development configuration, Your account includes a
 Device enrollment panel. Register the PC, reopen the app, then verify the saved
 credential. Remote commands and paid branded URLs are separate milestones.
