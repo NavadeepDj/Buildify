@@ -67,7 +67,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
       }
     }
-    final devicesButton = find.byTooltip('Devices');
+    final devicesButton = find.widgetWithIcon(
+      IconButton,
+      Icons.devices_outlined,
+    );
     expect(devicesButton, findsOneWidget);
     await tester.tap(devicesButton);
     for (var frame = 0; frame < 5; frame++) {
