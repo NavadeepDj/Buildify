@@ -236,9 +236,12 @@ class DeviceEnrollmentService {
                 )
                 : _signIn;
           case 403:
+            throw const DeviceEnrollmentFailure(
+              'This account is not enabled for the device enrollment pilot. Ask the pilot backend owner to enable it.',
+            );
           case 404:
             throw const DeviceEnrollmentFailure(
-              'Device enrollment is unavailable for this account or build.',
+              'The device enrollment endpoint is unavailable in this build.',
             );
           case 409:
             throw const DeviceEnrollmentFailure(

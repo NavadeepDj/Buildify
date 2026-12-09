@@ -96,6 +96,28 @@ void main() {
     },
   );
 
+  test('pilot access and missing route give distinct feedback', () async {
+    for (final status in [403, 404]) {
+      values.clear();
+      final client = service((_) async => _response(status, {}));
+      await expectLater(
+        client.verifyOrRegister(_owner, 'Android device'),
+        throwsA(
+          isA<DeviceEnrollmentFailure>().having(
+            (error) => error.message,
+            'message',
+            contains(
+              status == 403
+                  ? 'account is not enabled'
+                  : 'endpoint is unavailable',
+            ),
+          ),
+        ),
+      );
+      expect(await client.localState(_owner), LocalDeviceEnrollment.pending);
+    }
+  });
+
   test(
     'a lost response retries the saved credential after restart and verification uses only that credential',
     () async {
