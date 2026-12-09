@@ -42,6 +42,11 @@ HTML/provider errors are never displayed or logged. User credentials are never
 added to URLs, disk caches or configuration. SDK refresh state continues using the
 existing secure auth storage configured by the app.
 
+The projects dashboard links to Devices. This page reads the existing
+owner-scoped mobile catalog for real synced phones and project names, alongside
+the current device's local projects. The management API has no device status,
+project runtime, or command routes, so remote controls are unavailable.
+
 ## Reproducible validation
 
 ```sh

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -44,8 +45,10 @@ abstract class AccountService {
 }
 
 class HostedAccountService implements AccountService {
-  HostedAccountService(this.client);
+  HostedAccountService(this.client, {this.persistSession, this.removeSession});
   final sb.SupabaseClient? client;
+  final Future<void> Function(String session)? persistSession;
+  final Future<void> Function()? removeSession;
 
   @override
   bool get isConfigured => client != null;
@@ -70,6 +73,19 @@ class HostedAccountService implements AccountService {
 
   @override
   HostedAccount? get currentAccount => _account(client?.auth.currentSession);
+
+  Future<void> _persistConfirmedSession(sb.Session? session) async {
+    if (_account(session) == null || session == null) return;
+    final persist = persistSession;
+    if (persist == null) return;
+    try {
+      await persist(jsonEncode(session.toJson()));
+    } catch (_) {
+      throw const AccountFailure(
+        'Could not securely save your sign-in on this device. Check secure storage and try again.',
+      );
+    }
+  }
 
   @override
   Stream<HostedAccount?> get accountChanges async* {
@@ -137,6 +153,7 @@ class HostedAccountService implements AccountService {
       password: password,
       data: {'display_name': name.trim()},
     );
+    await _persistConfirmedSession(response.session);
     return AccountResult(needsVerification: _account(response.session) == null);
   });
 
@@ -153,6 +170,7 @@ class HostedAccountService implements AccountService {
       if (_account(response.session) == null) {
         return const AccountResult(needsVerification: true);
       }
+      await _persistConfirmedSession(response.session);
       return const AccountResult();
     } on sb.AuthException catch (error) {
       if (error.code == 'email_not_confirmed') {
@@ -182,6 +200,7 @@ class HostedAccountService implements AccountService {
         'Verification did not establish a confirmed session. Try signing in again.',
       );
     }
+    await _persistConfirmedSession(response.session);
   });
 
   @override
@@ -193,6 +212,17 @@ class HostedAccountService implements AccountService {
   });
 
   @override
-  Future<void> signOut() =>
-      _request((auth) => auth.signOut(scope: sb.SignOutScope.local));
+  Future<void> signOut() => _request((auth) async {
+    await auth.signOut(scope: sb.SignOutScope.local);
+    final remove = removeSession;
+    if (remove != null) {
+      try {
+        await remove();
+      } catch (_) {
+        throw const AccountFailure(
+          'Could not clear the saved sign-in on this device. Check secure storage before reopening the app.',
+        );
+      }
+    }
+  });
 }
