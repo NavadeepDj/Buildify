@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/ai_server_provider.dart';
 import '../providers/hosted_account_provider.dart';
 import '../widgets/account_device_catalog.dart';
+import '../widgets/device_enrollment_panel.dart';
 import '../widgets/voice_overlay_visibility.dart';
 import 'hosted_account_page.dart';
 import 'project_detail_page.dart';
@@ -96,6 +97,15 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
                   ),
                 ),
                 const SizedBox(height: 32),
+                if (accountId != null) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: DeviceEnrollmentPanel(owner: accountId),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 Text(
                   'Account devices',
                   style: Theme.of(context).textTheme.titleLarge,

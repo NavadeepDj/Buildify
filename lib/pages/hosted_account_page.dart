@@ -8,8 +8,9 @@ import '../providers/hosted_account_provider.dart';
 import '../providers/management_account_provider.dart';
 import '../services/hosted_account_service.dart';
 import '../widgets/buildify_logo.dart';
-import '../widgets/device_enrollment_panel.dart';
+import 'devices_page.dart';
 import '../widgets/management_account_panel.dart';
+import '../widgets/voice_overlay_visibility.dart';
 
 /// Cloud account UI. Legacy SQLite accounts remain separate during migration.
 class HostedAccountPage extends ConsumerStatefulWidget {
@@ -264,7 +265,12 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
     bool showBack = false,
   }) {
     const background = Color(0xFF131312);
-    const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 24);
+    final padding = EdgeInsets.fromLTRB(
+      16,
+      24,
+      16,
+      24 + VoiceOverlayInset.bottomOf(context),
+    );
     return Scaffold(
       backgroundColor: background,
       appBar:
@@ -272,6 +278,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
               ? AppBar(
                 backgroundColor: background,
                 foregroundColor: Colors.white,
+                title: const Text('Account'),
               )
               : null,
       body: SafeArea(
@@ -748,7 +755,34 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
             account.email,
             style: caption.copyWith(color: Colors.white, fontSize: 14),
           ),
-          DeviceEnrollmentPanel(owner: account.id),
+          const SizedBox(height: 24),
+          OutlinedButton.icon(
+            onPressed:
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+                ),
+            style: OutlinedButton.styleFrom(
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Color(0xFF454543)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: const Icon(Icons.devices_outlined),
+            label: const Row(
+              children: [
+                Expanded(child: Text('Devices')),
+                Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'View synced devices and manage this device.',
+            style: caption,
+          ),
           const SizedBox(height: 16),
           const Text(
             'Signing out ends this account session. It does not delete or stop local projects.',
