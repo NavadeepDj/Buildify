@@ -16,10 +16,22 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
   String? _selected;
 
   @override
+  void didUpdateWidget(covariant AccountDeviceCatalog oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.accountId != widget.accountId) _selected = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final devices = catalogDevicesProvider(widget.accountId);
     final selection = (accountId: widget.accountId, deviceId: _selected ?? '');
     final data = ref.watch(devices);
+    final seenNames = <(String, String)>{};
+    final duplicateNames = <(String, String)>{};
+    for (final item in data.asData?.value ?? <CatalogDevice>[]) {
+      final key = (item.platform, item.name);
+      if (!seenNames.add(key)) duplicateNames.add(key);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -56,7 +68,14 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
                         'No synced phones yet. Open Buildify on a phone and sign in with this account.',
                       )
                       : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              'Only synced phones appear here. Last synced does not confirm that a device is online. Windows registrations are not shown yet.',
+                            ),
+                          ),
                           for (final item in items)
                             Card(
                               child: Column(
@@ -66,8 +85,18 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
                                       Icons.smartphone_outlined,
                                     ),
                                     title: Text(item.name),
-                                    subtitle: Text(
-                                      '${item.platform == 'ios' ? 'iOS' : 'Android'} · Last synced ${_timestamp(context, item.synced)}',
+                                    subtitle: Tooltip(
+                                      message: 'Full device ID: ${item.id}',
+                                      child: Text(
+                                        _deviceSubtitle(
+                                          context,
+                                          item,
+                                          repeated: duplicateNames.contains((
+                                            item.platform,
+                                            item.name,
+                                          )),
+                                        ),
+                                      ),
                                     ),
                                     trailing: Icon(
                                       item.id == _selected
@@ -100,6 +129,23 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
     final local = date.toLocal();
     final labels = MaterialLocalizations.of(context);
     return '${labels.formatCompactDate(local)}, ${labels.formatTimeOfDay(TimeOfDay.fromDateTime(local), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}';
+  }
+
+  String _deviceSubtitle(
+    BuildContext context,
+    CatalogDevice device, {
+    required bool repeated,
+  }) {
+    final platform = switch (device.platform) {
+      'android' => 'Android',
+      'ios' => 'iOS',
+      _ => device.platform,
+    };
+    final text =
+        '$platform · Last synced ${_timestamp(context, device.synced)}';
+    final shortId =
+        device.id.length > 13 ? device.id.substring(0, 13) : device.id;
+    return repeated ? '$text\nDevice ID: $shortId' : text;
   }
 }
 

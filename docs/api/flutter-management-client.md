@@ -46,6 +46,14 @@ The projects dashboard links to Devices. This page reads the existing
 owner-scoped mobile catalog for real synced phones and project names, alongside
 the current device's local projects. The management API has no device status,
 project runtime, or command routes, so remote controls are unavailable.
+The last-synced time is catalog history, not proof that a host is online. Rows
+with the same device name and platform show a short stable ID, with the full ID
+available on long press, so older installations remain distinguishable; changing
+accounts clears the expanded
+project selection. This catalog contains phones only; Windows enrollment records
+are separate and do not appear in it.
+The phone installation ID is kept in app preferences across process restarts;
+existing secure-storage IDs are migrated when present.
 
 ## Reproducible validation
 
