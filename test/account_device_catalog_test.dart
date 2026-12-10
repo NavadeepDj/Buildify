@@ -51,12 +51,16 @@ void main() {
 
       await tester.pumpWidget(screen('owner-a'));
       await tester.pumpAndSettle();
+      expect(find.text('Live connection status unavailable'), findsOneWidget);
+      expect(find.text('V2141'), findsNothing);
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
       expect(find.text('V2141'), findsNWidgets(2));
       expect(find.textContaining('Device ID: e7bea941-19a0'), findsOneWidget);
       expect(find.textContaining('Device ID: 42dc8231-324e'), findsOneWidget);
       expect(find.byTooltip('Full device ID: $first'), findsOneWidget);
       expect(
-        find.textContaining('does not confirm that a device is online'),
+        find.textContaining('not a connection or disconnection time'),
         findsOneWidget,
       );
 
@@ -68,6 +72,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Private A'), findsNothing);
       expect(find.text('Private B'), findsNothing);
+      expect(find.text('Other phone'), findsNothing);
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
       expect(find.text('Other phone'), findsOneWidget);
       expect(find.textContaining('Device ID:'), findsNothing);
       await tester.tap(find.text('Other phone'));
