@@ -14,11 +14,15 @@ class AccountDeviceCatalog extends ConsumerStatefulWidget {
 
 class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
   String? _selected;
+  bool _history = false;
 
   @override
   void didUpdateWidget(covariant AccountDeviceCatalog oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.accountId != widget.accountId) _selected = null;
+    if (oldWidget.accountId != widget.accountId) {
+      _selected = null;
+      _history = false;
+    }
   }
 
   @override
@@ -35,92 +39,133 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.refresh),
-            label: const Text('Refresh devices'),
-            onPressed:
-                data.isLoading
-                    ? null
-                    : () {
-                      ref.invalidate(devices);
-                      if (_selected != null) {
-                        ref.invalidate(catalogProjectsProvider(selection));
-                      }
-                    },
-          ),
+        SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(
+              value: false,
+              label: Text('Connected devices'),
+              icon: Icon(Icons.devices_outlined),
+            ),
+            ButtonSegment(
+              value: true,
+              label: Text('History'),
+              icon: Icon(Icons.history),
+            ),
+          ],
+          selected: {_history},
+          onSelectionChanged:
+              (selection) => setState(() {
+                _history = selection.single;
+                _selected = null;
+              }),
         ),
-        data.when(
-          skipLoadingOnRefresh: false,
-          loading:
-              () => const LinearProgressIndicator(
-                semanticsLabel: 'Loading devices',
+        const SizedBox(height: 16),
+        if (!_history)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.wifi_find_outlined),
+                  SizedBox(height: 12),
+                  Text('Live connection status unavailable'),
+                  SizedBox(height: 8),
+                  Text(
+                    'The service does not report which devices are online yet. Open History to view previously synced devices.',
+                  ),
+                ],
               ),
-          error:
-              (_, _) => const Text(
-                'Could not load devices. Check your connection and refresh.',
-              ),
-          data:
-              (items) =>
-                  items.isEmpty
-                      ? const Text(
-                        'No synced phones yet. Open Buildify on a phone and sign in with this account.',
-                      )
-                      : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 8),
-                            child: Text(
-                              'Only synced phones appear here. Last synced does not confirm that a device is online. Windows registrations are not shown yet.',
-                            ),
-                          ),
-                          for (final item in items)
-                            Card(
-                              child: Column(
-                                children: [
-                                  ListTile(
-                                    leading: const Icon(
-                                      Icons.smartphone_outlined,
-                                    ),
-                                    title: Text(item.name),
-                                    subtitle: Tooltip(
-                                      message: 'Full device ID: ${item.id}',
-                                      child: Text(
-                                        _deviceSubtitle(
-                                          context,
-                                          item,
-                                          repeated: duplicateNames.contains((
-                                            item.platform,
-                                            item.name,
-                                          )),
-                                        ),
-                                      ),
-                                    ),
-                                    trailing: Icon(
-                                      item.id == _selected
-                                          ? Icons.expand_less
-                                          : Icons.expand_more,
-                                    ),
-                                    selected: item.id == _selected,
-                                    onTap:
-                                        () => setState(
-                                          () =>
-                                              _selected =
-                                                  item.id == _selected
-                                                      ? null
-                                                      : item.id,
-                                        ),
-                                  ),
-                                  if (item.id == _selected)
-                                    _ProjectNames(selection: selection),
-                                ],
+            ),
+          ),
+        if (_history) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.refresh),
+              label: const Text('Refresh devices'),
+              onPressed:
+                  data.isLoading
+                      ? null
+                      : () {
+                        ref.invalidate(devices);
+                        if (_selected != null) {
+                          ref.invalidate(catalogProjectsProvider(selection));
+                        }
+                      },
+            ),
+          ),
+          data.when(
+            skipLoadingOnRefresh: false,
+            loading:
+                () => const LinearProgressIndicator(
+                  semanticsLabel: 'Loading devices',
+                ),
+            error:
+                (_, _) => const Text(
+                  'Could not load devices. Check your connection and refresh.',
+                ),
+            data:
+                (items) =>
+                    items.isEmpty
+                        ? const Text(
+                          'No synced phones yet. Open Buildify on a phone and sign in with this account.',
+                        )
+                        : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                'Previously synced phones. Last synced is the latest catalog update, not a connection or disconnection time. Windows registrations are not shown yet.',
                               ),
                             ),
-                        ],
-                      ),
-        ),
+                            for (final item in items)
+                              Card(
+                                child: Column(
+                                  children: [
+                                    ListTile(
+                                      leading: const Icon(
+                                        Icons.smartphone_outlined,
+                                      ),
+                                      title: Text(item.name),
+                                      subtitle: Tooltip(
+                                        message: 'Full device ID: ${item.id}',
+                                        child: Text(
+                                          _deviceSubtitle(
+                                            context,
+                                            item,
+                                            repeated: duplicateNames.contains((
+                                              item.platform,
+                                              item.name,
+                                            )),
+                                          ),
+                                        ),
+                                      ),
+                                      trailing: Icon(
+                                        item.id == _selected
+                                            ? Icons.expand_less
+                                            : Icons.expand_more,
+                                      ),
+                                      selected: item.id == _selected,
+                                      onTap:
+                                          () => setState(
+                                            () =>
+                                                _selected =
+                                                    item.id == _selected
+                                                        ? null
+                                                        : item.id,
+                                          ),
+                                    ),
+                                    if (item.id == _selected)
+                                      _ProjectNames(selection: selection),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+          ),
+        ],
       ],
     );
   }
