@@ -21,6 +21,18 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Native Desktop and Start menu shortcut checks
+        shell: pwsh
+        run: |
+          cmake -S windows/runner/tests -B build/windows-shortcut-tests -A x64
+          if ($LASTEXITCODE -ne 0) { throw 'Shortcut test configuration failed' }
+          cmake --build build/windows-shortcut-tests --config Release
+          if ($LASTEXITCODE -ne 0) { throw 'Shortcut tests failed to compile' }
+          ctest --test-dir build/windows-shortcut-tests -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw 'Shortcut tests failed' }
+      - name: Per-user Windows bundle installation checks
+        shell: pwsh
+        run: ./scripts/install-windows.test.ps1
       - run: flutter analyze
       - run: flutter test test/services/desktop_server_bridge_test.dart
       - name: Native Windows plugin and UI smoke
