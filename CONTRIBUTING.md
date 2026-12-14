@@ -20,7 +20,7 @@ described in [Windows development](docs/windows-development.md).
 - **Flutter:** use the `stable` channel. The Dart SDK constraint is in
   [`pubspec.yaml`](pubspec.yaml).
 - **Native binaries:** on-device AI needs `llama-server` (and `cloudflared` for
-  tunnels). These are **not** in the repo â€” see the README for where to place
+  tunnels). These are **not** in the repo — see the README for where to place
   them per platform. The app builds and runs the UI without them; only the
   server/tunnel features are unavailable.
 
@@ -57,7 +57,7 @@ must be green before merge.
 
 ## Reporting bugs & requesting features
 
-Use the issue templates. For **security** issues, do not open a public issue â€”
+Use the issue templates. For **security** issues, do not open a public issue —
 follow [SECURITY.md](SECURITY.md).
 
 ## License
