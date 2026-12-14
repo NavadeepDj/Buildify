@@ -14,8 +14,9 @@ final _uuidPattern = RegExp('^$_uuid\$');
 final _secretPattern = RegExp(r'^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$');
 
 class DeviceEnrollmentFailure implements Exception {
-  const DeviceEnrollmentFailure(this.message);
+  const DeviceEnrollmentFailure(this.message, {this.statusCode});
   final String message;
+  final int? statusCode;
 }
 
 enum LocalDeviceEnrollment { none, pending, saved }
@@ -43,6 +44,32 @@ class DeviceEnrollmentService {
   final MethodChannel storage;
   final http.Client Function() clientFactory;
   bool _busy = false;
+
+  /// Only an explicitly enrolled device can publish presence. Never enroll as
+  /// a side effect of opening the app or reading its device list.
+  Future<bool> heartbeat(String owner) async {
+    final scope = _scope(owner);
+    final record = await _read(scope);
+    if (record?.deviceId == null) return false;
+    _scope(owner);
+    final data = await _request(
+      'POST',
+      '/v1/agent/heartbeat',
+      'hny_device_${record!.deviceId}.${record.secret}',
+      expected: 200,
+      deviceCredential: true,
+    );
+    _scope(owner);
+    final now = DateTime.tryParse(data['server_time'] as String? ?? '');
+    final until = DateTime.tryParse(data['online_until'] as String? ?? '');
+    if (data['id'] != record.deviceId ||
+        now == null ||
+        until == null ||
+        until.difference(now).inSeconds != 90) {
+      throw _invalidResponse;
+    }
+    return true;
+  }
 
   Future<LocalDeviceEnrollment> localState(String owner) async {
     final scope = _scope(owner);
@@ -255,15 +282,18 @@ class DeviceEnrollmentService {
             throw deviceCredential
                 ? const DeviceEnrollmentFailure(
                   'The stored credential is no longer accepted. Revoke this registration to start again.',
+                  statusCode: 401,
                 )
                 : _signIn;
           case 403:
             throw const DeviceEnrollmentFailure(
               'This account is not enabled for the device enrollment pilot. Ask the pilot backend owner to enable it.',
+              statusCode: 403,
             );
           case 404:
             throw const DeviceEnrollmentFailure(
               'The device enrollment endpoint is unavailable in this build.',
+              statusCode: 404,
             );
           case 409:
             throw const DeviceEnrollmentFailure(
