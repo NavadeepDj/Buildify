@@ -14,6 +14,7 @@ import 'screens/ai_server_shell.dart';
 import 'theme/app_theme.dart';
 import 'services/app_route_observer.dart';
 import 'providers/hosted_account_provider.dart';
+import 'providers/registered_devices_provider.dart';
 import 'providers/ai_server_provider.dart';
 import 'providers/management_account_provider.dart';
 import 'services/hosted_auth_config.dart';
@@ -115,6 +116,7 @@ class BuildifyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(devicePresenceAgentProvider);
     ref.watch(_mobileCatalogSyncProvider);
     final voiceBridge = ref.watch(statusProbeProvider);
     final pendingVoiceRequests = ref.watch(pendingVoiceRequestsProvider);

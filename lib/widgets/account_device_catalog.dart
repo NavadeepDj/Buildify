@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/device_catalog_provider.dart';
+import 'registered_device_list.dart';
 
 class AccountDeviceCatalog extends ConsumerStatefulWidget {
   const AccountDeviceCatalog({super.key, required this.accountId});
@@ -60,24 +61,11 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
               }),
         ),
         const SizedBox(height: 16),
-        if (!_history)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.wifi_find_outlined),
-                  SizedBox(height: 12),
-                  Text('Live connection status unavailable'),
-                  SizedBox(height: 8),
-                  Text(
-                    'The service does not report which devices are online yet. Open History to view previously synced devices.',
-                  ),
-                ],
-              ),
-            ),
-          ),
+        RegisteredDeviceList(
+          key: ValueKey(widget.accountId),
+          owner: widget.accountId,
+          history: _history,
+        ),
         if (_history) ...[
           Align(
             alignment: Alignment.centerLeft,
@@ -117,7 +105,7 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
                             const Padding(
                               padding: EdgeInsets.only(bottom: 8),
                               child: Text(
-                                'Previously synced phones. Last synced is the latest catalog update, not a connection or disconnection time. Windows registrations are not shown yet.',
+                                'Legacy phone project catalog. Last synced is a catalog update, not a connection or disconnection time. Registered Android and Windows devices appear above.',
                               ),
                             ),
                             for (final item in items)
