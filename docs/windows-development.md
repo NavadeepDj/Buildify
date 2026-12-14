@@ -39,6 +39,57 @@ build/automated smoke check, not human visual or production-readiness approval.
 
 ## Desktop behavior
 
+### Automatic Desktop and Start menu shortcuts
+
+On Windows, the app creates **Buildify** shortcuts on the current user's Desktop
+and in their Start menu on first launch. This happens with `flutter run -d windows`
+and when opening an extracted Windows release executable. It uses Windows known
+folders, including redirected/OneDrive Desktops, rather than a developer's username
+or folder paths. The native runner creates the links; no extra Flutter plugin,
+administrator access, phone connection or setup command is required.
+
+Shortcuts keep the app's launch working directory so existing legacy local
+databases remain accessible. A valid existing shortcut is preserved, including a
+separate installed build. A stale Buildify shortcut is repaired when a newer build
+opens. If Windows prevents writing a shortcut, the app still opens normally.
+
+Keep the executable's complete folder; a development shortcut points into the
+build folder and a portable shortcut points into the extracted release. Removing
+that folder invalidates the link until the app is built/launched again. Teammates
+must pull the change and launch the Windows app once; running only the Android
+version does not install anything on their Windows Desktop.
+
+### Optional installation in a stable folder
+
+After packaging a Windows build, run:
+
+```powershell
+./scripts/install-windows.ps1
+```
+
+An extracted release also includes `Install-Buildify.ps1`; run it from PowerShell
+to copy that bundle into a stable installation folder before using its shortcuts.
+
+This copies the existing complete Windows bundle to the current user's
+`%LOCALAPPDATA%/Programs/Buildify` folder and creates **Buildify** shortcuts on the
+Desktop (including a OneDrive Desktop) and in the Start menu. Double-click the
+Desktop icon to open the Windows app without a terminal, Flutter, or a USB phone
+connection. This is a local development installation, not a signed public installer.
+
+The launcher retains the original working directory if it contains a legacy
+`buildify.db`, preserving the current local project list without moving data.
+Otherwise the existing application-support storage behavior applies. Retain that
+legacy folder while using its projects. Close Buildify before running the installer
+again to update its app files. A shortcut belonging to a different installation is
+not overwritten.
+
+Opening the desktop app does not implement online device presence. The existing
+catalog contains previously synced phones; Windows enrollment and live heartbeat
+status are separate work. Sign in with the same account to access available cloud
+features; local-only builds cannot show cloud devices.
+
+### Runtime behavior
+
 - Native tools launch directly with argument arrays and a restricted child
   environment, without an intermediate cmd shell. A model remains starting until
   its /health endpoint succeeds. An occupied port is rejected before launch.
@@ -80,6 +131,17 @@ release process against the hosted development management service. The account
 had separate active Android and Windows registrations.
 
 ## Verification
+
+Shortcut checks use generated folders rather than the real Desktop. They cover
+per-user links, OneDrive-style paths, launch working directories, repeated starts,
+stale links, existing installations, unavailable folders and portable installs.
+
+```powershell
+cmake -S windows/runner/tests -B build/windows-shortcut-tests -A x64
+cmake --build build/windows-shortcut-tests --config Release
+ctest --test-dir build/windows-shortcut-tests -C Release --output-on-failure
+./scripts/install-windows.test.ps1
+```
 
 ```powershell
 flutter analyze

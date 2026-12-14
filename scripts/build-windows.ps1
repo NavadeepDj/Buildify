@@ -46,6 +46,7 @@ try {
   Copy-Item -LiteralPath $native -Destination $bundle -Recurse -Force
   Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination (Join-Path $bundle 'LICENSE-HostAny.txt') -Force
   Copy-Item -LiteralPath (Join-Path $repo 'docs/windows-quick-start.txt') -Destination (Join-Path $bundle 'START-HERE.txt') -Force
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'install-windows.ps1') -Destination (Join-Path $bundle 'Install-Buildify.ps1') -Force
   # Include the actual executable in addition to its adjacent data/DLLs. A lone
   # .exe is not a portable Flutter Windows application.
   $archive = Join-Path $repo 'build/HostAny-windows-x64.zip'

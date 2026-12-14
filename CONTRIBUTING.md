@@ -12,6 +12,11 @@ flutter pub get
 flutter run          # Android device/emulator, or -d windows|macos|linux|chrome
 ```
 
+On Windows, run `flutter run -d windows` to open the desktop app. Its first launch
+creates **Buildify** shortcuts on your own Desktop and in your Start menu. Keep
+the build folder for those shortcuts, or use the optional stable installation
+described in [Windows development](docs/windows-development.md).
+
 - **Flutter:** use the `stable` channel. The Dart SDK constraint is in
   [`pubspec.yaml`](pubspec.yaml).
 - **Native binaries:** on-device AI needs `llama-server` (and `cloudflared` for
