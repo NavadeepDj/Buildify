@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -43,7 +44,11 @@ void main() {
     'expires_in': 3600,
     'user': user,
   };
-  HostedAccountService service(http.Response Function(http.Request) handler) {
+  HostedAccountService service(
+    http.Response Function(http.Request) handler, {
+    Future<void> Function(String session)? persistSession,
+    Future<void> Function()? removeSession,
+  }) {
     final client = sb.SupabaseClient(
       'https://test-project.supabase.co',
       'sb_publishable_test_fixture',
@@ -54,7 +59,11 @@ void main() {
       httpClient: MockClient((request) async => handler(request)),
     );
     addTearDown(client.dispose);
-    return HostedAccountService(client);
+    return HostedAccountService(
+      client,
+      persistSession: persistSession,
+      removeSession: removeSession,
+    );
   }
 
   http.Response response(Object body, [int status = 200]) => http.Response(
@@ -174,6 +183,70 @@ void main() {
       expect(auth.currentAccount?.name, 'Test User');
     },
   );
+  test('confirmed sign-in waits for secure session persistence', () async {
+    final persistenceStarted = Completer<String>();
+    final finishPersistence = Completer<void>();
+    final auth = service(
+      (_) => response(session()),
+      persistSession: (value) async {
+        persistenceStarted.complete(value);
+        await finishPersistence.future;
+      },
+    );
+    final signIn = auth.signIn(
+      email: 'test@example.com',
+      password: 'password123',
+    );
+    final storedSession = await persistenceStarted.future;
+    expect(
+      (jsonDecode(storedSession) as Map<String, dynamic>)['refresh_token'],
+      'test-refresh-token',
+    );
+    var completed = false;
+    unawaited(signIn.then((_) => completed = true));
+    await Future<void>.delayed(Duration.zero);
+    expect(completed, false);
+    finishPersistence.complete();
+    expect((await signIn).needsVerification, false);
+  });
+  test('secure session persistence failures are reported explicitly', () async {
+    final auth = service(
+      (_) => response(session()),
+      persistSession: (_) async => throw StateError('storage failure'),
+    );
+    await expectLater(
+      auth.signIn(email: 'test@example.com', password: 'password123'),
+      throwsA(
+        isA<AccountFailure>().having(
+          (error) => error.message,
+          'message',
+          contains('Could not securely save your sign-in'),
+        ),
+      ),
+    );
+  });
+  test('sign-out waits for saved session removal', () async {
+    final removalStarted = Completer<void>();
+    final finishRemoval = Completer<void>();
+    final auth = service(
+      (request) =>
+          response(request.url.path.endsWith('/token') ? session() : {}),
+      removeSession: () async {
+        removalStarted.complete();
+        await finishRemoval.future;
+      },
+    );
+    await auth.signIn(email: 'test@example.com', password: 'password123');
+    final signOut = auth.signOut();
+    await removalStarted.future;
+    var completed = false;
+    unawaited(signOut.then((_) => completed = true));
+    await Future<void>.delayed(Duration.zero);
+    expect(completed, false);
+    finishRemoval.complete();
+    await signOut;
+    expect(auth.currentAccount, isNull);
+  });
   test('invalid code is rejected before any network call', () async {
     final auth = service((_) {
       fail('Invalid input must not contact the provider');

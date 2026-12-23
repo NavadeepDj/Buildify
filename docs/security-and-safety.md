@@ -87,3 +87,11 @@ You can change limits live; **idle/battery/thermal are read at server start**, s
 - API key matches `llama-server`'s built‑in `--api-key` (single shared secret). For per‑client keys we'd need a tiny proxy in Kotlin. Not in scope yet.
 - Idle detection currently parses the `llama-server` stdout. If a future version of the binary changes its log format, idle won't fire. Tracked in `docs/roadmap.md`.
 - Thermal listener is API 29+ (Android 10). On older devices the toggle is a no‑op.
+
+## Development enrollment review
+
+On December 9, 2026, we opened Android and Windows device enrollment to every
+confirmed account in `buildify-development` to unblock team testing. We
+deferred invitations and a separate enrollment cap. During the next security
+review, revisit signup access, device limits, and abuse monitoring before
+enabling enrollment in production.

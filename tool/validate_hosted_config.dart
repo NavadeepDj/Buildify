@@ -21,6 +21,7 @@ void main(List<String> args) {
       'SUPABASE_PUBLISHABLE_KEY',
       'MANAGEMENT_API_URL',
       'GITHUB_CLIENT_ID',
+      'MANAGEMENT_API_URL',
     };
     if (data.keys.any((key) => !allowed.contains(key)) ||
         data.values.any((value) => value is! String)) {

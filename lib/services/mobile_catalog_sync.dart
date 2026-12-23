@@ -4,11 +4,10 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:uuid/uuid.dart';
 
 import '../backend/embedded_backend.dart';
+import 'mobile_installation_id.dart';
 
 class MobileCatalogSync {
   MobileCatalogSync(this._client, this._getBackend) {
@@ -38,16 +37,6 @@ class MobileCatalogSync {
   bool _running = false;
   bool _pending = false;
   bool _disposed = false;
-
-  Future<String> _loadInstallationId() async {
-    const storage = FlutterSecureStorage();
-    const key = 'buildify.mobile.installation_id';
-    final saved = await storage.read(key: key);
-    if (saved != null) return saved;
-    final id = const Uuid().v4();
-    await storage.write(key: key, value: id);
-    return id;
-  }
 
   Future<String> _loadDeviceName() async {
     final fallback = Platform.isAndroid ? 'Android' : 'iPhone';
@@ -130,7 +119,7 @@ class MobileCatalogSync {
     final snapshot = jsonEncode(projects);
     if (_syncedAccount == account && _syncedProjects == snapshot) return;
 
-    _installationId ??= await _loadInstallationId();
+    _installationId ??= await loadMobileInstallationId();
     final name = _deviceName ?? await _loadDeviceName();
     if (_disposed ||
         _accountId != account ||
