@@ -172,7 +172,7 @@ class AiServerController extends StateNotifier<AiServerState> {
     );
     _scopeWrites = persist.then<void>(
       (_) {},
-      onError: (Object _, StackTrace __) {},
+      onError: (Object _, StackTrace _) {},
     );
     if (scope == ModelAccessScope.deviceNetwork) {
       // Revoke in memory before any asynchronous storage or shutdown work.

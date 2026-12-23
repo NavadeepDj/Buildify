@@ -7,7 +7,7 @@ import 'package:buildify_flutter/assistant/status_probe_provider.dart';
 import 'package:buildify_flutter/models/ai_server_models.dart';
 import 'package:buildify_flutter/providers/ai_server_provider.dart';
 import 'package:buildify_flutter/screens/voice_actions_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

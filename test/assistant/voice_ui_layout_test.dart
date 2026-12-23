@@ -10,7 +10,8 @@ import 'package:buildify_flutter/screens/assistant_setup_screen.dart';
 import 'package:buildify_flutter/screens/voice_actions_screen.dart';
 import 'package:buildify_flutter/widgets/voice_overlay_visibility.dart';
 import 'package:buildify_flutter/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../load_app_fonts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +33,7 @@ Future<void> _snapshot(WidgetTester tester, GlobalKey key, String name) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
   setUpAll(() async {
     if (_capture) {
       final icons = FontLoader('MaterialIcons')

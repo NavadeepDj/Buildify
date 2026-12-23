@@ -5,7 +5,7 @@ import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/github_auth_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -353,6 +353,8 @@ class _HostProjectSourcePageState extends ConsumerState<HostProjectSourcePage> {
   }
 
   Future<void> _handleFolderPick() async {
+    // Hosting requires a filesystem path. Android content URIs cannot be used as directories.
+    // ignore: deprecated_member_use
     final result = await FilePicker.getDirectoryPath();
     if (result == null || !mounted) return;
     final folderName = p.basename(result);

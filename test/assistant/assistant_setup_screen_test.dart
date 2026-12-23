@@ -7,7 +7,7 @@ import 'package:buildify_flutter/assistant/cloud_intent.dart';
 import 'package:buildify_flutter/models/ai_server_models.dart';
 import 'package:buildify_flutter/providers/ai_server_provider.dart';
 import 'package:buildify_flutter/screens/assistant_setup_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../helpers/management_fixtures.dart';

@@ -6,12 +6,14 @@ import 'package:buildify_flutter/pages/projects_home_page.dart';
 import 'package:buildify_flutter/providers/ai_server_provider.dart';
 import 'package:buildify_flutter/screens/voice_actions_screen.dart';
 import 'package:buildify_flutter/services/app_route_observer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../load_app_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
   testWidgets(
     'Android can scroll new service above both voice shortcuts',
     (tester) async {

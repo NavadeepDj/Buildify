@@ -1,7 +1,7 @@
 import 'package:buildify_flutter/assistant/status_probe_provider.dart';
 import 'package:buildify_flutter/assistant/voice_bridge_session.dart';
 import 'package:buildify_flutter/screens/android_voice_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

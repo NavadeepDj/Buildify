@@ -4,7 +4,7 @@ import 'package:buildify_flutter/services/device_enrollment_service.dart';
 import 'package:buildify_flutter/services/management_account_service.dart';
 import 'package:buildify_flutter/services/management_api_config.dart';
 import 'package:buildify_flutter/widgets/device_enrollment_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

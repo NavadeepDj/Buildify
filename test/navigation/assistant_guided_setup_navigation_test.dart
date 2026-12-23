@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../load_app_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,6 +12,7 @@ import 'package:buildify_flutter/screens/network_screen.dart';
 import 'package:buildify_flutter/theme/app_theme.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
