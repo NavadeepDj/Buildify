@@ -1,6 +1,6 @@
 {
-    "name": "buildify_flutter",
-    "short_name": "buildify_flutter",
+    "name": "HostAny",
+    "short_name": "HostAny",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

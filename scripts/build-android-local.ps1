@@ -4,21 +4,21 @@ $envPath = Join-Path $projectRoot '.env'
 if (!(Test-Path -LiteralPath $envPath)) {
     throw 'Create the local .env before building the private Android app.'
 }
-$githubClientIdLine = Get-Content -LiteralPath $envPath | Where-Object {
-    $_ -match '^\s*GITHUB_CLIENT_ID\s*='
-} | Select-Object -First 1
-$githubClientId = if ($githubClientIdLine) {
-    ($githubClientIdLine -replace '^\s*GITHUB_CLIENT_ID\s*=\s*', '').Trim().Trim('"').Trim("'")
-} else {
-    ''
+$defines = foreach ($line in Get-Content -LiteralPath $envPath) {
+    if ($line -cmatch '^\s*(GITHUB_CLIENT_ID|GITHUB_APP_SLUG)\s*=\s*(.*)$') {
+        $key = $Matches[1]
+        $value = $Matches[2].Trim().Trim('"').Trim("'")
+        if ($value -match '^[a-fA-F0-9]{40}$') {
+            throw "Possible secret in $key. Use only the public GitHub App client ID and slug."
+        }
+        if ($value) { "--dart-define=$key=$value" }
+    }
 }
 
 Push-Location $projectRoot
 try {
     $flutterArgs = @('build', 'apk', '--release')
-    if ($githubClientId) {
-        $flutterArgs += "--dart-define=GITHUB_CLIENT_ID=$githubClientId"
-    }
+    $flutterArgs += @($defines)
     & flutter @flutterArgs
     if ($LASTEXITCODE -ne 0) { throw 'Android build failed.' }
 } finally {

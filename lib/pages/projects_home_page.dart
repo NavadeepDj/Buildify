@@ -1,7 +1,4 @@
-import '../theme/app_palette.dart';
-import '../theme/app_theme.dart';
 import 'dart:ui';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,17 +11,20 @@ import '../services/app_route_observer.dart';
 import '../services/guided_tour_service.dart';
 import '../widgets/buildify_logo.dart';
 import '../widgets/guided_tour_overlay.dart';
-import '../widgets/voice_overlay_visibility.dart';
 import 'deployment_page.dart';
+import 'devices_page.dart';
 import 'host_project_wizard.dart';
 import 'hosted_account_page.dart';
-import 'devices_page.dart';
 import 'service_detail_page.dart';
 import '../screens/ai_server_shell.dart';
 
 /// Projects dashboard — visual match for the buildify HTML mock.
 class ProjectsHomePage extends ConsumerStatefulWidget {
-  const ProjectsHomePage({super.key, this.onRunAiModel, this.onOpenAiServer});
+  const ProjectsHomePage({
+    super.key,
+    this.onRunAiModel,
+    this.onOpenAiServer,
+  });
 
   /// Navigates to the existing AI server shell without coupling imports.
   final VoidCallback? onRunAiModel;
@@ -36,13 +36,14 @@ class ProjectsHomePage extends ConsumerStatefulWidget {
   ConsumerState<ProjectsHomePage> createState() => _ProjectsHomePageState();
 }
 
-enum _ServiceFilter { all, running }
-
 class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
-    with RouteAware {
-  _ServiceFilter _selectedFilter = _ServiceFilter.all;
+    with TickerProviderStateMixin, RouteAware {
+  static const _filters = ['all', 'services'];
+
+  int _selectedFilter = 0;
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
+  late final AnimationController _meshController;
 
   final _topBarKey = GlobalKey();
   final _searchKey = GlobalKey();
@@ -87,7 +88,7 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
                 : (isStarting ? Icons.sync : Icons.offline_bolt_outlined),
         statusIconColor:
             isRunning
-                ? AppPalette.text
+                ? const Color(0xFF10B981)
                 : (isStarting
                     ? const Color(0xFFF59E0B)
                     : const Color(0xFF9CA3AF)),
@@ -137,7 +138,7 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
                     ? Icons.check_circle_outline
                     : Icons.offline_bolt_outlined,
             statusIconColor:
-                p.isLive ? AppPalette.text : const Color(0xFF9CA3AF),
+                p.isLive ? const Color(0xFF10B981) : const Color(0xFF9CA3AF),
             statusLabel: p.isLive ? 'online' : 'offline',
             statusColor:
                 p.isLive ? const Color(0xFF065F46) : const Color(0xFF374151),
@@ -164,14 +165,6 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
                 ),
               );
             },
-            onDelete: () async {
-              await ref.read(embeddedBackendProvider).deleteProject(p.id);
-              if (mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text('Deleted ${p.name}')));
-              }
-            },
           );
         }).toList();
 
@@ -182,6 +175,12 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
   @override
   void initState() {
     super.initState();
+    _meshController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 20),
+    )..repeat(reverse: true);
+    _searchController.addListener(() => setState(() {}));
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndStartTour();
     });
@@ -207,7 +206,7 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
   List<GuidedTourStep> _buildTourSteps() {
     return [
       GuidedTourStep(
-        title: 'Welcome to Buildify',
+        title: 'Welcome to HostAny',
         description:
             'Host fullstack web applications and run local GGUF LLM models right on your mobile device.',
         targetKey: _topBarKey,
@@ -223,7 +222,7 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
       GuidedTourStep(
         title: 'Search & Quick Filters',
         description:
-            'Search by project or model name, or choose Running to show active services.',
+            'Filter running microservices or search across your active resource ecosystem.',
         targetKey: _searchKey,
         tooltipPosition: TooltipPosition.bottom,
       ),
@@ -256,17 +255,21 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
   @override
   void dispose() {
     appRouteObserver.unsubscribe(this);
+    _meshController.dispose();
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
   }
 
-  void _resetFilters() {
-    _searchFocusNode.unfocus();
-    setState(() {
-      _searchController.clear();
-      _selectedFilter = _ServiceFilter.all;
-    });
+  List<_ServiceData> _filteredServices(List<_ServiceData> services) {
+    List<_ServiceData> filtered = services;
+    if (_selectedFilter == 1) {
+      // 'services' tab
+      filtered = services.where((s) => s.statusLabel == 'online').toList();
+    }
+    final q = _searchController.text.trim().toLowerCase();
+    if (q.isEmpty) return filtered;
+    return filtered.where((s) => s.name.toLowerCase().contains(q)).toList();
   }
 
   void _openNewServiceModal() {
@@ -310,89 +313,71 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
     final state = ref.watch(aiServerProvider);
     final customProjectsAsync = ref.watch(backendProjectsProvider);
     final customProjects = customProjectsAsync.value ?? const [];
-    final query = _searchController.text.trim().toLowerCase();
-    final runningOnly = _selectedFilter == _ServiceFilter.running;
-    final services =
-        getServices(state, customProjects)
-            .where((service) => !runningOnly || service.statusLabel == 'online')
-            .where((service) => service.name.toLowerCase().contains(query))
-            .toList();
     final horizontalPadding =
         MediaQuery.sizeOf(context).width >= 768 ? 32.0 : 16.0;
-    final bottomPadding = math.max(
-      96.0,
-      VoiceOverlayInset.bottomOf(context) -
-          MediaQuery.paddingOf(context).bottom,
-    );
 
     return Theme(
-      data: AppTheme.dark,
+      data: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: _ProjectsPalette.surfaceBody,
+        textTheme: GoogleFonts.spaceMonoTextTheme(ThemeData.dark().textTheme),
+      ),
       child: GuidedTourOverlay(
         child: Scaffold(
           backgroundColor: _ProjectsPalette.surfaceBody,
-          body: SafeArea(
-            child: Column(
-              children: [
-                _ProjectsTopBar(
-                  key: _topBarKey,
-                  horizontalPadding: horizontalPadding,
-                  onReplayTour: _triggerReplayTour,
-                  onOpenRemoteManagement: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const DevicesPage(),
-                      ),
-                    );
-                  },
-                ),
-                Expanded(
-                  child: ListView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(
-                      horizontalPadding,
-                      24,
-                      horizontalPadding,
-                      bottomPadding,
+          body: Stack(
+            children: [
+              _MeshBackground(animation: _meshController),
+              SafeArea(
+                child: Column(
+                  children: [
+                    _ProjectsTopBar(
+                      key: _topBarKey,
+                      horizontalPadding: horizontalPadding,
+                      onReplayTour: _triggerReplayTour,
                     ),
-                    children: [
-                      _StaggeredFadeIn(
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.fromLTRB(
+                          horizontalPadding,
+                          24,
+                          horizontalPadding,
+                          96,
+                        ),
                         children: [
-                          _SearchSection(
-                            key: _searchKey,
-                            controller: _searchController,
-                            focusNode: _searchFocusNode,
-                            selectedFilter: _selectedFilter,
-                            onSearchChanged: (_) => setState(() {}),
-                            onClearSearch:
-                                () => setState(_searchController.clear),
-                            onFilterSelected: (filter) {
-                              _searchFocusNode.unfocus();
-                              setState(() => _selectedFilter = filter);
-                            },
+                          _StaggeredFadeIn(
+                            children: [
+                              _SearchSection(
+                                key: _searchKey,
+                                controller: _searchController,
+                                focusNode: _searchFocusNode,
+                                filters: _filters,
+                                selectedFilter: _selectedFilter,
+                                onFilterSelected:
+                                    (i) => setState(() => _selectedFilter = i),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          _StaggeredFadeIn(
+                            delayOffset: 1,
+                            children: [
+                              _EnvironmentSection(
+                                services: _filteredServices(
+                                  getServices(state, customProjects),
+                                ),
+                                onNewService: _openNewServiceModal,
+                                newServiceKey: _addServiceKey,
+                                firstCardKey: _serviceCardKey,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      _StaggeredFadeIn(
-                        delayOffset: 1,
-                        children: [
-                          _EnvironmentSection(
-                            services: services,
-                            searchActive: query.isNotEmpty,
-                            runningOnly: runningOnly,
-                            onResetFilters: _resetFilters,
-                            onNewService: _openNewServiceModal,
-                            newServiceKey: _addServiceKey,
-                            firstCardKey: _serviceCardKey,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -401,14 +386,15 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
 }
 
 class _ProjectsPalette {
-  static const surface = AppPalette.bg;
-  static const surfaceBody = AppPalette.bg;
-  static const surfaceContainerHigh = AppPalette.surfaceAlt;
-  static const surfaceMeta = AppPalette.surfaceAlt;
-  static const onSurface = AppPalette.text;
-  static const onSurfaceVariant = AppPalette.muted;
-  static const primary = AppPalette.primary;
-  static const outline = AppPalette.muted;
+  static const surface = Color(0xFF131312);
+  static const surfaceBody = Color(0xFF1F1F1E);
+  static const surfaceContainer = Color(0xFF20201F);
+  static const surfaceContainerHigh = Color(0xFF2A2A29);
+  static const surfaceMeta = Color(0xFF20201E);
+  static const onSurface = Color(0xFFE5E2E0);
+  static const onSurfaceVariant = Color(0xFFDDC0BA);
+  static const primary = Color(0xFFFFFFFF);
+  static const outline = Color(0xFFA48B86);
 }
 
 class _ServiceData {
@@ -429,7 +415,6 @@ class _ServiceData {
     this.isEphemeral = false,
     this.projectId,
     this.onTap,
-    this.onDelete,
   });
 
   final String name;
@@ -448,7 +433,68 @@ class _ServiceData {
   final bool isEphemeral;
   final String? projectId;
   final VoidCallback? onTap;
-  final VoidCallback? onDelete;
+}
+
+class _MeshBackground extends StatelessWidget {
+  const _MeshBackground({required this.animation});
+
+  final Animation<double> animation;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        final t = animation.value;
+        final scale = 1.0 + (t * 0.1);
+        final rotation = t * 0.035;
+        return Transform.scale(
+          scale: scale,
+          child: Transform.rotate(angle: rotation, child: child),
+        );
+      },
+      child: IgnorePointer(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Container(color: _ProjectsPalette.surface),
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 80, sigmaY: 80),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _cornerGlow(context, Alignment.topLeft),
+                      _cornerGlow(context, Alignment.topRight),
+                      _cornerGlow(context, Alignment.bottomRight),
+                      _cornerGlow(context, Alignment.bottomLeft),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _cornerGlow(BuildContext context, Alignment alignment) {
+    final size = MediaQuery.sizeOf(context);
+    return Align(
+      alignment: alignment,
+      child: Container(
+        width: size.width * 0.7,
+        height: size.height * 0.5,
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            colors: [Colors.white.withValues(alpha: 0.03), Colors.transparent],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ProjectsTopBar extends StatelessWidget {
@@ -456,12 +502,10 @@ class _ProjectsTopBar extends StatelessWidget {
     super.key,
     required this.horizontalPadding,
     this.onReplayTour,
-    this.onOpenRemoteManagement,
   });
 
   final double horizontalPadding;
   final VoidCallback? onReplayTour;
-  final VoidCallback? onOpenRemoteManagement;
 
   @override
   Widget build(BuildContext context) {
@@ -479,7 +523,7 @@ class _ProjectsTopBar extends StatelessWidget {
           const BuildifyLogo(),
           const SizedBox(width: 8),
           Text(
-            'buildify',
+            'HostAny',
             style: GoogleFonts.spaceMono(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -496,16 +540,20 @@ class _ProjectsTopBar extends StatelessWidget {
             ),
             tooltip: 'Guided Tour',
           ),
-          IconButton(
-            tooltip: 'Devices',
-            onPressed: onOpenRemoteManagement,
-            icon: const Icon(
-              Icons.devices_outlined,
-              color: _ProjectsPalette.onSurface,
+          if (Theme.of(context).platform == TargetPlatform.windows)
+            IconButton(
+              tooltip: 'Devices',
+              onPressed:
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+                  ),
+              icon: const Icon(
+                Icons.devices_outlined,
+                color: _ProjectsPalette.onSurface,
+              ),
             ),
-          ),
           IconButton(
-            tooltip: 'Buildify account',
+            tooltip: 'HostAny account',
             onPressed:
                 () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -528,18 +576,16 @@ class _SearchSection extends StatelessWidget {
     super.key,
     required this.controller,
     required this.focusNode,
+    required this.filters,
     required this.selectedFilter,
-    required this.onSearchChanged,
-    required this.onClearSearch,
     required this.onFilterSelected,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final _ServiceFilter selectedFilter;
-  final ValueChanged<String> onSearchChanged;
-  final VoidCallback onClearSearch;
-  final ValueChanged<_ServiceFilter> onFilterSelected;
+  final List<String> filters;
+  final int selectedFilter;
+  final ValueChanged<int> onFilterSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -549,31 +595,21 @@ class _SearchSection extends StatelessWidget {
         TextField(
           controller: controller,
           focusNode: focusNode,
-          textInputAction: TextInputAction.search,
-          onChanged: onSearchChanged,
           onTapOutside: (_) => focusNode.unfocus(),
           style: GoogleFonts.spaceMono(
             fontSize: 14,
             color: _ProjectsPalette.onSurface,
           ),
           decoration: InputDecoration(
-            labelText: 'Search projects and models',
-            labelStyle: GoogleFonts.spaceMono(
+            hintText: 'search resources...',
+            hintStyle: GoogleFonts.spaceMono(
               fontSize: 14,
-              color: _ProjectsPalette.outline,
+              color: _ProjectsPalette.outline.withValues(alpha: 0.3),
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.search,
-              color: _ProjectsPalette.outline,
+              color: _ProjectsPalette.outline.withValues(alpha: 0.5),
             ),
-            suffixIcon:
-                controller.text.isEmpty
-                    ? null
-                    : IconButton(
-                      tooltip: 'Clear search',
-                      onPressed: onClearSearch,
-                      icon: const Icon(Icons.close),
-                    ),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.05),
             contentPadding: const EdgeInsets.all(16),
@@ -591,18 +627,47 @@ class _SearchSection extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        SegmentedButton<_ServiceFilter>(
-          segments: const [
-            ButtonSegment(value: _ServiceFilter.all, label: Text('All')),
-            ButtonSegment(
-              value: _ServiceFilter.running,
-              label: Text('Running'),
-            ),
-          ],
-          selected: {selectedFilter},
-          onSelectionChanged: (selection) => onFilterSelected(selection.single),
+        const SizedBox(height: 32),
+        Row(
+          children: List.generate(filters.length, (i) {
+            final selected = i == selectedFilter;
+            return Padding(
+              padding: EdgeInsets.only(right: i < filters.length - 1 ? 32 : 0),
+              child: InkWell(
+                onTap: () => onFilterSelected(i),
+                child: Container(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color:
+                            selected
+                                ? _ProjectsPalette.primary
+                                : Colors.transparent,
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    filters[i],
+                    style: GoogleFonts.spaceMono(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                      color:
+                          selected
+                              ? _ProjectsPalette.primary
+                              : _ProjectsPalette.onSurfaceVariant.withValues(
+                                alpha: 0.6,
+                              ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
         ),
+        Divider(height: 1, color: Colors.white.withValues(alpha: 0.05)),
       ],
     );
   }
@@ -611,53 +676,18 @@ class _SearchSection extends StatelessWidget {
 class _EnvironmentSection extends StatelessWidget {
   const _EnvironmentSection({
     required this.services,
-    required this.searchActive,
-    required this.runningOnly,
-    required this.onResetFilters,
     required this.onNewService,
     this.newServiceKey,
     this.firstCardKey,
   });
 
   final List<_ServiceData> services;
-  final bool searchActive;
-  final bool runningOnly;
-  final VoidCallback onResetFilters;
   final VoidCallback onNewService;
   final Key? newServiceKey;
   final Key? firstCardKey;
 
   @override
   Widget build(BuildContext context) {
-    final (emptyTitle, emptyMessage, emptyIcon, resetLabel) = switch ((
-      searchActive,
-      runningOnly,
-    )) {
-      (true, true) => (
-        'No matching running services',
-        'Try another name or reset the search and filter.',
-        Icons.search_off,
-        'Reset search and filter',
-      ),
-      (true, false) => (
-        'No matching services',
-        'Try another project or model name.',
-        Icons.search_off,
-        'Clear search',
-      ),
-      (false, true) => (
-        'No running services',
-        'Running projects and AI models appear here.',
-        Icons.pause_circle_outline,
-        'Show all services',
-      ),
-      (false, false) => (
-        'No services yet',
-        'Select New service to host a project or run an AI model.',
-        Icons.folder_open_outlined,
-        null,
-      ),
-    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -721,41 +751,32 @@ class _EnvironmentSection extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      emptyIcon,
+                      Icons.folder_open_outlined,
                       size: 36,
                       color: _ProjectsPalette.primary.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      emptyTitle,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: _ProjectsPalette.onSurface,
-                      ),
+                  Text(
+                    'no projects',
+                    style: GoogleFonts.spaceMono(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: _ProjectsPalette.onSurface,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    emptyMessage,
+                    'No projects or active AI models found.\nTap "+ Add New" below to host a project or run an AI model.',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.spaceMono(
                       fontSize: 12,
-                      color: _ProjectsPalette.onSurfaceVariant,
+                      color: _ProjectsPalette.onSurfaceVariant.withValues(
+                        alpha: 0.6,
+                      ),
                       height: 1.5,
                     ),
                   ),
-                  if (resetLabel != null) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: onResetFilters,
-                      child: Text(resetLabel, textAlign: TextAlign.center),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -816,248 +837,245 @@ class _ServiceCardState extends State<_ServiceCard> {
               _hovered = false;
               _glowPosition = null;
             }),
-        onHover: (event) => setState(() => _glowPosition = event.localPosition),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppPalette.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-            ),
-            child: Stack(
-              children: [
-                if (_glowPosition != null && _hovered)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: RadialGradient(
-                            center: Alignment(
-                              (_glowPosition!.dx / 320) * 2 - 1,
-                              (_glowPosition!.dy / 200) * 2 - 1,
+        child: Listener(
+          onPointerHover:
+              (e) => setState(() => _glowPosition = e.localPosition),
+          onPointerMove: (e) => setState(() => _glowPosition = e.localPosition),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _ProjectsPalette.surfaceContainer.withValues(
+                    alpha: 0.4,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.05),
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    if (_glowPosition != null && _hovered)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: Alignment(
+                                  (_glowPosition!.dx / 320) * 2 - 1,
+                                  (_glowPosition!.dy / 200) * 2 - 1,
+                                ),
+                                radius: 0.45,
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.1),
+                                  Colors.transparent,
+                                ],
+                              ),
                             ),
-                            radius: 0.45,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.1),
-                              Colors.transparent,
-                            ],
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final stacked = constraints.maxWidth < 520;
-                          final meta = _MetadataGrid(
-                            runtime: data.runtime,
-                            region: data.region,
-                            updated: data.updated,
-                            brightBorder: data.metadataBorderBright,
-                          );
-                          final info = Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final stacked = constraints.maxWidth < 520;
+                              final meta = _MetadataGrid(
+                                runtime: data.runtime,
+                                region: data.region,
+                                updated: data.updated,
+                                brightBorder: data.metadataBorderBright,
+                              );
+                              final info = Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(
-                                    data.statusIcon,
-                                    color: data.statusIconColor,
-                                    size: 24,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      data.name,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.spaceMono(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -0.36,
-                                        color: _ProjectsPalette.onSurface,
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        data.statusIcon,
+                                        color: data.statusIconColor,
+                                        size: 24,
                                       ),
-                                    ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          data.name,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.spaceMono(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: -0.36,
+                                            color: _ProjectsPalette.onSurface,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Wrap(
-                                      spacing: 8,
-                                      runSpacing: 4,
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      children: [
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: data.statusColor,
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          data.statusLabel,
+                                          style: GoogleFonts.spaceMono(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        data.version,
+                                        style: GoogleFonts.spaceMono(
+                                          fontSize: 10,
+                                          color: _ProjectsPalette
+                                              .onSurfaceVariant
+                                              .withValues(alpha: 0.4),
+                                        ),
+                                      ),
+                                      if (data.isEphemeral) ...[
+                                        const SizedBox(width: 8),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 8,
                                             vertical: 2,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: data.statusColor,
+                                            color: const Color(0xFF5B21B6),
                                             borderRadius: BorderRadius.circular(
                                               6,
                                             ),
+                                            border: Border.all(
+                                              color: const Color(0xFF8B5CF6),
+                                            ),
                                           ),
                                           child: Text(
-                                            data.statusLabel,
+                                            '⚡ EPHEMERAL',
                                             style: GoogleFonts.spaceMono(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w700,
-                                              color: Colors.white,
+                                              color: const Color(0xFFDDD6FE),
                                             ),
                                           ),
                                         ),
-                                        Text(
-                                          data.version,
-                                          style: GoogleFonts.spaceMono(
-                                            fontSize: 10,
-                                            color: _ProjectsPalette
-                                                .onSurfaceVariant
-                                                .withValues(alpha: 0.4),
+                                      ] else if (data.projectId != null) ...[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF064E3B),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                            border: Border.all(
+                                              color: const Color(0xFF059669),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '📌 PERSISTENT',
+                                            style: GoogleFonts.spaceMono(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: const Color(0xFFA7F3D0),
+                                            ),
                                           ),
                                         ),
-                                        if (data.isEphemeral)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFF5B21B6),
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                              border: Border.all(
-                                                color: const Color(0xFF8B5CF6),
-                                              ),
-                                            ),
-                                            child: Text(
-                                              '⚡ EPHEMERAL',
-                                              style: GoogleFonts.spaceMono(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w700,
-                                                color: const Color(0xFFDDD6FE),
-                                              ),
-                                            ),
-                                          )
-                                        else if (data.projectId != null)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFF064E3B),
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                              border: Border.all(
-                                                color: const Color(0xFF059669),
-                                              ),
-                                            ),
-                                            child: Text(
-                                              '📌 PERSISTENT',
-                                              style: GoogleFonts.spaceMono(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w700,
-                                                color: const Color(0xFFA7F3D0),
-                                              ),
-                                            ),
-                                          ),
                                       ],
-                                    ),
+                                      const Spacer(),
+                                    ],
                                   ),
-                                  if (data.onDelete != null)
-                                    IconButton(
-                                      onPressed: data.onDelete,
-                                      icon: const Icon(
-                                        Icons.delete_outline,
-                                        color: Color(0xFFF87171),
-                                        size: 18,
-                                      ),
-                                      tooltip: 'Delete / Destroy Project',
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                    ),
                                 ],
-                              ),
-                            ],
-                          );
+                              );
 
-                          if (stacked) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                info,
-                                const SizedBox(height: 24),
-                                meta,
-                              ],
-                            );
-                          }
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: info),
-                              const SizedBox(width: 24),
-                              Flexible(child: meta),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                    AnimatedOpacity(
-                      opacity: _hovered ? 1 : 0.6,
-                      duration: const Duration(milliseconds: 200),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
+                              if (stacked) {
+                                return Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    info,
+                                    const SizedBox(height: 24),
+                                    meta,
+                                  ],
+                                );
+                              }
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: info),
+                                  const SizedBox(width: 24),
+                                  Flexible(child: meta),
+                                ],
+                              );
+                            },
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.03),
-                          border: Border(
-                            top: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.05),
+                        AnimatedOpacity(
+                          opacity: _hovered ? 1 : 0.6,
+                          duration: const Duration(milliseconds: 200),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.03),
+                              border: Border(
+                                top: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.05),
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  data.actionLabel,
+                                  style: GoogleFonts.spaceMono(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1,
+                                    color:
+                                        data.actionPrimary
+                                            ? _ProjectsPalette.primary
+                                            : _ProjectsPalette.onSurface,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Icon(
+                                  data.actionIcon,
+                                  size: 18,
+                                  color:
+                                      data.actionPrimary
+                                          ? _ProjectsPalette.primary
+                                          : _ProjectsPalette.onSurface,
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Text(
-                              data.actionLabel,
-                              style: GoogleFonts.spaceMono(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1,
-                                color:
-                                    data.actionPrimary
-                                        ? _ProjectsPalette.primary
-                                        : _ProjectsPalette.onSurface,
-                              ),
-                            ),
-                            const Spacer(),
-                            Icon(
-                              data.actionIcon,
-                              size: 18,
-                              color:
-                                  data.actionPrimary
-                                      ? _ProjectsPalette.primary
-                                      : _ProjectsPalette.onSurface,
-                            ),
-                          ],
-                        ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1317,9 +1335,7 @@ class _NewServiceModal extends StatelessWidget {
                         onPressed: () => Navigator.pop(context),
                         icon: Icon(
                           Icons.close,
-                          color: _ProjectsPalette.primary.withValues(
-                            alpha: 0.4,
-                          ),
+                          color: _ProjectsPalette.primary.withValues(alpha: 0.4),
                         ),
                       ),
                     ],
@@ -1328,27 +1344,27 @@ class _NewServiceModal extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppPalette.text.withValues(alpha: 0.1),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppPalette.text.withValues(alpha: 0.3),
+                        color: const Color(0xFF10B981).withValues(alpha: 0.3),
                       ),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.lightbulb_outline,
-                          color: AppPalette.text,
+                          color: Color(0xFF10B981),
                           size: 18,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Choose how you want to deploy on Buildify:',
+                            'Choose how you want to deploy on HostAny:',
                             style: GoogleFonts.spaceMono(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppPalette.text,
+                              color: const Color(0xFF10B981),
                             ),
                           ),
                         ),
@@ -1369,8 +1385,7 @@ class _NewServiceModal extends StatelessWidget {
                     label: 'model setup assistant',
                     subtitle:
                         'Guided AI server setup, hardware tuning & public sharing',
-                    onTap:
-                        onOpenAiAssistant ??
+                    onTap: onOpenAiAssistant ??
                         () {
                           Navigator.pop(context);
                           Navigator.push(
@@ -1468,7 +1483,7 @@ class _ModalOption extends StatelessWidget {
                         subtitle!,
                         style: GoogleFonts.spaceMono(
                           fontSize: 10,
-                          color: AppPalette.muted,
+                          color: const Color(0xFF8B949E),
                           height: 1.3,
                         ),
                       ),
@@ -1478,7 +1493,7 @@ class _ModalOption extends StatelessWidget {
               ),
               const Icon(
                 Icons.chevron_right,
-                color: AppPalette.muted,
+                color: Color(0xFF8B949E),
                 size: 18,
               ),
             ],

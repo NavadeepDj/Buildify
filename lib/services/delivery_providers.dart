@@ -60,7 +60,7 @@ class ConfiguredEmailProvider implements EmailDeliveryProvider {
   String get _provider =>
       (_env['BUILDIFY_EMAIL_PROVIDER'] ?? '').trim().toLowerCase();
   String get _fromAddress =>
-      _env['BUILDIFY_EMAIL_FROM'] ?? 'Buildify Auth <no-reply@buildify.me>';
+      _env['BUILDIFY_EMAIL_FROM'] ?? 'HostAny Auth <no-reply@buildify.me>';
   bool get _isProduction =>
       (_env['BUILDIFY_ENV'] ?? '').trim().toLowerCase() == 'production';
 
@@ -73,18 +73,18 @@ class ConfiguredEmailProvider implements EmailDeliveryProvider {
     required Duration expiryDuration,
   }) async {
     final minutes = expiryDuration.inMinutes;
-    const subject = 'Verify your Buildify account';
+    const subject = 'Verify your HostAny account';
     final textBody = '''
 Hello $userName,
 
-Thank you for registering on Buildify. Please verify your email address to activate your account.
+Thank you for registering on HostAny. Please verify your email address to activate your account.
 
 Click the following link to verify your email (expires in $minutes minutes):
 $verificationUrl
 
 Verification Token: $verificationToken
 
-If you did not create a Buildify account, you can safely ignore this email.
+If you did not create a HostAny account, you can safely ignore this email.
 ''';
 
     // 1. Resend API
@@ -249,7 +249,7 @@ class ConfiguredSmsProvider implements SmsDeliveryProvider {
   }) async {
     final minutes = expiryDuration.inMinutes;
     final messageBody =
-        'Your Buildify verification code is $otpCode. Valid for $minutes minutes. Do not share this code.';
+        'Your HostAny verification code is $otpCode. Valid for $minutes minutes. Do not share this code.';
 
     // 1. Twilio SMS
     if (_provider == 'twilio') {

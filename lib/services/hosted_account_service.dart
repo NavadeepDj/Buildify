@@ -67,7 +67,7 @@ class HostedAccountService implements AccountService {
       name:
           displayName is String && displayName.trim().isNotEmpty
               ? displayName
-              : user.email ?? 'Buildify user',
+              : user.email ?? 'HostAny user',
     );
   }
 
@@ -118,7 +118,7 @@ class HostedAccountService implements AccountService {
         'user_already_exists' || 'email_exists' =>
           'An account already exists for this email. Try signing in.',
         'email_address_not_authorized' =>
-          'Email delivery is not enabled for this address yet. Contact the Buildify administrator.',
+          'Email delivery is not enabled for this address yet. Contact the HostAny administrator.',
         'over_email_send_rate_limit' || 'over_request_rate_limit' =>
           'Too many requests. Please wait before trying again.',
         'otp_expired' || 'otp_disabled' =>

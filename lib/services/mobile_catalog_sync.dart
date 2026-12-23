@@ -78,7 +78,7 @@ class MobileCatalogSync {
     } catch (_) {
       if (!_disposed && _accountId != null) {
         debugPrint(
-          'Buildify mobile catalog sync failed. Retrying in 30 seconds.',
+          'HostAny mobile catalog sync failed. Retrying in 30 seconds.',
         );
         _retry ??= Timer(const Duration(seconds: 30), () {
           _retry = null;

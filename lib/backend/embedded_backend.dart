@@ -374,6 +374,7 @@ class EmbeddedBackendService {
     String? customUrl,
     HostingMode hostingMode = HostingMode.persistent,
     String? customLocalPath,
+    Future<void> Function(String path)? prepareSource,
     String branch = 'main',
     String buildCommand = '',
     String publishDir = '',
@@ -392,12 +393,23 @@ class EmbeddedBackendService {
         localPath = join(tempDir.path, 'ephemeral', id);
       }
     }
-    try {
-      final dir = Directory(localPath);
-      if (!await dir.exists()) {
-        await dir.create(recursive: true);
+    if (prepareSource != null && customLocalPath != null) {
+      throw ArgumentError('Source imports require a fresh project directory.');
+    }
+    final dir = Directory(localPath);
+    await dir.create(recursive: true);
+    Future<void> discardImport() async {
+      if (prepareSource != null && await dir.exists()) {
+        await dir.delete(recursive: true);
       }
-    } catch (_) {}
+    }
+
+    try {
+      await prepareSource?.call(localPath);
+    } catch (_) {
+      await discardImport();
+      rethrow;
+    }
 
     int assignedPort = projectPortStart;
     final usedPorts = _state.projects.map((p) => p.port).toSet();
@@ -405,6 +417,7 @@ class EmbeddedBackendService {
       assignedPort++;
     }
     if (assignedPort >= projectPortStart + 100) {
+      await discardImport();
       throw Exception('Port exhaustion: maximum of 100 projects allowed.');
     }
 
@@ -445,7 +458,8 @@ class EmbeddedBackendService {
           'created_at': DateTime.now().millisecondsSinceEpoch,
           'last_active_at': DateTime.now().millisecondsSinceEpoch,
         });
-      } catch (e) {
+      } catch (_) {
+        await discardImport();
         rethrow;
       }
     }

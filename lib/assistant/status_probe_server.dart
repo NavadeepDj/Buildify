@@ -207,8 +207,8 @@ class StatusProbeServer {
             'health_verified': false,
             'summary':
                 state == 'unknown'
-                    ? 'Buildify is open, but model runtime state is unavailable. No inference test was performed.'
-                    : 'Buildify is open. The model runtime reports $state. No inference test was performed.',
+                    ? 'HostAny is open, but model runtime state is unavailable. No inference test was performed.'
+                    : 'HostAny is open. The model runtime reports $state. No inference test was performed.',
           }),
         );
       } catch (_) {

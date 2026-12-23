@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../backend/embedded_backend.dart';
+import '../widgets/buildify_logo.dart';
 import '../providers/ai_server_provider.dart';
 
 class EnvManagementPage extends ConsumerStatefulWidget {
@@ -392,10 +393,10 @@ class _TopBar extends StatelessWidget {
             constraints: const BoxConstraints.tightFor(width: 36, height: 36),
           ),
           const SizedBox(width: 4),
-          const _BuildifyMark(size: 22),
+          const BuildifyLogo(size: 22),
           const SizedBox(width: 8),
           Text(
-            'buildify',
+            'HostAny',
             style: GoogleFonts.spaceMono(
               fontSize: 14,
               fontWeight: FontWeight.w700,
@@ -1197,81 +1198,6 @@ class _MissingProject extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-// ==========================================
-// BUILDIFY MARK
-// ==========================================
-class _BuildifyMark extends StatelessWidget {
-  const _BuildifyMark({this.size = 22});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: const _BuildifyMarkPainter(_EnvPalette.text),
-    );
-  }
-}
-
-class _BuildifyMarkPainter extends CustomPainter {
-  const _BuildifyMarkPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 100;
-    canvas.save();
-    canvas.scale(scale);
-
-    final fill =
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.fill;
-    final stroke =
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.round;
-
-    canvas.drawRect(const Rect.fromLTWH(25, 15, 8, 70), fill);
-
-    RRect server(double top, double width) => RRect.fromRectAndRadius(
-      Rect.fromLTWH(33, top, width, 18),
-      const Radius.circular(2),
-    );
-
-    canvas.drawRRect(server(15, 42), stroke);
-    canvas.drawCircle(const Offset(65, 24), 3, fill);
-    canvas.drawRRect(server(41, 35), stroke);
-    canvas.drawCircle(const Offset(58, 50), 3, fill);
-    canvas.drawRRect(server(67, 42), stroke);
-    canvas.drawCircle(const Offset(65, 76), 3, fill);
-
-    final curve =
-        Path()
-          ..moveTo(75, 50)
-          ..cubicTo(85, 50, 85, 70, 75, 75);
-    canvas.drawPath(
-      curve,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _BuildifyMarkPainter oldDelegate) {
-    return oldDelegate.color != color;
   }
 }
 

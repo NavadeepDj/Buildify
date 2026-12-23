@@ -109,7 +109,7 @@ class _AccountDeviceCatalogState extends ConsumerState<AccountDeviceCatalog> {
                 (items) =>
                     items.isEmpty
                         ? const Text(
-                          'No synced phones yet. Open Buildify on a phone and sign in with this account.',
+                          'No synced phones yet. Open HostAny on a phone and sign in with this account.',
                         )
                         : Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,

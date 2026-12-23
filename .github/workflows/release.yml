@@ -17,6 +17,8 @@ concurrency:
 
 env:
   FLUTTER_CHANNEL: stable
+  BUILDIFY_GH_CLIENT: ${{ vars.BUILDIFY_GITHUB_CLIENT_ID }}
+  BUILDIFY_GH_SLUG: ${{ vars.BUILDIFY_GITHUB_APP_SLUG }}
 
 jobs:
   build:
@@ -70,8 +72,8 @@ jobs:
         shell: bash
         run: |
           V=${{ steps.version.outputs.version }}
-          flutter build apk --release --build-name="$V" --build-number="${{ github.run_number }}"
-          flutter build appbundle --release --build-name="$V" --build-number="${{ github.run_number }}"
+          flutter build apk --release "--dart-define=GITHUB_CLIENT_ID=$BUILDIFY_GH_CLIENT" "--dart-define=GITHUB_APP_SLUG=$BUILDIFY_GH_SLUG" --build-name="$V" --build-number="${{ github.run_number }}"
+          flutter build appbundle --release "--dart-define=GITHUB_CLIENT_ID=$BUILDIFY_GH_CLIENT" "--dart-define=GITHUB_APP_SLUG=$BUILDIFY_GH_SLUG" --build-name="$V" --build-number="${{ github.run_number }}"
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/buildify-$V.apk"
           cp build/app/outputs/bundle/release/app-release.aab "dist/buildify-$V.aab"
@@ -90,7 +92,7 @@ jobs:
         shell: bash
         run: |
           V=${{ steps.version.outputs.version }}
-          flutter build linux --release --build-name="$V"
+          flutter build linux --release "--dart-define=GITHUB_CLIENT_ID=$BUILDIFY_GH_CLIENT" "--dart-define=GITHUB_APP_SLUG=$BUILDIFY_GH_SLUG" --build-name="$V"
           mkdir -p dist
           tar -czf "dist/buildify-linux-x64-$V.tar.gz" -C build/linux/x64/release/bundle .
 
@@ -99,7 +101,7 @@ jobs:
         shell: pwsh
         run: |
           $V = "${{ steps.version.outputs.version }}"
-          flutter build windows --release --build-name="$V"
+          flutter build windows --release "--dart-define=GITHUB_CLIENT_ID=$env:BUILDIFY_GH_CLIENT" "--dart-define=GITHUB_APP_SLUG=$env:BUILDIFY_GH_SLUG" --build-name="$V"
           if ($LASTEXITCODE -ne 0) { throw 'Windows release build failed' }
           ./scripts/build-windows.ps1 -SkipBuild
           New-Item -ItemType Directory -Force -Path dist | Out-Null
@@ -110,7 +112,7 @@ jobs:
         shell: bash
         run: |
           V=${{ steps.version.outputs.version }}
-          flutter build macos --release --build-name="$V"
+          flutter build macos --release "--dart-define=GITHUB_CLIENT_ID=$BUILDIFY_GH_CLIENT" "--dart-define=GITHUB_APP_SLUG=$BUILDIFY_GH_SLUG" --build-name="$V"
           mkdir -p dist
           APP=$(ls -d build/macos/Build/Products/Release/*.app | head -1)
           ditto -c -k --keepParent "$APP" "dist/buildify-macos-$V.zip"

@@ -72,7 +72,7 @@ const _id = {'type': 'string', 'maxLength': 100};
 const voiceToolSpecs = <VoiceToolSpec>[
   VoiceToolSpec(
     'email_model_stop_status',
-    'Only when the owner requests a stop confirmation email: queue one email for an existing stop_model action_id. Waits for verified stop completion, even after the call ends while Buildify stays open. Does not approve or stop models. Poll action_email in get_action_status; only sent means provider accepted. No recipient or message content accepted.',
+    'Only when the owner requests a stop confirmation email: queue one email for an existing stop_model action_id. Waits for verified stop completion, even after the call ends while HostAny stays open. Does not approve or stop models. Poll action_email in get_action_status; only sent means provider accepted. No recipient or message content accepted.',
     {'action_id': _id},
     required: ['action_id'],
     mutates: true,
@@ -108,7 +108,7 @@ const voiceToolSpecs = <VoiceToolSpec>[
   ),
   VoiceToolSpec(
     'get_host_status',
-    'Read whether Buildify is open and the model process reports running or stopped. A process state is not an inference test.',
+    'Read whether HostAny is open and the model process reports running or stopped. A process state is not an inference test.',
     {},
   ),
   VoiceToolSpec(
@@ -124,7 +124,7 @@ const voiceToolSpecs = <VoiceToolSpec>[
   ),
   VoiceToolSpec(
     'list_capabilities',
-    'List the actual available Buildify tools and approval rules.',
+    'List the actual available HostAny tools and approval rules.',
     {},
   ),
   VoiceToolSpec(
@@ -173,7 +173,7 @@ const voiceToolSpecs = <VoiceToolSpec>[
   ),
   VoiceToolSpec(
     'download_model',
-    'Request downloading one catalog model by exact ID. Owner reviews size and source in Buildify.',
+    'Request downloading one catalog model by exact ID. Owner reviews size and source in HostAny.',
     {'model_id': _id},
     required: ['model_id'],
     mutates: true,
@@ -310,7 +310,7 @@ const voiceToolSpecs = <VoiceToolSpec>[
   ),
   VoiceToolSpec(
     'open_project_wizard',
-    'Open the local project wizard for advanced builds, GitHub authorization and local files. User supplies these in Buildify.',
+    'Open the local project wizard for advanced builds, GitHub authorization and local files. User supplies these in HostAny.',
     {},
     mutates: true,
   ),

@@ -22,7 +22,7 @@ rejects other keys. Do not pass any backend `.env`, database password, SMTP key 
 platform-wide Cloudflare credential. Without a config file the build supports
 local-only use; a public CI artifact is not automatically an Auth-enabled release.
 
-Run `build/windows/x64/runner/Release/buildify_flutter.exe`, or extract all of
+Run `build/windows/x64/runner/Release/HostAny.exe`, or extract all of
 `build/HostAny-windows-x64.zip` into a writable directory and run its executable.
 Keep all adjacent files. The package includes Flutter data/plugins, sqlite3.dll
 from the locked sqflite_common_ffi package, and checksum-verified CPU llama.cpp /
@@ -39,6 +39,8 @@ build/automated smoke check, not human visual or production-readiness approval.
 
 ## Desktop behavior
 
+- On Windows, open **Devices** from the projects dashboard next to the account
+  button. Local device details are available without signing in.
 - Native tools launch directly with argument arrays and a restricted child
   environment, without an intermediate cmd shell. A model remains starting until
   its /health endpoint succeeds. An occupied port is rejected before launch.
@@ -68,7 +70,7 @@ Build the pilot with the public development configuration.
 ./scripts/build-windows.ps1 -PublicConfig config/supabase.development.json
 ```
 
-Launch `build/windows/x64/runner/Release/buildify_flutter.exe`, sign in to the
+Launch `build/windows/x64/runner/Release/HostAny.exe`, sign in to the
 a confirmed development account and choose **Your account → Device enrollment →
 Register this device**. Close the app, reopen it and select **Verify device**.
 The Windows installation uses its own registration and credential under the

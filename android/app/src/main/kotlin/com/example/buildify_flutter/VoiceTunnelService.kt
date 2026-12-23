@@ -36,7 +36,7 @@ class VoiceTunnelService : Service() {
             startForeground(NOTIFICATION_ID, notification("Connecting voice tools"))
         } catch (_: Exception) {
             currentStatus = "failed"
-            lastError = "Android could not keep the voice connection active. Open Buildify and retry."
+            lastError = "Android could not keep the voice connection active. Open HostAny and retry."
             publicUrl = null
             stopSelf()
             return START_NOT_STICKY
@@ -118,7 +118,7 @@ class VoiceTunnelService : Service() {
                         mainHandler.post {
                             if (activeGeneration == generation && currentStatus == "running") {
                                 getSystemService(NotificationManager::class.java).notify(
-                                    NOTIFICATION_ID, notification("Voice tools connected; open Buildify to review requests"),
+                                    NOTIFICATION_ID, notification("Voice tools connected; open HostAny to review requests"),
                                 )
                             }
                         }
@@ -126,7 +126,7 @@ class VoiceTunnelService : Service() {
                 }
             }
             proc.waitFor()
-            fail(activeGeneration, "Voice tunnel disconnected. Reconnect in Buildify.")
+            fail(activeGeneration, "Voice tunnel disconnected. Reconnect in HostAny.")
         } catch (_: Exception) {
             fail(activeGeneration, "Voice tunnel could not connect. Check your network and reconnect.")
         } finally {
@@ -165,7 +165,7 @@ class VoiceTunnelService : Service() {
     // Android 15 limits background data-sync foreground services to six hours.
     override fun onTimeout(startId: Int, fgsType: Int) {
         currentStatus = "failed"
-        lastError = "Android ended the background voice connection. Open Buildify to reconnect."
+        lastError = "Android ended the background voice connection. Open HostAny to reconnect."
         publicUrl = null
         stopSelf()
     }
@@ -173,7 +173,7 @@ class VoiceTunnelService : Service() {
     private fun notification(text: String): Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Buildify voice connection", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL_ID, "HostAny voice connection", NotificationManager.IMPORTANCE_LOW),
             )
         }
         val open = PendingIntent.getActivity(
@@ -181,7 +181,7 @@ class VoiceTunnelService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Buildify voice")
+            .setContentTitle("HostAny voice")
             .setContentText(text)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(open)

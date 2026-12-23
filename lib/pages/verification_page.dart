@@ -336,7 +336,7 @@ class _VerificationPageState extends ConsumerState<VerificationPage>
         ),
         const SizedBox(height: 16),
         Text(
-          'We sent a secure verification link to $masked. Please check your inbox and click the link to activate your Buildify workspace.',
+          'We sent a secure verification link to $masked. Please check your inbox and click the link to activate your HostAny workspace.',
           style: const TextStyle(
             color: Color(0x99C4C7C8),
             fontSize: 13,

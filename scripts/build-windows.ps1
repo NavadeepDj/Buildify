@@ -31,6 +31,8 @@ try {
   & (Join-Path $PSScriptRoot 'prepare-windows-runtime.ps1')
   $bundle = Join-Path $repo 'build/windows/x64/runner/Release'
   if (!(Test-Path (Join-Path $bundle 'buildify_flutter.exe'))) { throw 'Windows release executable is missing' }
+  # Keep Flutter's internal binary name stable for secure storage and debug tools.
+  Copy-Item (Join-Path $bundle 'buildify_flutter.exe') (Join-Path $bundle 'HostAny.exe') -Force
   # sqflite_common_ffi can find this in pub cache during development, hiding a
   # missing release dependency. Resolve its locked package and bundle the DLL.
   $packageConfigPath = Join-Path $repo '.dart_tool/package_config.json'
@@ -49,8 +51,9 @@ try {
   # Include the actual executable in addition to its adjacent data/DLLs. A lone
   # .exe is not a portable Flutter Windows application.
   $archive = Join-Path $repo 'build/HostAny-windows-x64.zip'
-  Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $archive -Force
+  $files = Get-ChildItem -LiteralPath $bundle -Exclude 'buildify_flutter.exe'
+  Compress-Archive -LiteralPath $files.FullName -DestinationPath $archive -Force
   Get-FileHash -LiteralPath $archive -Algorithm SHA256
-  Write-Output "Run: $(Join-Path $bundle 'buildify_flutter.exe')"
+  Write-Output "Run: $(Join-Path $bundle 'HostAny.exe')"
   Write-Output "Portable bundle: $archive"
 } finally { Pop-Location }

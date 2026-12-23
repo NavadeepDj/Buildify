@@ -52,6 +52,7 @@ dependencies:
   url_launcher: ^6.3.2
   crypto: ^3.0.7
   supabase_flutter: ^2.18.3
+  git2dart: 0.5.5
 
 dev_dependencies:
   flutter_test:

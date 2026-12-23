@@ -17,7 +17,7 @@ import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
-/** No provider key or Buildify action authority is exposed to the page. */
+/** No provider key or HostAny action authority is exposed to the page. */
 class VoiceCallViewFactory(
     private val activity: Activity,
     private val messenger: BinaryMessenger,
@@ -141,7 +141,7 @@ class VoiceCallView(
                 if (!ended && url != null && allowedDocument(Uri.parse(url))) {
                     // Existing helper pages expose a disabled stop button when no
                     // call remains. These events manage audio focus only; they
-                    // cannot grant capture or invoke a Buildify operation.
+                    // cannot grant capture or invoke a HostAny operation.
                     web.evaluateJavascript("""
                         (() => {
                           const stop = document.getElementById('stop');

@@ -27,6 +27,13 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
   final _confirmPassword = TextEditingController();
   final _name = TextEditingController();
   final _code = TextEditingController();
+  late final _inputs = Listenable.merge([
+    _name,
+    _email,
+    _password,
+    _confirmPassword,
+    _code,
+  ]);
   bool _signup = false;
   bool _verify = false;
   bool _busy = false;
@@ -95,7 +102,10 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
   }
 
   Future<void> _submit() async {
-    if (!(_form.currentState?.validate() ?? false)) return;
+    if (_busy || !ref.read(hostedAccountServiceProvider).isConfigured) return;
+    if (_inputProblem != null || !(_form.currentState?.validate() ?? false)) {
+      return;
+    }
     await _perform((service) async {
       if (_verify) {
         await service.verifyEmail(email: _email.text, code: _code.text);
@@ -179,6 +189,27 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) return 'Enter your password.';
     return _signup && value.length < 8 ? 'Use at least 8 characters.' : null;
+  }
+
+  String? _validateCode(String? value) =>
+      RegExp(r'^\d{6,10}$').hasMatch(value?.trim() ?? '')
+          ? null
+          : 'Enter the code from your email.';
+
+  String? _validateName(String? value) =>
+      value == null || value.trim().isEmpty ? 'Enter your name.' : null;
+
+  String? _validateConfirmation(String? value) {
+    if (value == null || value.isEmpty) return 'Confirm your password.';
+    return value == _password.text ? null : 'Passwords do not match.';
+  }
+
+  String? get _inputProblem {
+    if (_verify) return _validateCode(_code.text);
+    return (_signup ? _validateName(_name.text) : null) ??
+        _validateEmail(_email.text) ??
+        _validatePassword(_password.text) ??
+        (_signup ? _validateConfirmation(_confirmPassword.text) : null);
   }
 
   static const muted = Color(0xFFC4C7C8);
@@ -454,14 +485,6 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
             SizedBox(height: creatingAccount ? 24 : 48),
             const Divider(color: Color(0xFF353533), height: 1),
             const SizedBox(height: 24),
-            if (!configured) ...[
-              Text(
-                startupMessage ??
-                    'Account sign-in is not configured in this build. Local hosting is still available.',
-                style: caption,
-              ),
-              const SizedBox(height: 16),
-            ],
             if (_verify) ...[
               Text(
                 'Enter the code from the confirmation email for ${_email.text.trim()}. You can also confirm using the email link, then return to sign in.',
@@ -491,14 +514,8 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(10),
                   ],
-                  validator:
-                      (value) =>
-                          RegExp(r'^\d{6,10}$').hasMatch(value?.trim() ?? '')
-                              ? null
-                              : 'Enter the code from your email.',
-                  onFieldSubmitted: (_) {
-                    if (!_busy && configured) _submit();
-                  },
+                  validator: _validateCode,
+                  onFieldSubmitted: (_) => _submit(),
                 ),
               ),
             ] else ...[
@@ -514,11 +531,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
                     autofillHints: const [AutofillHints.name],
                     style: fieldText,
                     decoration: field('your name'),
-                    validator:
-                        (value) =>
-                            value == null || value.trim().isEmpty
-                                ? 'Enter your name.'
-                                : null,
+                    validator: _validateName,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -539,7 +552,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
                   decoration: field(
                     creatingAccount
                         ? 'engineer@company.com'
-                        : 'user@buildify.internal',
+                        : 'user@example.com',
                     prefix:
                         creatingAccount
                             ? null
@@ -588,12 +601,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
                           ? TextInputAction.next
                           : TextInputAction.done,
                   validator: _validatePassword,
-                  onFieldSubmitted:
-                      creatingAccount
-                          ? null
-                          : (_) {
-                            if (!_busy && configured) _submit();
-                          },
+                  onFieldSubmitted: creatingAccount ? null : (_) => _submit(),
                 ),
               ),
               if (creatingAccount) ...[
@@ -618,36 +626,51 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
                         ),
                       ),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Confirm your password.';
-                      }
-                      return value == _password.text
-                          ? null
-                          : 'Passwords do not match.';
-                    },
-                    onFieldSubmitted: (_) {
-                      if (!_busy && configured) _submit();
-                    },
+                    validator: _validateConfirmation,
+                    onFieldSubmitted: (_) => _submit(),
                   ),
                 ),
               ],
             ],
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _busy || !configured ? null : _submit,
-              style: _primaryButtonStyle(radius),
-              child: Text(
-                _busy
-                    ? (creatingAccount
-                        ? '[ INITIALIZING ACCOUNT... ]'
-                        : 'Please wait…')
-                    : (_verify
-                        ? 'Verify email'
-                        : creatingAccount
-                        ? '[ INITIALIZE ACCOUNT -> ]'
-                        : '[ AUTHENTICATE_SESSION -> ]'),
-              ),
+            ListenableBuilder(
+              listenable: _inputs,
+              builder: (context, _) {
+                final problem =
+                    configured
+                        ? _inputProblem
+                        : startupMessage ??
+                            'Sign-in and signup are unavailable in this local-only build. '
+                                'Use an account-enabled build or continue with local hosting.';
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (problem != null && !_busy)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          problem,
+                          style: caption.copyWith(fontSize: 12),
+                        ),
+                      ),
+                    FilledButton(
+                      onPressed: _busy || problem != null ? null : _submit,
+                      style: _primaryButtonStyle(radius),
+                      child: Text(
+                        _busy
+                            ? (creatingAccount
+                                ? '[ INITIALIZING ACCOUNT... ]'
+                                : 'Please wait…')
+                            : (_verify
+                                ? 'Verify email'
+                                : creatingAccount
+                                ? '[ INITIALIZE ACCOUNT -> ]'
+                                : '[ AUTHENTICATE_SESSION -> ]'),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
             if (_verify)
               TextButton(
@@ -700,7 +723,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
                   Text(
                     creatingAccount
                         ? 'Already have credentials?'
-                        : 'New to Buildify?',
+                        : 'New to HostAny?',
                     style: caption,
                   ),
                   TextButton(

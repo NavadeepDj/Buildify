@@ -176,7 +176,7 @@ void main() {
 
         // 5. Verify AiServerShell is reached without modifying source or test-only routes
         expect(find.byType(AiServerShell), findsOneWidget);
-        expect(find.text('Buildify AI'), findsOneWidget);
+        expect(find.text('HostAny AI'), findsOneWidget);
         expect(find.text('Home'), findsOneWidget);
         expect(find.text('Models'), findsOneWidget);
         expect(find.text('Self test'), findsOneWidget);

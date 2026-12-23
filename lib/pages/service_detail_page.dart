@@ -29,7 +29,6 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
   int _lastLogCount = 0;
   bool _logsFullscreen = false;
   bool _showCustomRange = false;
-  bool _deleting = false;
   String _timeRange = 'last hour';
   // No hardcoded external IDs — identifiers are derived from runtime state.
 
@@ -84,12 +83,12 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
       return [
         _LogLine(
           ts,
-          '[buildify]',
+          '[HostAny]',
           'downloading ${model.name.toLowerCase()}…',
           createdAt: now,
           highlight: true,
         ),
-        _LogLine(ts, '[buildify]', 'progress: $pct%', createdAt: now),
+        _LogLine(ts, '[HostAny]', 'progress: $pct%', createdAt: now),
       ];
     }
 
@@ -97,7 +96,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
       return [
         _LogLine(
           ts,
-          '[buildify]',
+          '[HostAny]',
           'model ready on device',
           createdAt: now,
           success: true,
@@ -119,7 +118,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
           '$h:${t.minute.toString().padLeft(2, '0')}:${t.second.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'pm' : 'am'}';
       return _LogLine(
         ts,
-        '[buildify]',
+        '[HostAny]',
         l.message,
         createdAt: t,
         highlight: l.type == LogType.system,
@@ -181,124 +180,6 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
     }
   }
 
-  Future<void> _deleteModel(ModelProfile model) async {
-    var canDelete = false;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder:
-          (ctx) => StatefulBuilder(
-            builder:
-                (ctx, update) => AlertDialog(
-                  backgroundColor: _DetailPalette.surfaceContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(
-                      color: _DetailPalette.outlineVariant,
-                    ),
-                  ),
-                  title: Text(
-                    'Delete ${model.name}?',
-                    style: GoogleFonts.spaceMono(
-                      color: _DetailPalette.error,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'This permanently removes the model weights from this device. The AI server will be stopped before the model is deleted.',
-                        style: GoogleFonts.spaceMono(
-                          fontSize: 12,
-                          height: 1.5,
-                          color: _DetailPalette.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            const TextSpan(text: 'Type '),
-                            TextSpan(
-                              text: model.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: _DetailPalette.primary,
-                              ),
-                            ),
-                            const TextSpan(text: ' to confirm.'),
-                          ],
-                        ),
-                        style: GoogleFonts.spaceMono(
-                          fontSize: 11,
-                          color: _DetailPalette.outline,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        autofocus: true,
-                        style: GoogleFonts.spaceMono(
-                          color: _DetailPalette.onSurface,
-                        ),
-                        onChanged:
-                            (value) => update(
-                              () => canDelete = value.trim() == model.name,
-                            ),
-                        decoration: InputDecoration(
-                          hintText: model.name,
-                          hintStyle: GoogleFonts.spaceMono(
-                            color: _DetailPalette.outline,
-                          ),
-                          filled: true,
-                          fillColor: _DetailPalette.surfaceContainerLow,
-                          enabledBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: _DetailPalette.outlineVariant,
-                            ),
-                          ),
-                          focusedBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(color: _DetailPalette.error),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  actions: [
-                    _DetailDialogAction(
-                      label: 'CANCEL',
-                      onTap: () => Navigator.pop(ctx, false),
-                    ),
-                    _DetailDialogAction(
-                      label: 'DELETE',
-                      destructive: true,
-                      onTap: canDelete ? () => Navigator.pop(ctx, true) : null,
-                    ),
-                  ],
-                ),
-          ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    setState(() => _deleting = true);
-    final notifier = ref.read(aiServerProvider.notifier);
-    try {
-      if (ref.read(aiServerProvider).status != ServerStatus.stopped) {
-        await notifier.stopServer();
-      }
-      await notifier.deleteModel(model.id);
-      if (!mounted) return;
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _deleting = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not delete model: $error')));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(aiServerProvider);
@@ -351,14 +232,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
               SafeArea(
                 child: Column(
                   children: [
-                    _DetailTopBar(
-                      horizontalPadding: horizontalPadding,
-                      deleting: _deleting,
-                      onDelete:
-                          model.id.isEmpty || _deleting
-                              ? null
-                              : () => unawaited(_deleteModel(model)),
-                    ),
+                    _DetailTopBar(horizontalPadding: horizontalPadding),
                     Expanded(
                       child: ColoredBox(
                         color: _DetailPalette.background,
@@ -412,71 +286,6 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
                                   }
                                 }
                               },
-                            ),
-                            const SizedBox(height: 48),
-                            _SecuritySection(
-                              requireApiKey: state.security.requireApiKey,
-                              apiKey: state.security.apiKey,
-                              onToggleRequire: (val) {
-                                ref
-                                    .read(aiServerProvider.notifier)
-                                    .setRequireApiKey(val);
-                              },
-                              onRegenerate: () {
-                                ref
-                                    .read(aiServerProvider.notifier)
-                                    .regenerateApiKey();
-                              },
-                              onCopyKey: () {
-                                Clipboard.setData(
-                                  ClipboardData(text: state.security.apiKey),
-                                );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'API Key copied to clipboard',
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 48),
-                            _HealthThresholdsSection(
-                              idleTimeoutMinutes:
-                                  state.security.idleTimeoutMinutes,
-                              batteryStopPercent:
-                                  state.security.batteryStopPercent,
-                              thermalStop: state.security.thermalStop,
-                              onIdleChanged:
-                                  (v) => ref
-                                      .read(aiServerProvider.notifier)
-                                      .setIdleTimeoutMinutes(v.round()),
-                              onBatteryChanged:
-                                  (v) => ref
-                                      .read(aiServerProvider.notifier)
-                                      .setBatteryStopPercent(v.round()),
-                              onThermalChanged:
-                                  (v) => ref
-                                      .read(aiServerProvider.notifier)
-                                      .setThermalStop(v),
-                            ),
-                            const SizedBox(height: 48),
-                            _RuntimeControlsSection(
-                              lowPowerMode: state.lowPowerMode,
-                              tokenLimit: state.tokenLimit,
-                              temperature: state.temperature,
-                              onLowPowerChanged:
-                                  (v) => ref
-                                      .read(aiServerProvider.notifier)
-                                      .setLowPowerMode(v),
-                              onTokenLimitChanged:
-                                  (v) => ref
-                                      .read(aiServerProvider.notifier)
-                                      .setTokenLimit(v),
-                              onTemperatureChanged:
-                                  (v) => ref
-                                      .read(aiServerProvider.notifier)
-                                      .setTemperature(v),
                             ),
                             const SizedBox(height: 48),
                             _NetworkEndpointsSection(
@@ -625,14 +434,11 @@ class _DetailPalette {
   static const onSurface = AppPalette.text;
   static const onSurfaceVariant = AppPalette.text;
   static const onPrimary = Color(0xFF2F3131);
-  static const outline = AppPalette.muted;
   static const outlineVariant = AppPalette.border;
   static const surfaceContainer = AppPalette.surfaceAlt;
   static const surfaceContainerLow = AppPalette.surface;
   static const surfaceContainerLowest = AppPalette.bg;
   static const successGreen = AppPalette.text;
-  static const error = AppPalette.error;
-  static const errorRed = Color(0xFFAF1D27);
   static const statusSuspended = Color(0xFF897671);
   static const terminalBg = AppPalette.bg;
 }
@@ -697,15 +503,9 @@ class _MeshBackground extends StatelessWidget {
 }
 
 class _DetailTopBar extends StatelessWidget {
-  const _DetailTopBar({
-    required this.horizontalPadding,
-    required this.deleting,
-    required this.onDelete,
-  });
+  const _DetailTopBar({required this.horizontalPadding});
 
   final double horizontalPadding;
-  final bool deleting;
-  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -753,7 +553,7 @@ class _DetailTopBar extends StatelessWidget {
           const BuildifyLogo(),
           const SizedBox(width: 8),
           Text(
-            'buildify',
+            'HostAny',
             style: GoogleFonts.spaceMono(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -763,22 +563,17 @@ class _DetailTopBar extends StatelessWidget {
           ),
           const Spacer(),
           IconButton(
-            tooltip: 'Delete model',
-            onPressed: onDelete,
-            icon:
-                deleting
-                    ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: _DetailPalette.onSurfaceVariant,
-                      ),
-                    )
-                    : const Icon(
-                      Icons.delete_forever_outlined,
-                      color: _DetailPalette.onSurface,
-                    ),
+            tooltip: 'Model settings',
+            onPressed:
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const _ModelSettingsPage(),
+                  ),
+                ),
+            icon: const Icon(
+              Icons.settings_outlined,
+              color: _DetailPalette.onSurface,
+            ),
           ),
         ],
       ),
@@ -786,48 +581,81 @@ class _DetailTopBar extends StatelessWidget {
   }
 }
 
-class _DetailDialogAction extends StatelessWidget {
-  const _DetailDialogAction({
-    required this.label,
-    required this.onTap,
-    this.destructive = false,
-  });
-
-  final String label;
-  final VoidCallback? onTap;
-  final bool destructive;
+class _ModelSettingsPage extends ConsumerWidget {
+  const _ModelSettingsPage();
 
   @override
-  Widget build(BuildContext context) {
-    final foreground =
-        destructive ? _DetailPalette.error : _DetailPalette.onSurfaceVariant;
-
-    return TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        backgroundColor:
-            destructive
-                ? _DetailPalette.errorRed.withValues(alpha: 0.2)
-                : Colors.transparent,
-        foregroundColor: foreground,
-        disabledForegroundColor: foreground.withValues(alpha: 0.4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-          side:
-              destructive
-                  ? BorderSide.none
-                  : const BorderSide(color: _DetailPalette.outlineVariant),
-        ),
-        textStyle: GoogleFonts.spaceMono(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(aiServerProvider);
+    final horizontalPadding =
+        MediaQuery.sizeOf(context).width >= 768 ? 32.0 : 16.0;
+    return Theme(
+      data: AppTheme.dark,
+      child: Scaffold(
+        backgroundColor: _DetailPalette.background,
+        appBar: AppBar(title: const Text('Model settings')),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              24,
+              horizontalPadding,
+              48,
+            ),
+            children: [
+              _SecuritySection(
+                requireApiKey: state.security.requireApiKey,
+                apiKey: state.security.apiKey,
+                onToggleRequire: (val) {
+                  ref.read(aiServerProvider.notifier).setRequireApiKey(val);
+                },
+                onRegenerate: () {
+                  ref.read(aiServerProvider.notifier).regenerateApiKey();
+                },
+                onCopyKey: () {
+                  Clipboard.setData(ClipboardData(text: state.security.apiKey));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('API Key copied to clipboard'),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 48),
+              _HealthThresholdsSection(
+                idleTimeoutMinutes: state.security.idleTimeoutMinutes,
+                batteryStopPercent: state.security.batteryStopPercent,
+                thermalStop: state.security.thermalStop,
+                onIdleChanged:
+                    (v) => ref
+                        .read(aiServerProvider.notifier)
+                        .setIdleTimeoutMinutes(v.round()),
+                onBatteryChanged:
+                    (v) => ref
+                        .read(aiServerProvider.notifier)
+                        .setBatteryStopPercent(v.round()),
+                onThermalChanged:
+                    (v) =>
+                        ref.read(aiServerProvider.notifier).setThermalStop(v),
+              ),
+              const SizedBox(height: 48),
+              _RuntimeControlsSection(
+                lowPowerMode: state.lowPowerMode,
+                tokenLimit: state.tokenLimit,
+                temperature: state.temperature,
+                onLowPowerChanged:
+                    (v) =>
+                        ref.read(aiServerProvider.notifier).setLowPowerMode(v),
+                onTokenLimitChanged:
+                    (v) => ref.read(aiServerProvider.notifier).setTokenLimit(v),
+                onTemperatureChanged:
+                    (v) =>
+                        ref.read(aiServerProvider.notifier).setTemperature(v),
+              ),
+            ],
+          ),
         ),
       ),
-      child: Text(label),
     );
   }
 }

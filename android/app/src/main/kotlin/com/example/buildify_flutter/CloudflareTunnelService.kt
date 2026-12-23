@@ -73,7 +73,7 @@ class CloudflareTunnelService : Service() {
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
-        lastError = "Android ended the background hosting tunnel. Open Buildify to reconnect."
+        lastError = "Android ended the background hosting tunnel. Open HostAny to reconnect."
         currentStatus = TunnelStatus.STOPPED
         lastPublicUrl = null
         cleanup()
@@ -198,7 +198,7 @@ class CloudflareTunnelService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Buildify Tunnel")
+            .setContentTitle("HostAny Tunnel")
             .setContentText(text)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
@@ -210,7 +210,7 @@ class CloudflareTunnelService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Buildify Cloudflare Tunnel",
+            "HostAny Cloudflare Tunnel",
             NotificationManager.IMPORTANCE_LOW,
         )
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
