@@ -116,6 +116,7 @@ class BuildifyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(_mobileCatalogSyncProvider);
+    final signedIn = ref.watch(hostedAccountProvider).asData?.value != null;
     final voiceBridge = ref.watch(statusProbeProvider);
     final pendingVoiceRequests = ref.watch(pendingVoiceRequestsProvider);
     ref.listen(voiceSetupRequestsProvider, (previous, next) {
@@ -153,7 +154,9 @@ class BuildifyApp extends ConsumerWidget {
       title: 'Buildify AI Server',
       builder: (context, child) {
         final showCall =
-            !kIsWeb && Theme.of(context).platform == TargetPlatform.android;
+            signedIn &&
+            !kIsWeb &&
+            Theme.of(context).platform == TargetPlatform.android;
         final showRequests = voiceBridge.asData?.value != null;
         const shortcutBottom = 76.0;
         const shortcutHeight = 56.0;

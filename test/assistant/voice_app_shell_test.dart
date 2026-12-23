@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:buildify_flutter/main.dart';
 import 'package:buildify_flutter/assistant/status_probe_provider.dart';
 import 'package:buildify_flutter/assistant/status_probe_server.dart';
 import 'package:buildify_flutter/backend/embedded_backend.dart';
 import 'package:buildify_flutter/pages/projects_home_page.dart';
 import 'package:buildify_flutter/providers/ai_server_provider.dart';
+import 'package:buildify_flutter/providers/hosted_account_provider.dart';
+import 'package:buildify_flutter/services/hosted_account_service.dart';
 import 'package:buildify_flutter/screens/voice_actions_screen.dart';
 import 'package:buildify_flutter/services/app_route_observer.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +16,57 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  const account = HostedAccount(
+    id: 'test',
+    email: 'test@example.com',
+    name: 'Test',
+  );
+  testWidgets('Call Buildify is visible only while signed in on Android', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'buildify_user_tour_status': '1',
+      'buildify_has_completed_guided_tour': '1',
+    });
+    final accounts = StreamController<HostedAccount?>()..add(null);
+    addTearDown(accounts.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          hostedAccountProvider.overrideWith((ref) => accounts.stream),
+          statusProbeProvider.overrideWith((ref) async => null),
+          embeddedBackendProvider.overrideWith((ref) {
+            final backend = EmbeddedBackendService(autoHydrate: false);
+            ref.onDispose(backend.dispose);
+            return backend;
+          }),
+        ],
+        child: const BuildifyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final call = find.text('Call Buildify');
+    expect(find.text('[ AUTHENTICATE_SESSION -> ]'), findsOneWidget);
+    expect(call, findsNothing);
+    final signup = find.text('[ CREATE AN ACCOUNT ]');
+    await tester.ensureVisible(signup);
+    await tester.tap(signup);
+    await tester.pumpAndSettle();
+    expect(find.text('[ INITIALIZE ACCOUNT -> ]'), findsOneWidget);
+    expect(call, findsNothing);
+    accounts.add(account);
+    await tester.pumpAndSettle();
+    expect(call, findsOneWidget);
+    accounts.add(null);
+    await tester.pumpAndSettle();
+    expect(call, findsNothing);
+    // Let pending system font notifications reach the binding before teardown.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+  }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
   testWidgets(
     'Android can scroll new service above both voice shortcuts',
     (tester) async {
@@ -34,6 +89,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            hostedAccountProvider.overrideWith((ref) => Stream.value(account)),
             statusProbeProvider.overrideWith((ref) async => server),
             embeddedBackendProvider.overrideWith((ref) {
               final backend = EmbeddedBackendService(autoHydrate: false);

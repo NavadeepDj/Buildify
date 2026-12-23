@@ -103,6 +103,51 @@ void main() {
     );
   }
 
+  for (final configured in [false, true]) {
+    testWidgets('phone fields accept taps and typing (hosted=$configured)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await mount(tester, FakeAccountService(isConfigured: configured));
+
+      Future<void> typeInto(String key, String value) async {
+        final field = find.byKey(Key('account-$key'));
+        await tester.ensureVisible(field);
+        await tester.tap(field);
+        await tester.pumpAndSettle();
+        final input = tester.widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        );
+        expect(input.focusNode.hasFocus, isTrue);
+        expect(tester.testTextInput.isVisible, isTrue);
+        tester.testTextInput.enterText(value);
+        await tester.pump();
+        expect(input.controller.text, value);
+      }
+
+      await typeInto('email', 'test@example.com');
+      await typeInto('password', 'password123');
+      expect(find.textContaining('This build supports'), findsNothing);
+      final signup = find.text('[ CREATE AN ACCOUNT ]');
+      await tester.ensureVisible(signup);
+      await tester.tap(signup);
+      await tester.pumpAndSettle();
+      await typeInto('name', 'Test');
+      await typeInto('email', 'signup@example.com');
+      await typeInto('password', 'password123');
+      await typeInto('confirm-password', 'password123');
+      expect(find.textContaining('This build supports'), findsNothing);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed !=
+            null,
+        configured,
+      );
+    });
+  }
+
   testWidgets(
     'missing cloud configuration disables sign-in but allows local hosting',
     (tester) async {
