@@ -45,14 +45,16 @@ void main() {
           ),
         );
         if (signup) {
-          await tester.tap(find.text('new to buildify? signup'));
+          await tester.tap(find.text('[ CREATE AN ACCOUNT ]'));
           await tester.pump();
         }
         final fields = find.byType(TextFormField);
         if (signup) await tester.enterText(fields.at(0), 'Test User');
         await tester.enterText(fields.at(signup ? 1 : 0), 'user@example.com');
         await tester.enterText(fields.at(signup ? 2 : 1), 'password123');
-        final submit = find.text(signup ? 'verify & signup' : 'login');
+        final submit = find.text(
+          signup ? 'verify & signup' : '[ AUTHENTICATE_SESSION -> ]',
+        );
         await tester.ensureVisible(submit);
         await tester.tap(submit);
         await tester.pump();
@@ -74,12 +76,21 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('welcome back'), findsOneWidget);
-    expect(find.text('login'), findsOneWidget);
-    expect(find.text('new to buildify? signup'), findsOneWidget);
+    expect(find.text('welcome back, engineer.'), findsOneWidget);
+    expect(find.text('[ AUTHENTICATE_SESSION -> ]'), findsOneWidget);
+    expect(find.text('[ CREATE AN ACCOUNT ]'), findsOneWidget);
+
+    final password = find.byType(TextField).last;
+    expect(tester.widget<TextField>(password).obscureText, isTrue);
+    await tester.tap(find.text('[ SHOW ]'));
+    await tester.pump();
+    expect(tester.widget<TextField>(password).obscureText, isFalse);
+    await tester.tap(find.text('[ HIDE ]'));
+    await tester.pump();
+    expect(tester.widget<TextField>(password).obscureText, isTrue);
 
     // Switch to signup mode
-    await tester.tap(find.text('new to buildify? signup'));
+    await tester.tap(find.text('[ CREATE AN ACCOUNT ]'));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('create your account'), findsOneWidget);
@@ -98,7 +109,7 @@ void main() {
       await tester.pump();
 
       // Switch to signup
-      await tester.tap(find.text('new to buildify? signup'));
+      await tester.tap(find.text('[ CREATE AN ACCOUNT ]'));
       await tester.pump(const Duration(milliseconds: 300));
 
       // Default is Email Link

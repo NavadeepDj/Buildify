@@ -36,6 +36,38 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
   Timer? _timer;
 
   @override
+  void initState() {
+    super.initState();
+    for (final controller in [
+      _email,
+      _password,
+      _confirmPassword,
+      _name,
+      _code,
+    ]) {
+      controller.addListener(_onInputChanged);
+    }
+  }
+
+  void _onInputChanged() {
+    if (mounted) setState(() {});
+  }
+
+  bool get _canSubmit {
+    final validEmail = RegExp(
+      r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+    ).hasMatch(_email.text.trim());
+    if (_verify) {
+      return validEmail && RegExp(r'^\d{6,10}$').hasMatch(_code.text.trim());
+    }
+    if (!validEmail || _password.text.isEmpty) return false;
+    if (!_signup) return true;
+    return _name.text.trim().isNotEmpty &&
+        _password.text.length >= 8 &&
+        _confirmPassword.text == _password.text;
+  }
+
+  @override
   void dispose() {
     _timer?.cancel();
     _email.dispose();
@@ -627,7 +659,8 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
             ],
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: _busy || !configured ? null : _submit,
+              onPressed:
+                  _busy || !configured || !_canSubmit ? null : _submit,
               style: _primaryButtonStyle(radius),
               child: Text(
                 _busy

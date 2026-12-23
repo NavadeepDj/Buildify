@@ -38,6 +38,7 @@ secrets/
 
 # Local AI agent files
 .agent
+AGENTS.md
 
 # Flutter / Dart / Pub
 **/doc/api/

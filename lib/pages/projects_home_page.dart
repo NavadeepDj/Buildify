@@ -164,14 +164,6 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
                 ),
               );
             },
-            onDelete: () async {
-              await ref.read(embeddedBackendProvider).deleteProject(p.id);
-              if (mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text('Deleted ${p.name}')));
-              }
-            },
           );
         }).toList();
 
@@ -422,7 +414,6 @@ class _ServiceData {
     this.isEphemeral = false,
     this.projectId,
     this.onTap,
-    this.onDelete,
   });
 
   final String name;
@@ -441,7 +432,6 @@ class _ServiceData {
   final bool isEphemeral;
   final String? projectId;
   final VoidCallback? onTap;
-  final VoidCallback? onDelete;
 }
 
 class _MeshBackground extends StatelessWidget {
@@ -998,18 +988,6 @@ class _ServiceCardState extends State<_ServiceCard> {
                                         ),
                                       ],
                                       const Spacer(),
-                                      if (data.onDelete != null)
-                                        IconButton(
-                                          onPressed: data.onDelete,
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            color: Color(0xFFF87171),
-                                            size: 18,
-                                          ),
-                                          tooltip: 'Delete / Destroy Project',
-                                          padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(),
-                                        ),
                                     ],
                                   ),
                                 ],
