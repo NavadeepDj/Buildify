@@ -112,7 +112,7 @@ class VoiceActionsScreen extends ConsumerWidget {
                       ),
                       Text(
                         ref.watch(voiceSetupRequestsProvider) > 0
-                            ? 'After approval, Buildify publishes the model link and emails it to you.'
+                            ? 'After approval, HostAny publishes the model link and emails it to you.'
                             : 'Access stays on this device and its local network.',
                       ),
                       Text(

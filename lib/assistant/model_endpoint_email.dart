@@ -74,9 +74,9 @@ class ModelEndpointEmailSender {
       sender: sender,
       recipient: recipient,
       identity: identity,
-      subject: 'Your Buildify model has stopped',
+      subject: 'Your HostAny model has stopped',
       text:
-          'Buildify confirmed that the model stopped.\n\n'
+          'HostAny confirmed that the model stopped.\n\n'
           'Model: $model\nStop confirmed at (UTC): $stoppedAt\n\n'
           'The model was not serving inference when this stop completed. '
           'This is a receipt for that operation, not continuous monitoring.\n',
@@ -146,12 +146,12 @@ class ModelEndpointEmailSender {
       sender: sender,
       recipient: recipient,
       identity: identity,
-      subject: 'Your Buildify model endpoint',
+      subject: 'Your HostAny model endpoint',
       text:
-          'Your Buildify model is running.\n\nModel: $model\n\n'
+          'Your HostAny model is running.\n\nModel: $model\n\n'
           'Open your model:\n$publicEndpoint\n\n'
           'Local model link (on the hosting computer):\n$localEndpoint\n\n'
-          '${authenticationRequired ? 'Authorization: use the API key from Buildify. No credentials are included in this email.' : 'Authorization: no API key or Authorization header required.'}\n\n'
+          '${authenticationRequired ? 'Authorization: use the API key from HostAny. No credentials are included in this email.' : 'Authorization: no API key or Authorization header required.'}\n\n'
           'The public URL is temporary and works while the model, tunnel, and Windows computer stay running. '
           'The localhost URL works only on the hosting computer.\n',
       receipt: {'public_endpoint': publicEndpoint},

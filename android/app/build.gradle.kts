@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -17,19 +19,45 @@ require(connectorToken.isEmpty() || Regex("[A-Za-z0-9_+/=\\-]{40,}").matches(con
     "Invalid CF_TUNNEL_TOKEN in the local .env"
 }
 
+// Provide the same public settings to flutter run, IDE launches and hot restarts.
+// Register this asset only on the debug source set. Never copy the config folder.
+val debugAccountAssets = layout.buildDirectory.dir("generated/hostanyDebugAssets")
+val prepareDebugAccounts = tasks.register<Exec>("prepareDebugAccounts") {
+    val repo = rootProject.projectDir.parentFile
+    val config = repo.resolve("config/supabase.development.json")
+    val validator = repo.resolve("tool/validate_hosted_config.dart")
+    val output = debugAccountAssets.get().file("flutter_assets/hostany-debug.json").asFile
+    val properties = Properties()
+    rootProject.file("local.properties").inputStream().use { properties.load(it) }
+    val dart = File(properties.getProperty("flutter.sdk"),
+        "bin/cache/dart-sdk/bin/" + if (File.separatorChar == '/') "dart" else "dart.exe")
+    inputs.files(config, validator, repo.resolve("lib/services/hosted_auth_config.dart"),
+        repo.resolve("lib/services/management_api_config.dart"))
+    outputs.file(output)
+    workingDir(repo)
+    commandLine(dart, validator, config, "--debug-asset", output)
+}
+
+tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
+    dependsOn(prepareDebugAccounts)
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
+}
+
 android {
+    sourceSets.getByName("debug").assets.srcDir(debugAccountAssets.get().asFile)
     namespace = "com.example.buildify_flutter"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973"
+    ndkVersion = flutter.ndkVersion
     buildFeatures { buildConfig = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
     defaultConfig {

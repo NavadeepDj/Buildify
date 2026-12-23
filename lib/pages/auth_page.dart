@@ -305,7 +305,7 @@ class _AuthCard extends StatelessWidget {
                   controller: emailController,
                   label: 'DEVELOPER_HANDLE / EMAIL',
                   semanticLabel: 'Email, phone, or username',
-                  hint: 'user@buildify.internal',
+                  hint: 'user@example.com',
                   icon: Icons.terminal,
                   headerAction: const Text(
                     'REQ_FIELD',
@@ -405,7 +405,7 @@ class _AuthCard extends StatelessWidget {
             spacing: 6,
             children: [
               Text(
-                'New to Buildify?',
+                'New to HostAny?',
                 style: const TextStyle(
                   color: _AuthColors.muted,
                   fontFamily: _AuthColors.font,

@@ -20,6 +20,7 @@ Flutter Android app that turns a phone into a **local LLM HTTP server** on your 
 
 - Flutter SDK (see `pubspec.yaml` for Dart SDK constraint)
 - Android device or emulator (arm64 recommended)
+- Android builds use Flutter 3.50.4, JDK 17, Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20. The project wrapper selects Gradle and Flutter selects the NDK.
 - **Native binaries:** ship `llama-server` and companion `.so` files under `android/app/src/main/jniLibs/arm64-v8a/` (see `android/app/src/main/jniLibs/arm64-v8a/README.txt`). Android does not allow executing binaries copied from app assets into private storage; jniLibs + `libllama-server.so` naming is required.
 - Models download into app storage (`files/models/`); curated URLs are in `lib/main.dart`.
 

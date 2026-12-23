@@ -45,7 +45,7 @@ class _EmbeddedVoiceCallScreenState extends State<EmbeddedVoiceCallScreen>
       _loading = true;
       _ready = false;
       _ended = false;
-      _message = 'Allow microphone access to talk to Buildify.';
+      _message = 'Allow microphone access to talk to HostAny.';
     });
     try {
       final granted = await const MethodChannel(
@@ -161,7 +161,7 @@ class _EmbeddedVoiceCallScreenState extends State<EmbeddedVoiceCallScreen>
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       _finish(
-        'Call ended because Buildify left the foreground. Tap Retry when ready.',
+        'Call ended because HostAny left the foreground. Tap Retry when ready.',
       );
     }
   }
@@ -178,7 +178,7 @@ class _EmbeddedVoiceCallScreenState extends State<EmbeddedVoiceCallScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Talk to Buildify')),
+    appBar: AppBar(title: const Text('Talk to HostAny')),
     body: Column(
       children: [
         Padding(
@@ -237,7 +237,7 @@ class _EmbeddedVoiceCallScreenState extends State<EmbeddedVoiceCallScreen>
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Text(
-            'Keep Buildify in the foreground during calls. Bolna processes your voice online.',
+            'Keep HostAny in the foreground during calls. Bolna processes your voice online.',
           ),
         ),
       ],

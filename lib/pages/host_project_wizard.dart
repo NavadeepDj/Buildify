@@ -1190,7 +1190,7 @@ class _HostProjectSettingsPageState
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'The directory where Buildify installs dependencies and runs your build command.',
+                    'The directory where HostAny installs dependencies and runs your build command.',
                     style: GoogleFonts.spaceMono(
                       fontSize: 10,
                       color: _WizardPalette.textDim,

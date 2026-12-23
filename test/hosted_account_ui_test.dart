@@ -101,6 +101,7 @@ void main() {
       find.byKey(const Key('account-password')),
       'password123',
     );
+    await tester.pump();
   }
 
   for (final configured in [false, true]) {
@@ -152,6 +153,9 @@ void main() {
     'missing cloud configuration disables sign-in but allows local hosting',
     (tester) async {
       await mount(tester, FakeAccountService(isConfigured: false));
+      await fillLogin(tester);
+      await tester.pump();
+      expect(find.textContaining('local-only build'), findsOneWidget);
       expect(
         tester
             .widget<FilledButton>(
@@ -166,6 +170,48 @@ void main() {
       expect(find.text('Local dashboard'), findsOneWidget);
     },
   );
+  testWidgets('submit follows changes to every field and keyboard submission', (
+    tester,
+  ) async {
+    final service = FakeAccountService();
+    await mount(tester, service);
+    Future<void> change(String field, String value, bool enabled) async {
+      await tester.enterText(find.byKey(Key('account-$field')), value);
+      await tester.pump();
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed !=
+            null,
+        enabled,
+        reason: field,
+      );
+    }
+
+    await change('password', 'password123', false);
+    await change('email', 'test@example.com', true);
+    await change('email', 'bad', false);
+    await change('password', 'new password', false);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(service.loginCalls, 0);
+    await tester.ensureVisible(find.text('[ CREATE AN ACCOUNT ]'));
+    await tester.tap(find.text('[ CREATE AN ACCOUNT ]'));
+    await tester.pump();
+    await change('email', 'test@example.com', false);
+    await change('confirm-password', 'password123', false);
+    await change('password', 'password123', false);
+    await change('name', 'Test', true);
+    await change('password', 'password124', false);
+    await change('confirm-password', 'password124', true);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await change('code', '12345', false);
+    await change('code', '123456', true);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(service.verificationCalls, 1);
+    expect(find.text('Signed-in dashboard'), findsOneWidget);
+  });
+
   testWidgets('failed login displays feedback and permits retry', (
     tester,
   ) async {
@@ -196,12 +242,15 @@ void main() {
     final confirmation = find.byKey(const Key('account-confirm-password'));
     final submit = find.text('[ INITIALIZE ACCOUNT -> ]');
     await tester.enterText(confirmation, 'different123');
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
     await tester.pump();
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
     expect(find.text('Passwords do not match.'), findsOneWidget);
     expect(find.byKey(const Key('account-code')), findsNothing);
     await tester.enterText(confirmation, 'password123');
+    await tester.pump();
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pump();
@@ -225,6 +274,7 @@ void main() {
       await tester.pump();
       expect(service.resendCalls, 1);
       await tester.enterText(find.byKey(const Key('account-code')), '123456');
+      await tester.pump();
       await tester.tap(find.text('Verify email'));
       await tester.pumpAndSettle();
       expect(service.verificationCalls, 1);
@@ -255,6 +305,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('[ AUTHENTICATE_SESSION -> ]'), findsOneWidget);
   });
+  testWidgets('confirmed sign-in enters the dashboard without a code', (
+    tester,
+  ) async {
+    final service =
+        FakeAccountService()..pendingLogin = Completer<AccountResult>();
+    await mount(tester, service);
+    await fillLogin(tester);
+    await tester.tap(find.text('[ AUTHENTICATE_SESSION -> ]'));
+    await tester.pump();
+    expect(service.loginCalls, 1);
+    service.currentAccount = const HostedAccount(
+      id: 'test-id',
+      email: 'test@example.com',
+      name: 'Test',
+    );
+    service.changes.add(service.currentAccount);
+    service.pendingLogin!.complete(const AccountResult());
+    await tester.pumpAndSettle();
+    expect(find.text('Signed-in dashboard'), findsOneWidget);
+    expect(find.byKey(const Key('account-code')), findsNothing);
+  });
+
   testWidgets('pending login prevents duplicate submission', (tester) async {
     final service =
         FakeAccountService()..pendingLogin = Completer<AccountResult>();

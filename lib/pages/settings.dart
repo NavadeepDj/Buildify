@@ -803,7 +803,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ),
                     _InfoCallout(
                       message:
-                          'Hosting runs on this device. Keep Buildify open while the service is live so it stays reachable.',
+                          'Hosting runs on this device. Keep HostAny open while the service is live so it stays reachable.',
                     ),
                     const _FreeRuntimeBanner(),
                   ],
@@ -816,7 +816,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   children: [
                     _SettingsField(
                       label: 'Source Repository',
-                      description: 'The repository Buildify builds from.',
+                      description: 'The repository HostAny builds from.',
                       action: _EditAction(
                         label: 'Open',
                         icon: Icons.open_in_new,
@@ -1023,7 +1023,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   children: [
                     _SettingsField(
                       label: 'Default Subdomain',
-                      description: 'System-assigned Buildify host.',
+                      description: 'System-assigned HostAny host.',
                       action: _EditAction(onTap: () => _editSubdomain(project)),
                       value: _ValueBox(
                         child: Row(

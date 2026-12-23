@@ -158,6 +158,12 @@ dart tool/validate_hosted_config.dart config/supabase.development.json
 ./scripts/run-hosted-development.ps1 -BuildApk
 ```
 
+Android debug runs and IDE launches automatically validate the development
+JSON and bundle only public account and management settings. Missing files
+produce a local-only build. Invalid files fail the debug build. Explicit account
+defines take precedence as a group. Restart the run after changing the file.
+Release, profile and desktop builds still need explicit defines for accounts.
+
 On another shell/platform, validate first, then use:
 
 ```sh

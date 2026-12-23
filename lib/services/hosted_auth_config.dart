@@ -12,6 +12,34 @@ class HostedAuthConfig {
   final String url;
   final String publishableKey;
 
+  // Never mix a development project with explicit settings, even partial ones.
+  static const hasExplicitSettings =
+      bool.hasEnvironment('BUILDIFY_ENV') ||
+      bool.hasEnvironment('SUPABASE_URL') ||
+      bool.hasEnvironment('SUPABASE_PUBLISHABLE_KEY') ||
+      bool.hasEnvironment('MANAGEMENT_API_URL');
+
+  static Future<({HostedAuthConfig? auth, String managementUrl})> load({
+    required bool androidDebug,
+    required Future<String> Function() readDebugAsset,
+  }) async {
+    if (!androidDebug || hasExplicitSettings) {
+      return (
+        auth: fromDefines(),
+        managementUrl: const String.fromEnvironment('MANAGEMENT_API_URL'),
+      );
+    }
+    final data = jsonDecode(await readDebugAsset()) as Map<String, dynamic>;
+    return (
+      auth: parse(
+        environment: 'development',
+        url: data['SUPABASE_URL'] as String? ?? '',
+        publishableKey: data['SUPABASE_PUBLISHABLE_KEY'] as String? ?? '',
+      ),
+      managementUrl: data['MANAGEMENT_API_URL'] as String? ?? '',
+    );
+  }
+
   static HostedAuthConfig? fromDefines() => parse(
     environment: const String.fromEnvironment(
       'BUILDIFY_ENV',

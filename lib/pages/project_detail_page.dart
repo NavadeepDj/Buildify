@@ -265,7 +265,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
       return [
         _LogLine(
           ts,
-          '[buildify]',
+          '[HostAny]',
           'runtime ready: project service configured',
           createdAt: now,
           highlight: true,
@@ -273,7 +273,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
         ),
         _LogLine(
           ts,
-          '[buildify]',
+          '[HostAny]',
           'listening for connections & build events',
           createdAt: now,
           dim: true,
@@ -288,7 +288,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
       final isSys = l.type == BackendLogType.system;
       return _LogLine(
         ts,
-        '[buildify]',
+        '[HostAny]',
         l.message,
         createdAt: t,
         highlight: isSys,
@@ -685,7 +685,7 @@ class _DetailTopBar extends StatelessWidget {
           const BuildifyLogo(),
           const SizedBox(width: 8),
           Text(
-            'buildify',
+            'HostAny',
             style: GoogleFonts.spaceMono(
               fontSize: 18,
               fontWeight: FontWeight.w700,

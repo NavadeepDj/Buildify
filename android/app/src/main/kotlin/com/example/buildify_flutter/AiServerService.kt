@@ -83,7 +83,7 @@ class AiServerService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         operationGeneration.incrementAndGet()
         stopReason = "Android background runtime limit reached"
-        lastError = "Android ended the background model service. Open Buildify to restart it."
+        lastError = "Android ended the background model service. Open HostAny to restart it."
         killServerProcess()
         currentStatus = ServerStatus.STOPPED
         unregisterSafetyHooks()
@@ -374,7 +374,7 @@ class AiServerService : Service() {
         val channel =
             NotificationChannel(
                 CHANNEL_ID,
-                "Buildify AI Server",
+                "HostAny",
                 NotificationManager.IMPORTANCE_LOW,
             )
         val manager = getSystemService(NotificationManager::class.java)

@@ -12,6 +12,7 @@ import '../services/guided_tour_service.dart';
 import '../widgets/buildify_logo.dart';
 import '../widgets/guided_tour_overlay.dart';
 import 'deployment_page.dart';
+import 'devices_page.dart';
 import 'host_project_wizard.dart';
 import 'hosted_account_page.dart';
 import 'service_detail_page.dart';
@@ -205,7 +206,7 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
   List<GuidedTourStep> _buildTourSteps() {
     return [
       GuidedTourStep(
-        title: 'Welcome to Buildify',
+        title: 'Welcome to HostAny',
         description:
             'Host fullstack web applications and run local GGUF LLM models right on your mobile device.',
         targetKey: _topBarKey,
@@ -522,7 +523,7 @@ class _ProjectsTopBar extends StatelessWidget {
           const BuildifyLogo(),
           const SizedBox(width: 8),
           Text(
-            'buildify',
+            'HostAny',
             style: GoogleFonts.spaceMono(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -539,8 +540,20 @@ class _ProjectsTopBar extends StatelessWidget {
             ),
             tooltip: 'Guided Tour',
           ),
+          if (Theme.of(context).platform == TargetPlatform.windows)
+            IconButton(
+              tooltip: 'Devices',
+              onPressed:
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+                  ),
+              icon: const Icon(
+                Icons.devices_outlined,
+                color: _ProjectsPalette.onSurface,
+              ),
+            ),
           IconButton(
-            tooltip: 'Buildify account',
+            tooltip: 'HostAny account',
             onPressed:
                 () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -1347,7 +1360,7 @@ class _NewServiceModal extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Choose how you want to deploy on Buildify:',
+                            'Choose how you want to deploy on HostAny:',
                             style: GoogleFonts.spaceMono(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,

@@ -84,12 +84,12 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
       return [
         _LogLine(
           ts,
-          '[buildify]',
+          '[HostAny]',
           'downloading ${model.name.toLowerCase()}…',
           createdAt: now,
           highlight: true,
         ),
-        _LogLine(ts, '[buildify]', 'progress: $pct%', createdAt: now),
+        _LogLine(ts, '[HostAny]', 'progress: $pct%', createdAt: now),
       ];
     }
 
@@ -97,7 +97,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
       return [
         _LogLine(
           ts,
-          '[buildify]',
+          '[HostAny]',
           'model ready on device',
           createdAt: now,
           success: true,
@@ -119,7 +119,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
           '$h:${t.minute.toString().padLeft(2, '0')}:${t.second.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'pm' : 'am'}';
       return _LogLine(
         ts,
-        '[buildify]',
+        '[HostAny]',
         l.message,
         createdAt: t,
         highlight: l.type == LogType.system,
@@ -753,7 +753,7 @@ class _DetailTopBar extends StatelessWidget {
           const BuildifyLogo(),
           const SizedBox(width: 8),
           Text(
-            'buildify',
+            'HostAny',
             style: GoogleFonts.spaceMono(
               fontSize: 18,
               fontWeight: FontWeight.w700,

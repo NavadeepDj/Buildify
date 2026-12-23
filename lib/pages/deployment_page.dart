@@ -1039,7 +1039,7 @@ class _TerminalHealth extends StatelessWidget {
           Row(
             children: [
               Text(
-                'BUILDIFY ENGINE',
+                'HOSTANY ENGINE',
                 style: _DeploymentText.labelCaps(
                   color: _DeploymentColors.outline,
                 ),

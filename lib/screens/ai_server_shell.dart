@@ -29,7 +29,7 @@ class _AiServerShellState extends ConsumerState<AiServerShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final steps = [
         GuidedTourStep(
-          title: 'Welcome to Buildify AI',
+          title: 'Welcome to HostAny AI',
           description:
               'Run an AI model on this device and expose it as an API. This quick tour shows you around.',
           targetKey: _titleKey,
@@ -81,7 +81,7 @@ class _AiServerShellState extends ConsumerState<AiServerShell> {
             children: const [
               Icon(Icons.memory, color: AppPalette.primary),
               SizedBox(width: 8),
-              Text('Buildify AI'),
+              Text('HostAny AI'),
             ],
           ),
         ),

@@ -567,7 +567,7 @@ class _SignupBrandMark extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         const Text(
-          'buildify',
+          'HostAny',
           style: TextStyle(
             color: _SignupColors.text,
             fontFamily: 'monospace',

@@ -127,7 +127,7 @@ void main() {
             () async => {
               'BUILDIFY_RESEND_API_KEY': 'test-secret',
               'BUILDIFY_ENDPOINT_EMAIL_TO': 'owner@example.com',
-              'BUILDIFY_EMAIL_FROM': 'Buildify <sender@example.com>',
+              'BUILDIFY_EMAIL_FROM': 'HostAny <sender@example.com>',
             },
         client: MockClient((request) async {
           requests.add(request);
@@ -175,7 +175,7 @@ void main() {
       expect(endpoint['public_endpoint'], 'https://fixture.example');
       expect(
         (jsonDecode(requests.last.body) as Map)['subject'],
-        'Your Buildify model endpoint',
+        'Your HostAny model endpoint',
       );
       sender.close();
     },

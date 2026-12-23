@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -44,10 +45,16 @@ Future<void> main() async {
   await configureWindowsAppStorage();
   SupabaseClient? client;
   HostedAuthConfig? authConfig;
+  var managementUrl = '';
   SecureAuthStorage? authStorage;
   String? startupMessage;
   try {
-    final config = HostedAuthConfig.fromDefines();
+    final settings = await HostedAuthConfig.load(
+      androidDebug: kDebugMode && Platform.isAndroid,
+      readDebugAsset: () => rootBundle.loadString('hostany-debug.json'),
+    );
+    final config = settings.auth;
+    managementUrl = settings.managementUrl;
     authConfig = config;
     if (config != null) {
       authStorage = SecureAuthStorage(projectHost: Uri.parse(config.url).host);
@@ -76,7 +83,7 @@ Future<void> main() async {
   ManagementApiConfig? managementConfig;
   String? managementMessage;
   try {
-    managementConfig = ManagementApiConfig.fromDefines(authConfig);
+    managementConfig = ManagementApiConfig.parse(managementUrl, authConfig);
   } on FormatException {
     managementMessage =
         'Cloud profile settings are invalid in this build. Local hosting is still available.';
@@ -151,7 +158,7 @@ class BuildifyApp extends ConsumerWidget {
       navigatorKey: _appNavigatorKey,
       navigatorObservers: [_voiceOverlayObserver, appRouteObserver],
       debugShowCheckedModeBanner: false,
-      title: 'Buildify AI Server',
+      title: 'HostAny',
       builder: (context, child) {
         final showCall =
             signedIn &&
@@ -197,7 +204,7 @@ class BuildifyApp extends ConsumerWidget {
                               ),
                             ),
                         icon: const Icon(Icons.call_outlined),
-                        label: const Text('Call Buildify'),
+                        label: const Text('Call HostAny'),
                       ),
                     ),
                   if (showVoiceOverlays && showRequests)

@@ -21,7 +21,7 @@ void main() {
     email: 'test@example.com',
     name: 'Test',
   );
-  testWidgets('Call Buildify is visible only while signed in on Android', (
+  testWidgets('Call HostAny is visible only while signed in on Android', (
     tester,
   ) async {
     FlutterSecureStorage.setMockInitialValues({
@@ -45,7 +45,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final call = find.text('Call Buildify');
+    final call = find.text('Call HostAny');
     expect(find.text('[ AUTHENTICATE_SESSION -> ]'), findsOneWidget);
     expect(call, findsNothing);
     final signup = find.text('[ CREATE AN ACCOUNT ]');
@@ -120,7 +120,7 @@ void main() {
           find
               .ancestor(of: newService, matching: find.byType(GestureDetector))
               .first;
-      final call = find.widgetWithText(FloatingActionButton, 'Call Buildify');
+      final call = find.widgetWithText(FloatingActionButton, 'Call HostAny');
       final requests = find.widgetWithText(
         FloatingActionButton,
         'Voice requests',

@@ -146,7 +146,7 @@ class _AndroidVoiceScreenState extends ConsumerState<AndroidVoiceScreen> {
           _publicUrl = null;
           _connectionMessage = null;
           _message =
-              'Voice pairing revoked. Close Buildify if the connection notification remains.';
+              'Voice pairing revoked. Close HostAny if the connection notification remains.';
         });
       }
     } finally {
@@ -170,7 +170,7 @@ class _AndroidVoiceScreenState extends ConsumerState<AndroidVoiceScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Pairing details copied. Share only with your own Buildify setup.',
+            'Pairing details copied. Share only with your own HostAny setup.',
           ),
         ),
       );
@@ -220,12 +220,12 @@ class _AndroidVoiceScreenState extends ConsumerState<AndroidVoiceScreen> {
     final enabled = ref.watch(voiceBridgeSessionProvider) != null;
     final onPhone = _target == VoiceRunTarget.phone;
     return Scaffold(
-      appBar: AppBar(title: const Text('Call Buildify')),
+      appBar: AppBar(title: const Text('Call HostAny')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Where should Buildify run?',
+            'Where should HostAny run?',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 12),
@@ -257,14 +257,14 @@ class _AndroidVoiceScreenState extends ConsumerState<AndroidVoiceScreen> {
           const SizedBox(height: 16),
           Text(
             onPhone
-                ? 'Run compatible AI models and host supported projects on this Android phone. Buildify checks available memory and storage on this phone before preparing a model.'
-                : 'Use the microphone on your phone to manage Buildify on your paired laptop. Models and projects run on the laptop.',
+                ? 'Run compatible AI models and host supported projects on this Android phone. HostAny checks available memory and storage on this phone before preparing a model.'
+                : 'Use the microphone on your phone to manage HostAny on your paired laptop. Models and projects run on the laptop.',
           ),
           const SizedBox(height: 12),
           Text(
             onPhone
                 ? 'Voice calls need your Bolna account and a trusted helper computer online. Phone hosting supports static sites; Node.js, Python and npm builds need the laptop. Review project changes here.'
-                : 'Keep Buildify and the voice helper running on your laptop. Review project changes there. Phone hosting does not need to be enabled.',
+                : 'Keep HostAny and the voice helper running on your laptop. Review project changes there. Phone hosting does not need to be enabled.',
           ),
           const SizedBox(height: 16),
           if (onPhone)
@@ -295,7 +295,7 @@ class _AndroidVoiceScreenState extends ConsumerState<AndroidVoiceScreen> {
             ),
           if (onPhone && enabled) ...[
             const Text(
-              '1. Copy pairing details to your trusted Buildify computer. Run the Android voice setup there using your Bolna account.',
+              '1. Copy pairing details to your trusted HostAny computer. Run the Android voice setup there using your Bolna account.',
             ),
             OutlinedButton.icon(
               onPressed: _publicUrl == null ? null : _copyPairing,
@@ -353,8 +353,8 @@ class _AndroidVoiceScreenState extends ConsumerState<AndroidVoiceScreen> {
             const SizedBox(height: 16),
             Text(
               onPhone
-                  ? 'Allow microphone access in Buildify. Calls stay inside the app, with voice requests available for review. Reconnecting creates new pairing details. Bolna processes your voice online.'
-                  : 'Allow microphone access in Buildify. Calls stay inside the app. The assistant will identify the laptop before handling requests. Bolna processes your voice online.',
+                  ? 'Allow microphone access in HostAny. Calls stay inside the app, with voice requests available for review. Reconnecting creates new pairing details. Bolna processes your voice online.'
+                  : 'Allow microphone access in HostAny. Calls stay inside the app. The assistant will identify the laptop before handling requests. Bolna processes your voice online.',
             ),
           ],
         ],
