@@ -718,7 +718,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
   @override
   Widget build(BuildContext context) {
     final service = ref.watch(hostedAccountServiceProvider);
-    final account = ref.watch(hostedAccountProvider).valueOrNull;
+    final account = ref.watch(hostedAccountProvider).value;
     final startupMessage = ref.watch(hostedStartupMessageProvider);
     if (account == null) {
       return _buildAuthForm(service.isConfigured, startupMessage);

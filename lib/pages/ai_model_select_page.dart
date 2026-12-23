@@ -112,12 +112,12 @@ class _AiModelSelectPageState extends ConsumerState<AiModelSelectPage> {
 
   Future<void> _pickLocalFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['gguf'],
       );
-      if (result == null || result.files.isEmpty) return;
-      final path = result.files.single.path;
+      if (files.isEmpty) return;
+      final path = files.single.path;
       if (path == null || !mounted) return;
       await ref.read(aiServerProvider.notifier).importLocalFile(path);
       if (mounted) {

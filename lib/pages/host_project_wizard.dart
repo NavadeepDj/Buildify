@@ -353,7 +353,7 @@ class _HostProjectSourcePageState extends ConsumerState<HostProjectSourcePage> {
   }
 
   Future<void> _handleFolderPick() async {
-    final result = await FilePicker.platform.getDirectoryPath();
+    final result = await FilePicker.getDirectoryPath();
     if (result == null || !mounted) return;
     final folderName = p.basename(result);
     Navigator.push(
@@ -369,12 +369,12 @@ class _HostProjectSourcePageState extends ConsumerState<HostProjectSourcePage> {
   }
 
   Future<void> _handleZipUpload() async {
-    final result = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['zip'],
     );
-    if (result == null || result.files.isEmpty || !mounted) return;
-    final zipPath = result.files.single.path;
+    if (files.isEmpty || !mounted) return;
+    final zipPath = files.single.path;
     if (zipPath == null) return;
 
     setState(() => _extracting = true);
@@ -421,7 +421,7 @@ class _HostProjectSourcePageState extends ConsumerState<HostProjectSourcePage> {
               ? entries.first.path
               : destPath;
 
-      final zipName = result.files.single.name.replaceAll('.zip', '');
+      final zipName = files.single.name.replaceAll('.zip', '');
       if (!mounted) return;
       Navigator.pop(context); // dismiss loading dialog
       Navigator.push(
