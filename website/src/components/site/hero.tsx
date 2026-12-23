@@ -21,7 +21,7 @@ export function Hero() {
         className="absolute inset-0 -z-10"
         quantity={90}
         ease={70}
-        color="#9adfff"
+        color="#a48b86"
         refresh={false}
       />
       <div
@@ -29,7 +29,7 @@ export function Hero() {
         className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl"
       >
         <div
-          className="relative left-1/2 aspect-[1155/678] w-[60rem] -translate-x-1/2 bg-gradient-to-tr from-[oklch(0.82_0.16_195)] to-[oklch(0.7_0.2_290)] opacity-20"
+          className="relative left-1/2 aspect-[1155/678] w-[60rem] -translate-x-1/2 bg-gradient-to-tr from-[#a48b86] to-[#c4c7c8] opacity-10"
           style={{
             clipPath:
               "polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)",
@@ -59,7 +59,7 @@ export function Hero() {
           </AnimatedShinyText>
         </Link>
 
-        <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-7xl">
+        <h1 className="text-balance text-5xl font-bold tracking-[-0.055em] sm:text-7xl">
           <span className="block text-gradient">Host anything.</span>
           <span className="block">
             From your <AuroraText>pocket</AuroraText>.
@@ -82,8 +82,8 @@ export function Hero() {
           <Link href="/download">
             <ShimmerButton
               className="shadow-2xl"
-              shimmerColor="#9adfff"
-              background="oklch(0.11 0.015 260)"
+              shimmerColor="#a48b86"
+              background="#191918"
             >
               <span className="flex items-center gap-2 whitespace-pre-wrap text-center text-sm font-medium leading-none tracking-tight text-foreground lg:text-base">
                 Get Started Free
@@ -110,14 +110,14 @@ export function Hero() {
         </div>
 
         <div className="relative mx-auto mt-16 w-full max-w-5xl">
-          <div className="absolute inset-0 -z-10 mx-auto h-full max-w-3xl bg-gradient-to-r from-[oklch(0.82_0.16_195)] via-[oklch(0.7_0.2_290)] to-[oklch(0.85_0.18_145)] opacity-25 blur-3xl" />
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-card/60 p-1 shadow-2xl backdrop-blur-xl">
+          <div className="absolute inset-0 -z-10 mx-auto h-full max-w-3xl bg-gradient-to-r from-[#a48b86] via-[#343432] to-[#c4c7c8] opacity-10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-1 shadow-2xl">
             <HeroPreview />
             <BorderBeam
               size={250}
               duration={12}
-              colorFrom="oklch(0.82 0.16 195)"
-              colorTo="oklch(0.7 0.2 290)"
+              colorFrom="#a48b86"
+              colorTo="#c4c7c8"
             />
           </div>
         </div>

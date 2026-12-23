@@ -34,7 +34,7 @@ export function SiteNav() {
       className={cn(
         "sticky top-0 z-50 w-full transition-all duration-300",
         scrolled
-          ? "border-b border-white/5 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/50"
+          ? "border-b border-border bg-background/90 backdrop-blur-xl"
           : "border-b border-transparent"
       )}
     >
@@ -45,7 +45,7 @@ export function SiteNav() {
         >
           <Logo className="h-7 w-7" />
           <span className="text-base">Buildify</span>
-          <span className="hidden rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline-flex">
+          <span className="hidden rounded-md border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline-flex">
             beta
           </span>
         </Link>
