@@ -1,10 +1,33 @@
 import 'dart:convert';
 import 'dart:io';
+import 'native_git_checkout_stub.dart'
+    if (dart.library.io) 'native_git_checkout.dart';
 import 'package:path/path.dart' as p;
 import 'package:http/http.dart' as http;
 import 'package:archive/archive_io.dart';
 
 class GitService {
+  static Future<void> cloneSelected({
+    required String repository,
+    required String token,
+    required String branch,
+    required String localPath,
+  }) async {
+    if (!RegExp(r'^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$').hasMatch(repository) ||
+        {'..', '.'}.contains(repository.split('/').last) ||
+        token.isEmpty ||
+        branch.isEmpty ||
+        branch.contains('\x00')) {
+      throw ArgumentError('Invalid repository or branch.');
+    }
+    await NativeGitCheckout.run(
+      'https://github.com/$repository.git',
+      localPath,
+      branch,
+      token,
+    );
+  }
+
   /// Imports a GitHub repository using its branch archive.
   /// Note: This is a simplified clone for Phase B.
   static Future<void> cloneRepository({

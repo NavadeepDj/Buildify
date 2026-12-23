@@ -144,7 +144,7 @@ Copy `config/supabase.development.example.json` to the ignored file
 `config/supabase.development.json`. Replace both placeholders. This file contains
 public configuration only, and its values are embedded in the Flutter build.
 `BUILDIFY_ENV` must be `development`; the helper rejects extra fields and server
-keys. Optionally include the public `GITHUB_CLIENT_ID` for repository access.
+keys. Optionally include the public `GITHUB_CLIENT_ID` and `GITHUB_APP_SLUG` for [repository access](github-oauth.md).
 The root `.env` is not an asset and is not loaded automatically by Flutter.
 
 From the repository root:

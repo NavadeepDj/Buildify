@@ -3,6 +3,9 @@ package com.example.buildify_flutter
 import android.app.ActivityManager
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
+import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsIntent
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Environment
@@ -43,6 +46,37 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "buildify.ai/github-tab")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "open") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val url = call.arguments as? String
+                if (url == null || !Regex("https://github[.]com/(login/device|apps/[a-zA-Z0-9-]+/installations/new)").matches(url)) {
+                    result.error("invalid_url", "Invalid GitHub destination.", null)
+                    return@setMethodCallHandler
+                }
+                // Keep both steps in the same browser session, even when a
+                // different app handles normal github.com links.
+                val preferred = listOf("com.android.chrome")
+                val provider = CustomTabsClient.getPackageName(this, preferred, true)
+                    ?: CustomTabsClient.getPackageName(this, null)
+                if (provider == null) {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
+                tab.intent.setPackage(provider)
+                try {
+                    tab.launchUrl(this, Uri.parse(url))
+                    result.success(true)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    result.success(false)
+                } catch (_: SecurityException) {
+                    result.success(false)
+                }
+            }
         DeviceEnrollmentStorage(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         voiceCalls = VoiceCallViewFactory(this, flutterEngine.dartExecutor.binaryMessenger)
         flutterEngine.platformViewsController.registry.registerViewFactory("buildify.ai/voice-call", voiceCalls!!)

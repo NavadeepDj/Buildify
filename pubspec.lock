@@ -137,6 +137,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.12"
+  equatable:
+    dependency: transitive
+    description:
+      name: equatable
+      sha256: "3bce007a596ff8b3119c45d68aaef631272537c03d30e5d4534dd24bf4c5eaa2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
   fake_async:
     dependency: transitive
     description:
@@ -290,6 +298,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.7.1"
+  git2dart:
+    dependency: "direct main"
+    description:
+      name: git2dart
+      sha256: "055a03818c20fb556b1a1be50bbcab0b13253f7e6579518cd464ca49a5ab6c02"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.5"
+  git2dart_binaries:
+    dependency: transitive
+    description:
+      name: git2dart_binaries
+      sha256: "538d5473a4d0cdbb8d76f17efe1e048d00b66a4094efa0850b90b299fa229f6f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.13.0"
   go_router:
     dependency: "direct main"
     description:
@@ -567,6 +591,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.6"
+  pub_semver:
+    dependency: transitive
+    description:
+      name: pub_semver
+      sha256: "261236774e8b1d69cfc6b9eabbc96c40f25e7a2d6b171f3385d4f65d5734fb24"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.2.1"
   realtime_client:
     dependency: transitive
     description:

@@ -5,9 +5,33 @@ import 'package:http/http.dart' as http;
 class GithubAuthService {
   GithubAuthService({http.Client? client}) : client = client ?? http.Client();
   final http.Client client;
-  static const clientId = String.fromEnvironment('GITHUB_CLIENT_ID');
+  // These are public GitHub App identifiers. Plain Flutter builds (including
+  // IDE launches) have no defines, and CI can supply two empty strings.
+  // Never pair a custom client ID with a different app's installation URL.
+  static const _clientOverride = String.fromEnvironment('GITHUB_CLIENT_ID');
+  static const _slugOverride = String.fromEnvironment('GITHUB_APP_SLUG');
+  static const _useDefault = _clientOverride == '' && _slugOverride == '';
+  static const clientId =
+      _useDefault ? 'Iv23li9c3KkaFbZbf1sr' : _clientOverride;
+  static const slug = _useDefault ? 'hostanyy' : _slugOverride;
   static const storage = FlutterSecureStorage();
-  static const tokenKey = 'github_oauth_token';
+  static const tokenKey = 'github_app_token_$clientId';
+  static bool get configured =>
+      clientId.isNotEmpty &&
+      RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9-]*$').hasMatch(slug);
+  static Uri get installationUrl =>
+      Uri.https('github.com', '/apps/$slug/installations/new');
+
+  Future<String?> session() async {
+    // Never reuse a broad OAuth App credential after upgrading.
+    await storage.delete(key: 'github_oauth_token');
+    if (!configured) {
+      throw Exception(
+        'This build needs a GitHub App client ID and slug. See docs/github-oauth.md.',
+      );
+    }
+    return storage.read(key: tokenKey);
+  }
 
   Future<Map<String, dynamic>> _post(
     String path,
@@ -27,15 +51,12 @@ class GithubAuthService {
   }
 
   Future<Map<String, dynamic>> begin() async {
-    if (clientId.isEmpty) {
+    if (!configured) {
       throw Exception(
-        'Configure GITHUB_CLIENT_ID and enable device flow in your GitHub OAuth app.',
+        'Configure GITHUB_CLIENT_ID and enable device flow in your GitHub App.',
       );
     }
-    final data = await _post('/login/device/code', {
-      'client_id': clientId,
-      'scope': 'repo',
-    });
+    final data = await _post('/login/device/code', {'client_id': clientId});
     if (data['error'] != null) {
       throw Exception('GitHub could not start authorization: ${data['error']}');
     }
@@ -86,22 +107,28 @@ class GithubAuthService {
     throw Exception('The code expired. Please try again.');
   }
 
-  Future<List<Map<String, dynamic>>> repositories(String token) async {
-    final repos = <Map<String, dynamic>>[];
+  Stream<Map<String, dynamic>> _pages(
+    String token,
+    String path,
+    String key,
+  ) async* {
     for (var page = 1; ; page++) {
-      final response = await client
-          .get(
-            Uri.https('api.github.com', '/user/repos', {
-              'per_page': '100',
-              'page': '$page',
-              'sort': 'updated',
-              'affiliation': 'owner,collaborator,organization_member',
-            }),
-            headers: {
+      final request =
+          http.Request(
+              'GET',
+              Uri.https('api.github.com', path, {
+                'per_page': '100',
+                'page': '$page',
+              }),
+            )
+            ..followRedirects = false
+            ..headers.addAll({
               'Authorization': 'Bearer $token',
               'Accept': 'application/vnd.github+json',
-            },
-          )
+            });
+      final response = await client
+          .send(request)
+          .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 30));
       if (response.statusCode == 401) {
         await storage.delete(key: tokenKey);
@@ -109,15 +136,115 @@ class GithubAuthService {
       }
       if (response.statusCode != 200) {
         throw Exception(
-          'Cannot load repositories (${response.statusCode}). Check GitHub permissions or try again later.',
+          'Cannot load GitHub access (${response.statusCode}). Check app permissions or retry later.',
         );
       }
-      final batch =
-          (jsonDecode(response.body) as List).cast<Map<String, dynamic>>();
-      repos.addAll(batch);
-      if (batch.length < 100) return repos;
+      final data =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final items = (data[key] as List).cast<Map<String, dynamic>>();
+      yield* Stream.fromIterable(items);
+      if (items.length < 100) break;
     }
   }
 
+  Future<List<GithubRepository>> repositories(String token) async {
+    final result = <int, GithubRepository>{};
+    await for (final installation in _pages(
+      token,
+      '/user/installations',
+      'installations',
+    )) {
+      if (installation['suspended_at'] != null ||
+          installation['app_slug'] != slug) {
+        continue;
+      }
+      if (installation['repository_selection'] != 'selected') {
+        throw Exception(
+          'In GitHub installation settings, change All repositories to Only select repositories, save and try again.',
+        );
+      }
+      if (installation['permissions']?['contents'] != 'read') {
+        throw Exception(
+          'The GitHub App requires read-only Contents permission. Check installation settings.',
+        );
+      }
+      final id = installation['id'] as int;
+      await for (final repo in _pages(
+        token,
+        '/user/installations/$id/repositories',
+        'repositories',
+      )) {
+        if (repo['disabled'] == true || repo['permissions']?['pull'] == false) {
+          continue;
+        }
+        final repository = GithubRepository.fromJson(repo);
+        result[repository.id] = repository;
+      }
+    }
+    return result.values.toList();
+  }
+
+  Future<String> authorizeClone(GithubRepository selected) async {
+    final token = await session();
+    if (token == null ||
+        !(await repositories(token)).any(
+          (repo) => repo.id == selected.id && repo.name == selected.name,
+        )) {
+      throw Exception(
+        'Repository access changed. Return to GitHub and refresh access.',
+      );
+    }
+    return token;
+  }
+
   void close() => client.close();
+}
+
+class GithubRepository {
+  const GithubRepository(
+    this.id,
+    this.name,
+    this.branch, {
+    this.language,
+    this.updatedAt,
+    this.visibility,
+    this.avatarUrl,
+  });
+
+  factory GithubRepository.fromJson(Map<String, dynamic> data) {
+    final avatar = Uri.tryParse(data['owner']?['avatar_url'] as String? ?? '');
+    final visibility = switch (data['visibility']) {
+      'private' => 'Private',
+      'internal' => 'Internal',
+      'public' => 'Public',
+      _ => switch (data['private']) {
+        true => 'Private',
+        false => 'Public',
+        _ => null,
+      },
+    };
+    return GithubRepository(
+      data['id'] as int,
+      data['full_name'] as String,
+      data['default_branch'] as String? ?? 'main',
+      language: data['language'] as String?,
+      updatedAt: DateTime.tryParse(data['updated_at'] as String? ?? ''),
+      visibility: visibility,
+      avatarUrl:
+          avatar?.scheme == 'https' &&
+                  avatar?.host == 'avatars.githubusercontent.com'
+              ? avatar.toString()
+              : null,
+    );
+  }
+
+  final int id;
+  final String name;
+  final String branch;
+  final String? language;
+  final DateTime? updatedAt;
+  final String? visibility;
+  final String? avatarUrl;
+  String get owner => name.split('/').first;
+  String get shortName => name.split('/').last;
 }
