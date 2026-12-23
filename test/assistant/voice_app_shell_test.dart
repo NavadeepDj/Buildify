@@ -55,7 +55,9 @@ void main() {
     expect(find.text('[ INITIALIZE ACCOUNT -> ]'), findsOneWidget);
     expect(call, findsNothing);
     accounts.add(account);
-    await tester.pumpAndSettle();
+    // The dashboard has a repeating animation, so it never settles.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(call, findsOneWidget);
     accounts.add(null);
     await tester.pumpAndSettle();
@@ -100,12 +102,8 @@ void main() {
           child: const BuildifyApp(),
         ),
       );
-      await tester.pumpAndSettle();
-      final navigator = tester.state<NavigatorState>(
-        find.byType(Navigator).first,
-      );
-      navigator.pushNamed('/projects');
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
 
       final list = find.descendant(
         of: find.byType(ProjectsHomePage),
@@ -115,7 +113,7 @@ void main() {
         find.descendant(of: list, matching: find.byType(Scrollable)).first,
       );
       scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       final newService = find.text('new service');
       final newServiceButton =
