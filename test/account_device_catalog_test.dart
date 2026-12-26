@@ -1,6 +1,6 @@
 import 'package:buildify_flutter/providers/device_catalog_provider.dart';
 import 'package:buildify_flutter/widgets/account_device_catalog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

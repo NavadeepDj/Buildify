@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -718,7 +718,7 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
   @override
   Widget build(BuildContext context) {
     final service = ref.watch(hostedAccountServiceProvider);
-    final account = ref.watch(hostedAccountProvider).valueOrNull;
+    final account = ref.watch(hostedAccountProvider).value;
     final startupMessage = ref.watch(hostedStartupMessageProvider);
     if (account == null) {
       return _buildAuthForm(service.isConfigured, startupMessage);

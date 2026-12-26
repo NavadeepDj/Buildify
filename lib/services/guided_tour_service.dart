@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 const _storageKeyUserTourStatus = 'buildify_user_tour_status';
@@ -60,9 +60,7 @@ class GuidedTourState {
 class GuidedTourNotifier extends StateNotifier<GuidedTourState> {
   GuidedTourNotifier() : super(const GuidedTourState());
 
-  static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
+  static const _storage = FlutterSecureStorage();
 
   // Which completion key the currently-active tour writes to when finished.
   String _activeTourKey = _storageKeyUserTourStatus;

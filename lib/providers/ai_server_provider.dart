@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -68,10 +69,7 @@ class AiServerController extends StateNotifier<AiServerState> {
     bool initialize = true,
   }) : _native = bridge ?? createServerBridge(),
        _secure =
-           secureStorage ??
-           const FlutterSecureStorage(
-             aOptions: AndroidOptions(encryptedSharedPreferences: true),
-           ),
+           secureStorage ?? const FlutterSecureStorage(),
        super(
          AiServerState(
            models: const [],
@@ -174,7 +172,7 @@ class AiServerController extends StateNotifier<AiServerState> {
     );
     _scopeWrites = persist.then<void>(
       (_) {},
-      onError: (Object _, StackTrace __) {},
+      onError: (Object _, StackTrace _) {},
     );
     if (scope == ModelAccessScope.deviceNetwork) {
       // Revoke in memory before any asynchronous storage or shutdown work.

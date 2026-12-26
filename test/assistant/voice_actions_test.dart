@@ -6,7 +6,7 @@ void main() {
   test(
     'local review details stay local and argument order cannot duplicate work',
     () {
-      final queue = VoiceActionQueue(execute: (_, __) async => {});
+      final queue = VoiceActionQueue(execute: (_, _) async => {});
       addTearDown(queue.dispose);
       final first = queue.request(
         'fixture',
@@ -27,7 +27,7 @@ void main() {
     () async {
       var calls = 0;
       final queue = VoiceActionQueue(
-        execute: (_, __) async {
+        execute: (_, _) async {
           calls++;
           return {'ok': true};
         },
@@ -48,7 +48,7 @@ void main() {
     var calls = 0;
     final queue = VoiceActionQueue(
       clock: () => now,
-      execute: (_, __) async {
+      execute: (_, _) async {
         calls++;
         return {};
       },
@@ -98,7 +98,7 @@ void main() {
     },
   );
   test('review queue is bounded and rejects new requests when full', () {
-    final queue = VoiceActionQueue(execute: (_, __) async => {});
+    final queue = VoiceActionQueue(execute: (_, _) async => {});
     addTearDown(queue.dispose);
     for (var i = 0; i < 8; i++) {
       queue.request('delete_model', {'model_id': '$i'}, 'Delete fixture');

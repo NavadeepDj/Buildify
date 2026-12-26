@@ -6,7 +6,7 @@ routing are separate milestones.
 
 ## Build and run
 
-Use Flutter 3.41.2 / Dart 3.11 and Visual Studio 2022 Build Tools with Desktop C++,
+Use Flutter 3.50.4 / Dart 3.14 and Visual Studio 2022 Build Tools with Desktop C++,
 the Windows SDK, CMake, and **C++ ATL for the current x64/x86 toolset**. ATL is
 required by the existing secure-storage plugin; a missing atlstr.h is a toolchain
 dependency, not permission to disable credential protection.

@@ -12,12 +12,12 @@ class _Storage extends FlutterSecureStorage {
   @override
   Future<void> write({
     required String key,
-    String? value,
-    IOSOptions? iOptions,
+    required String? value,
+    AppleOptions? iOptions,
     AndroidOptions? aOptions,
     LinuxOptions? lOptions,
     WebOptions? webOptions,
-    MacOsOptions? mOptions,
+    AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) async {
     if (fail) throw StateError('Storage unavailable');

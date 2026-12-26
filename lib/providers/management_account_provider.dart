@@ -28,4 +28,4 @@ final managementAccountProvider = FutureProvider.autoDispose<
   final account = ref.watch(hostedAccountProvider).asData?.value;
   if (account == null) return null;
   return ref.watch(managementAccountServiceProvider)?.fetchAccount();
-});
+}, retry: (retryCount, error) => null);

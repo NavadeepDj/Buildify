@@ -177,7 +177,7 @@ class StatusProbeServer {
         unawaited(
           pending.then<void>(
             (_) => _busy = false,
-            onError: (Object _, StackTrace __) {
+            onError: (Object _, StackTrace _) {
               _busy = false;
             },
           ),
