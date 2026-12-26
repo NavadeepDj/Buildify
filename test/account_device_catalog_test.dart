@@ -1,4 +1,5 @@
 import 'package:buildify_flutter/providers/device_catalog_provider.dart';
+import 'package:buildify_flutter/providers/registered_devices_provider.dart';
 import 'package:buildify_flutter/widgets/account_device_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,8 @@ void main() {
       const first = 'e7bea941-19a0-4e96-84cd-ed13939fe98a';
       const second = '42dc8231-324e-42dd-b721-09b4be5a3812';
       final overrides = [
+        registeredDevicesProvider('owner-a').overrideWith((ref) async => []),
+        registeredDevicesProvider('owner-b').overrideWith((ref) async => []),
         catalogDevicesProvider('owner-a').overrideWith(
           (ref) async => [
             (id: first, name: 'V2141', platform: 'android', synced: synced),
@@ -51,7 +54,10 @@ void main() {
 
       await tester.pumpWidget(screen('owner-a'));
       await tester.pumpAndSettle();
-      expect(find.text('Live connection status unavailable'), findsOneWidget);
+      expect(
+        find.textContaining('No devices are currently reporting'),
+        findsOneWidget,
+      );
       expect(find.text('V2141'), findsNothing);
       await tester.tap(find.text('History'));
       await tester.pumpAndSettle();
