@@ -5,6 +5,6 @@ class NativeGitCheckout {
     String branch,
     String token,
   ) async {
-    throw UnsupportedError('Git checkout requires the native Buildify app.');
+    throw UnsupportedError('Git checkout requires the native HostAny app.');
   }
 }

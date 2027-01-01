@@ -1,4 +1,4 @@
-Buildify AI Server — bundled native binaries (Android armeabi-v7a / arm32)
+HostAny AI Server — bundled native binaries (Android armeabi-v7a / arm32)
 
 This folder holds the 32-bit ARM variants of native executables for
 devices running on older ARMv7 SoCs.

@@ -1,4 +1,4 @@
-﻿# Buildify voice operator prototype
+﻿# HostAny voice operator prototype
 
 For ordinary incoming status calls, see [Have Bolna call your phone](bolna-phone-status-calls.md).
 
@@ -19,12 +19,12 @@ reads `BOLNA` from ignored `.env` and updates the existing agent.
 The connector enables English (`en`), Telugu (`te`) and Hindi (`hi`), starting in English,
 with requested or automatically detected language switching. English uses
 Deepgram Nova-3 and ElevenLabs Turbo v2.5; Telugu and Hindi use Sarvam Saaras v4 and
-Bulbul v3 (Priya). All three use GPT-4.1-mini and the complete Buildify tool policy.
+Bulbul v3 (Priya). All three use GPT-4.1-mini and the complete HostAny tool policy.
 Other languages are not enabled. Start a new call after updating.
 
 For an owner-initiated browser call, run `node scripts/bolna-webcall.mjs`, open
 the private `url` from `build/status-probe/webcall-server.json`, and click
-**Call Buildify**. Grant microphone access. The link includes an invitation;
+**Call HostAny**. Grant microphone access. The link includes an invitation;
 the bare localhost URL cannot start a call.
 No outbound callback or phone number is needed. Dial-in telephone routing
 requires a separately configured supported number.
@@ -36,7 +36,7 @@ Build with `./scripts/build-android-local.ps1`, or `flutter build apk --release
 arm64 Android devices. Install `build/app/outputs/flutter-apk/app-release.apk`.
 No Bolna account key is compiled into the app.
 
-1. In the APK, tap **Call Buildify**, then **Enable voice connection**. Wait
+1. In the APK, tap **Call HostAny**, then **Enable voice connection**. Wait
    until it says ready to pair. This starts a separate authenticated voice
    tunnel; model and project routing keep their own tunnel.
 2. Tap **Copy pairing details**. Transfer that JSON privately to your trusted
@@ -46,14 +46,14 @@ No Bolna account key is compiled into the app.
    `./scripts/start-android-voice.ps1 -FromClipboard` instead.
 3. Copy `phone_url` from `build/android-voice/webcall-server.json` back to the
    **Phone call link** field in the APK. Tap **Call to control this phone**,
-   allow Buildify's microphone permission, then tap **Call Buildify** on the
+   allow HostAny's microphone permission, then tap **Call HostAny** on the
    in-app call page.
 4. Speak your request. Use **Review voice requests** to review model setup or other action
    approvals. The call targets this Android app; it uses a separate Bolna agent
    and session file from the Windows prototype.
 
 Keep the helper computer online and the Android app running during calls.
-Internet access is required on both. Android embeds the web call inside Buildify;
+Internet access is required on both. Android embeds the web call inside HostAny;
 ordinary telephone dial-in still needs a supported number configured in Bolna.
 Wispr is not the live-call transcriber. Calls use the existing Bolna speech
 providers and account balance.
@@ -64,7 +64,7 @@ pairing again. Keep pairing JSON and private call links confidential. The helper
 limits session creation to eight calls per run with a 20-second cooldown.
 Run `./scripts/stop-android-voice.ps1` to stop its computer-side helper and call
 tunnel, then disconnect in the APK. Android may terminate background apps;
-reopen Buildify and reconnect if the phone loses its voice connection.
+reopen HostAny and reconnect if the phone loses its voice connection.
 
 Automated checks cover authenticated tool access, pairing rotation/revocation,
 the Android voice UI, and protected browser session creation. A physical Android

@@ -33,7 +33,7 @@ const TITLES: Record<string, string> = {
 
 const DESCRIPTIONS: Record<string, string> = {
   "product-vision":
-    "Why Buildify exists, what we ship, and what we explicitly don’t.",
+    "Why HostAny exists, what we ship, and what we explicitly don’t.",
   architecture:
     "Flutter → MethodChannel → foreground service → llama.cpp → GGUF on device.",
   "android-llama-engine":

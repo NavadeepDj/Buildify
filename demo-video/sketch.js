@@ -1,5 +1,5 @@
 /* =====================================================================
-   Buildify — GitHub README brief  (REAL-FOOTAGE compositor)
+   HostAny — GitHub README brief  (REAL-FOOTAGE compositor)
    ~1280x720 · 30fps · loops · your real app recordings + screenshots
    framed in the brand motion (title cards, captions, particles, fades).
 
@@ -31,7 +31,7 @@ const MODEL = "tinyllama-1.1b-q4";
 // source: clip (video) | img [{src,fy}] (screenshots, ken-burns) | none (custom)
 const SEG = [
   { id: "intro", dur: 3.5, frame: "title" },
-  { id: "new-service",    dur: 5.5, trim: 3.0, frame: "phone",  clip: "clips/01-new-service.mp4", tag: "buildify",
+  { id: "new-service",    dur: 5.5, trim: 3.0, frame: "phone",  clip: "clips/01-new-service.mp4", tag: "HostAny",
     cap: ["One app.", "Host anything."], sub: "+ new service · run an AI model / host a project", note: "Dashboard → + new service" },
   { id: "model-download", dur: 6.0, trim: 4.5, frame: "phone",  clip: "clips/02-model-download.mp4", tag: "tinyllama · GGUF",
     cap: ["Pick an open model."], sub: "TinyLlama · Qwen2 · Phi-3 — quantized GGUF", note: "Model catalog → download" },
@@ -278,7 +278,7 @@ function drawWindowSeg(seg, lt) {
   drawBeam(px + pw + 2, py + 230, tx, ty + 130, now() / 40);
 }
 
-// a rich, animated Buildify "server running" screen (all values grounded)
+// a rich, animated HostAny "server running" screen (all values grounded)
 function drawCallPhone(x, y, w, h, lt) {
   const t = now();
   noStroke(); fill("#131312"); rect(x, y, w, h);
@@ -286,7 +286,7 @@ function drawCallPhone(x, y, w, h, lt) {
 
   // top bar
   fill(TXT); textFont("Space Mono"); textStyle(BOLD); textSize(13); textAlign(LEFT, CENTER);
-  text("buildify", ix + 14, y + 22);
+  text("HostAny", ix + 14, y + 22);
   // compass-ish mark
   push(); stroke(TXT); strokeWeight(1.4); noFill();
   line(ix + 2, y + 27, ix + 6, y + 17); line(ix + 6, y + 17, ix + 10, y + 27); pop();
@@ -341,7 +341,7 @@ function drawCallPhone(x, y, w, h, lt) {
     if (lt < tt) continue;
     const app = constrain((lt - tt) / 0.3, 0, 1);
     push(); ga(drawingContext.globalAlpha * app);
-    fill(DIM); text("[buildify]", ix + 10, ly);
+    fill(DIM); text("[HostAny]", ix + 10, ly);
     fill(col); text(msg, ix + 10, ly + 11, iw - 20);
     pop();
     ly += 30;

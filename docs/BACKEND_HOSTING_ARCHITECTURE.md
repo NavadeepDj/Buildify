@@ -1,4 +1,4 @@
-# Buildify — Production Architecture & Backend Hosting Specification
+# HostAny — Production Architecture & Backend Hosting Specification
 
 **Document Version:** 1.0.0  
 **Last Updated:** July 6, 2026  
@@ -8,9 +8,9 @@
 
 ## 1. Executive Summary & Philosophy
 
-Buildify is an edge-cloud orchestration platform that enables developers to host AI models (LLMs via `llama.cpp`) and custom backend services (Node.js, Python FastAPI, Flask, etc. cloned from Git) directly on mobile devices (Android/iOS). These services are exposed securely to the public internet via **Cloudflare Tunnels** (`username.buildify.me`) and private mesh networks via **Tailscale**.
+HostAny is an edge-cloud orchestration platform that enables developers to host AI models (LLMs via `llama.cpp`) and custom backend services (Node.js, Python FastAPI, Flask, etc. cloned from Git) directly on mobile devices (Android/iOS). These services are exposed securely to the public internet via **Cloudflare Tunnels** (`username.buildify.me`) and private mesh networks via **Tailscale**.
 
-To achieve a true **Production-Level Environment** on mobile hardware, Buildify must balance two competing realities:
+To achieve a true **Production-Level Environment** on mobile hardware, HostAny must balance two competing realities:
 1. **Always-On Reliability:** Production APIs and AI agents need to survive app restarts, OS backgrounding, and device reboots without losing state or configuration.
 2. **Resource & Storage Constraints:** Mobile devices have limited disk space (128GB–256GB). Unchecked cloning of Git repositories, `node_modules`, and Python virtual environments (`venv`) will rapidly consume device storage and degrade phone performance.
 
@@ -24,7 +24,7 @@ This document outlines the production-grade architecture designed to solve these
 When a user clones a backend repository from GitHub onto their phone, it pulls down dependencies (`package.json`, `requirements.txt`). In traditional desktop or cloud environments (like AWS or Vercel), disk space is abundant or disposable. On a user's primary mobile phone, if a developer clones 5–10 repos just to test a pull request or demo a temporary webhook, those projects can easily waste **5–10 GB of storage**.
 
 ### The Dual-Mode Solution
-Inspired by Docker (`docker run --rm`) and ephemeral cloud workspaces (GitHub Codespaces / Replit), Buildify implements two distinct hosting tiers for any deployed service:
+Inspired by Docker (`docker run --rm`) and ephemeral cloud workspaces (GitHub Codespaces / Replit), HostAny implements two distinct hosting tiers for any deployed service:
 
 ```
                   ┌─────────────────────────────────┐
@@ -70,7 +70,7 @@ Inspired by Docker (`docker run --rm`) and ephemeral cloud workspaces (GitHub Co
 
 ## 3. Data Persistence Layer (SQLite & Secure Storage)
 
-To manage multiple custom backends and AI servers reliably, Buildify uses a hybrid persistence layer:
+To manage multiple custom backends and AI servers reliably, HostAny uses a hybrid persistence layer:
 1. **SQLite (`sqflite` / `drift`):** For structured relational data, project lists, and deployment histories.
 2. **Flutter Secure Storage (`flutter_secure_storage`):** For encrypted API keys, tokens, and SSH Git credentials.
 
@@ -110,7 +110,7 @@ Tracks execution logs, build histories, and crash reports for each project.
 
 ## 4. App Hydration & Process Lifecycle
 
-In a mobile operating system, background processes can be suspended or killed by the OS (Battery Saver / Low Memory Killer). When the Buildify app is opened or restarted, it executes the **Hydration & Reconciliation Loop**:
+In a mobile operating system, background processes can be suspended or killed by the OS (Battery Saver / Low Memory Killer). When the HostAny app is opened or restarted, it executes the **Hydration & Reconciliation Loop**:
 
 ```
 [App Boot] ──> [1. Query SQLite Projects] ──> [2. Ping Native Run-Time Ports]
@@ -128,7 +128,7 @@ In a mobile operating system, background processes can be suspended or killed by
 1. **Database Read:** Load all records from `projects` where `hosting_mode = 'persistent'` (and any active ephemeral sessions).
 2. **Native Health Check:** For each project, invoke `NativeServerBridge.checkPortStatus(port)`.
 3. **Reconciliation:**
-   * If `desired_state == 'running'` but the port is dead (e.g., OS killed the process overnight), Buildify automatically invokes the native runtime to **re-launch the server and re-establish the Cloudflare Tunnel**.
+   * If `desired_state == 'running'` but the port is dead (e.g., OS killed the process overnight), HostAny automatically invokes the native runtime to **re-launch the server and re-establish the Cloudflare Tunnel**.
    * If `desired_state == 'stopped'`, mark as `OFFLINE` and wait for manual user start.
 
 ---
@@ -138,7 +138,7 @@ In a mobile operating system, background processes can be suspended or killed by
 ### Phase 1: Core AI Server Persistence (Current Milestone)
 * **Goal:** Eliminate the immediate bug where `selectedModelId` resets to default upon app Hot Restart or reboot.
 * **Action:** Bind `selectedModelId` and `serverStatus` to `flutter_secure_storage` inside `AiServerController`.
-* **Outcome:** When the user selects a model and starts the AI server, Buildify remembers the exact model configuration across sessions.
+* **Outcome:** When the user selects a model and starts the AI server, HostAny remembers the exact model configuration across sessions.
 
 ### Phase 2: Relational SQLite & Dual-Mode Git Hosting (Next Milestone)
 * **Goal:** Enable full custom backend hosting (Node.js/Python) with Ephemeral/Persistent tier selection.

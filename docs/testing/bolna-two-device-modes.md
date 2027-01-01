@@ -1,6 +1,6 @@
-# Buildify voice: run on the phone or control the laptop
+# HostAny voice: run on the phone or control the laptop
 
-In the Android APK, open **Call Buildify** and choose **This phone** or **My laptop**.
+In the Android APK, open **Call HostAny** and choose **This phone** or **My laptop**.
 Each mode uses a separate paired Bolna agent and private call link. The APK checks
 the link's target before opening the in-app call screen; the call page and agent identify that
 target too. Changing the selection does not move or stop a running model.
@@ -8,14 +8,14 @@ target too. Changing the selection does not move or stop a running model.
 ## This phone
 
 Compatible AI models run on the Android phone's bundled ARM64 llama runtime.
-Buildify checks the phone's available memory, storage and model compatibility;
+HostAny checks the phone's available memory, storage and model compatibility;
 a powerful phone still cannot run every model. Downloads need storage and time.
 Prebuilt static websites can be imported and hosted on the phone. This does not
 install Node.js, Python or npm, build arbitrary desktop apps, or generate a new
-app from a spoken description. Project changes still require review in Buildify
+app from a spoken description. Project changes still require review in HostAny
 on the phone. Model plans use the existing explicit spoken Go approval.
 
-1. Install the updated ARM64 APK and open **Call Buildify → This phone**.
+1. Install the updated ARM64 APK and open **Call HostAny → This phone**.
 2. Tap **Enable voice connection** and wait for pairing to become available.
 3. Copy pairing details and transfer them privately to your trusted helper computer.
 4. On that computer, with the pairing JSON on its clipboard, run from this repo:
@@ -26,7 +26,7 @@ on the phone. Model plans use the existing explicit spoken Go approval.
 
 5. Privately copy `phone_url` from `build/android-voice/webcall-server.json` into
    the APK's **Phone call link**, then tap **Call to control this phone**.
-6. Allow Buildify's microphone permission, then tap **Call Buildify** inside the
+6. Allow HostAny's microphone permission, then tap **Call HostAny** inside the
    embedded call page. Try “What device are you controlling?”,
    “Prepare a compatible model for short answers”, then approve the ready plan
    with “Go”. Ask for progress; only a successful inference check proves readiness.
@@ -44,7 +44,7 @@ does not prove the public endpoint works.
 Your Android phone supplies the microphone and speaker. Models and projects run
 on the laptop using its resources. Phone model hosting need not be enabled.
 
-1. On the laptop, refresh its running Buildify connection:
+1. On the laptop, refresh its running HostAny connection:
 
    ```powershell
    ./scripts/start-voice-demo.ps1
@@ -57,7 +57,7 @@ on the laptop using its resources. Phone model hosting need not be enabled.
    ```
 
 3. Paste `phone_url` from `build/mobile-laptop-voice/webcall-server.json` into
-   **Call Buildify → My laptop → Laptop call link**. Tap
+   **Call HostAny → My laptop → Laptop call link**. Tap
    **Call to control my laptop**. Confirm the page says **Runs on your laptop**.
 4. Ask for models, setup or existing project actions. Review project changes on
    the laptop. Keep the laptop app and helper online.
@@ -125,7 +125,7 @@ is requested before loading the page. WebView microphone grants additionally
 check the exact paired origin and reject camera or unexpected resources.
 
 **End call**, leaving the call route, audio-focus interruption, or putting
-Buildify in the background ends media and restores the audio mode. It does not
+HostAny in the background ends media and restores the audio mode. It does not
 stop models or projects. In-app review routes keep the call view mounted.
 After a background interruption, return and use **Retry**, which rechecks the
 target before loading a new call page. Background and lock-screen calling are

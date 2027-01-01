@@ -5,7 +5,7 @@
 Open a model's preview and choose **Gear → Skills**. Add your own instructions
 or start with a template when the list is empty. New skills are enabled by
 default. Tap a skill to edit it, use its switch to pause or resume it, or
-use the trash icon to remove it. Buildify saves these choices per model in
+use the trash icon to remove it. HostAny saves these choices per model in
 secure storage on this device.
 
 Self Test combines enabled instructions in list order into one system message

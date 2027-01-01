@@ -100,7 +100,7 @@ export function Pricing() {
 
       <p className="mt-8 text-center text-xs text-muted-foreground">
         All plans include the MIT-licensed open-source app. Cloud features
-        require a Buildify account.
+        require a HostAny account.
       </p>
     </section>
   );

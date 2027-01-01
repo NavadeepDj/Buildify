@@ -17,7 +17,7 @@ Both **npm**, **pnpm**, and **yarn** install JavaScript packages. This project�
 | **Strictness** | A dependency can “see” packages it didn’t declare (hoisted to the top of `node_modules`). | Stricter layout: only declared dependencies are available unless you explicitly allow otherwise. Fewer “works on my machine” surprises. |
 | **Lockfile** | `package-lock.json` | `pnpm-lock.yaml` — same idea: reproducible installs for everyone and for CI. |
 
-### Why that matters for Buildify
+### Why that matters for HostAny
 
 - The site pulls in **Next.js**, **shadcn**, **Magic UI**, and markdown tooling — hundreds of packages. pnpm keeps that manageable on a laptop.
 - **Vercel** (and most CI) detect `pnpm-lock.yaml` and run `pnpm install` automatically.
@@ -32,7 +32,7 @@ cd website
 npm install   # creates package-lock.json; may diverge from pnpm-lock.yaml
 ```
 
-If you only use npm, delete `pnpm-lock.yaml` and commit `package-lock.json` instead — pick **one** package manager per project. For Buildify, that choice is **pnpm**.
+If you only use npm, delete `pnpm-lock.yaml` and commit `package-lock.json` instead — pick **one** package manager per project. For HostAny, that choice is **pnpm**.
 
 ### Commands (pnpm ↔ npm)
 
@@ -64,7 +64,7 @@ If you only use npm, delete `pnpm-lock.yaml` and commit `package-lock.json` inst
 2. **Next.js on Pages is painful** — You’d need `output: 'export'` (static export), which **disables** API routes, dynamic server features, and many Next.js patterns. You’d split the app into “static site on Pages” + “API somewhere else.”
 3. **No zero-config Next** — Vercel created Next.js; deploy is “connect repo → build → done.” GitHub Pages needs custom GitHub Actions workflows to build Next and push `out/`, and you still lose server features unless you add more infrastructure.
 
-### Vercel advantages (for Buildify)
+### Vercel advantages (for HostAny)
 
 - **Native Next.js** — Builds App Router, API routes, and edge/serverless functions as intended.
 - **Free tier** — Fine for a promo site + waitlist at early scale.
@@ -77,7 +77,7 @@ If you only use npm, delete `pnpm-lock.yaml` and commit `package-lock.json` inst
 - A single `index.html` landing page with no forms and no server logic.
 - Docs-only site built to static HTML (e.g. MkDocs, Docusaurus static export).
 
-Buildify’s site is intentionally richer than that, so **Vercel (or Cloudflare Pages with Next adapter)** fits; **GitHub Pages alone does not.**
+HostAny’s site is intentionally richer than that, so **Vercel (or Cloudflare Pages with Next adapter)** fits; **GitHub Pages alone does not.**
 
 ### Alternative: Cloudflare Pages
 

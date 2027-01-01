@@ -19,10 +19,10 @@ Supabase GoTemplate engine exposes metadata through `{{ .Data.display_name }}` (
 We redesigned `supabase/templates/confirmation.html` into a production-grade, responsive email template:
 1. **Personalization**:
    - Safely extracts `{{ .Data.display_name }}` with word-break handling.
-   - Graceful fallback to `"Welcome to Buildify,"` if name is unavailable.
+   - Graceful fallback to `"Welcome to HostAny,"` if name is unavailable.
 2. **Design & Brand**:
-   - Modern dark gradient header matching Buildify's app palette (`#0f172a` to `#1e293b`).
-   - Clean Buildify Cloud badge in coral `#ff6b4a`.
+   - Modern dark gradient header matching HostAny's app palette (`#0f172a` to `#1e293b`).
+   - Clean HostAny Cloud badge in coral `#ff6b4a`.
    - Responsive card container with subtle shadow for desktop & mobile clients.
 3. **Verification Code Presentation**:
    - Dedicated monospace card with prominent letter-spacing (`8px`) and 38px typography for zero-friction transcription.
@@ -36,7 +36,7 @@ We redesigned `supabase/templates/confirmation.html` into a production-grade, re
 1. Open [Supabase Dashboard](https://supabase.com/dashboard) and select your project.
 2. Navigate to **Authentication** > **Email Templates**.
 3. Select **Confirm signup**.
-4. Set Subject: `Welcome to Buildify — confirm your email`
+4. Set Subject: `Welcome to HostAny — confirm your email`
 5. Paste the entire content of [`supabase/templates/confirmation.html`](../../supabase/templates/confirmation.html) into the editor.
 6. Click **Save Changes**.
 

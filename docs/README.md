@@ -1,7 +1,7 @@
-# Buildify documentation
+# HostAny documentation
 
 [Assistant host inspection](assistant-host-inspection.md) documents the first
-Buildify AI foundation: fresh local measurements and read-only runtime tools.
+HostAny AI foundation: fresh local measurements and read-only runtime tools.
 Track the model-first assistant roadmap in
 [epic #124](https://github.com/NavadeepDj/Buildify/issues/124).
 
@@ -20,7 +20,7 @@ For the planned shared-account backend, start with
 It covers Supabase Auth/PostgreSQL, SQL migrations without a new ORM, device
 ownership, remote commands, subscriptions, domain routing, and release blockers.
 
-Index of guides for **Buildify AI Server** (Flutter Android → local LLM HTTP server).
+Index of guides for **HostAny AI Server** (Flutter Android → local LLM HTTP server).
 
 | Doc | What it covers |
 |-----|----------------|

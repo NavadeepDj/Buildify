@@ -7,12 +7,12 @@ This runbook unblocks the manual QA access gate for **Issue #145** / **PR #146**
 
 ## Primary Navigation Path (From App Home)
 
-1. **Launch Buildify** (Normal application launch on Windows Desktop or Android).
+1. **Launch HostAny** (Normal application launch on Windows Desktop or Android).
 2. On the **Projects Home Page** (`ProjectsHomePage`), tap **`new service`** below the project list in the **production** section.
 3. The **"select service type"** modal dialog opens.
 4. Tap the **`model setup assistant`** option (highlighted with the sparkle `✨` icon: *"Guided AI server setup, hardware tuning & public sharing"*).
 5. **Expected Result:**
-   - The app navigates to **`AiServerShell`** (`Buildify AI`).
+   - The app navigates to **`AiServerShell`** (`HostAny AI`).
    - The screen displays 4 primary tabs: **Home**, **Models**, **Self test**, **Network**.
    - No model download is triggered automatically upon entry.
 

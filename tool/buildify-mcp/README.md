@@ -1,4 +1,4 @@
-# Buildify owner MCP prototype
+# HostAny owner MCP prototype
 
 The official MCP SDK exposes the tool manifest from the running Windows app
 over stdio. Bolna uses custom HTTP functions generated from that same manifest;
@@ -16,7 +16,7 @@ and stdio transport to discover the real tools, read model state/catalog, and
 check rejection of remote approval arguments.
 
 For an owner-initiated browser voice call, run `node scripts/bolna-webcall.mjs`
-and open `http://127.0.0.1:19001`. Click **Call Buildify** and grant microphone
+and open `http://127.0.0.1:19001`. Click **Call HostAny** and grant microphone
 access yourself. The local server mints short-lived Bolna sessions; the page
 never receives the account API key. The server permits up to eight session
 mints per run, at least 20 seconds apart. Calls use the account's Bolna balance.

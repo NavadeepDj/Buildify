@@ -1,4 +1,4 @@
-<!-- Thanks for contributing to Buildify! Please fill this out so reviewers can move fast. -->
+<!-- Thanks for contributing to HostAny! Please fill this out so reviewers can move fast. -->
 
 ## What & why
 

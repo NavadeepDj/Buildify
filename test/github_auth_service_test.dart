@@ -202,6 +202,10 @@ void main() {
             await tester.pump();
             await tester.tap(find.text('Copy code and open GitHub'));
             await tester.pump();
+            expect(
+              find.text('Approve on GitHub to return to HostAny.'),
+              findsOneWidget,
+            );
             expect(events, ['ABCD-EFGH', 'https://github.com/login/device']);
             await tester.pump(const Duration(seconds: 5));
             await tester.pumpAndSettle();

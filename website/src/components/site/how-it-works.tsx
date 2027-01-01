@@ -68,7 +68,7 @@ export function HowItWorks() {
         ref={containerRef}
         className="relative mx-auto mt-16 flex h-[320px] w-full max-w-3xl items-center justify-between rounded-2xl border border-white/10 bg-card/40 p-10 backdrop-blur-sm sm:h-[260px]"
       >
-        <Circle ref={phoneRef} label="Buildify" sublabel="Android app">
+        <Circle ref={phoneRef} label="HostAny" sublabel="Android app">
           <Smartphone className="h-6 w-6 text-foreground" />
         </Circle>
 

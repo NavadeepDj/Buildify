@@ -1,6 +1,6 @@
 # Security & Safety
 
-Buildify exposes a real HTTP server on your Wi‑Fi. Two features keep that safe by default:
+HostAny exposes a real HTTP server on your Wi‑Fi. Two features keep that safe by default:
 
 1. **API key** — only callers with the right key can hit your model.
 2. **Auto‑stop** — the server stops itself when the phone gets low/hot/idle.
@@ -13,7 +13,7 @@ Both live on the **Home → Security & Safety** card. Settings are persisted in 
 
 ### What it does
 
-When **Require API key** is on, Buildify passes `--api-key <key>` to `llama-server`. After that, every request must include:
+When **Require API key** is on, HostAny passes `--api-key <key>` to `llama-server`. After that, every request must include:
 
 ```
 Authorization: Bearer <your-key>
@@ -44,7 +44,7 @@ The **Self test** tab automatically attaches the `Authorization` header when API
 
 ### Why this matters
 
-Anyone on the same Wi‑Fi can reach `http://<phone-ip>:8080` if they know it. Without a key, that means free inference on *your* battery from the next room. The key turns Buildify from "open relay" into "private endpoint".
+Anyone on the same Wi‑Fi can reach `http://<phone-ip>:8080` if they know it. Without a key, that means free inference on *your* battery from the next room. The key turns HostAny from "open relay" into "private endpoint".
 
 ---
 

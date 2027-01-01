@@ -13,7 +13,7 @@ export async function createBuildifyClient(sessionPath = defaultSession) {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(25000),
     });
-    if (!response.ok) throw new Error(`Buildify returned HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`HostAny returned HTTP ${response.status}`);
     return response.json();
   }
   return {

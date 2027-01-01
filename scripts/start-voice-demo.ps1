@@ -22,5 +22,5 @@ try {
   if (!$webcallReady) {
     Start-Process -FilePath (Get-Command node).Source -ArgumentList @(Join-Path $PSScriptRoot 'bolna-webcall.mjs') -WorkingDirectory $repo -WindowStyle Hidden -RedirectStandardOutput 'build/status-probe/webcall.stdout.log' -RedirectStandardError 'build/status-probe/webcall.stderr.log' | Out-Null
   }
-  Write-Output 'Open the private url in build/status-probe/webcall-server.json and click Call Buildify.'
+  Write-Output 'Open the private url in build/status-probe/webcall-server.json and click Call HostAny.'
 } finally { Pop-Location }

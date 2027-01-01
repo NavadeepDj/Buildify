@@ -6,7 +6,7 @@
 
 ## Why Ports 3000–3099?
 
-Buildify auto-assigns localhost ports from the range **3000–3099** for hosted backend projects. Port **8080** is reserved exclusively for AI model inference (llama.cpp server).
+HostAny auto-assigns localhost ports from the range **3000–3099** for hosted backend projects. Port **8080** is reserved exclusively for AI model inference (llama.cpp server).
 
 ### Rationale
 
@@ -44,7 +44,7 @@ Buildify auto-assigns localhost ports from the range **3000–3099** for hosted 
 |------|-------|-------|
 | `8080` | AI Model Server (llama.cpp) | Hardcoded in `AiServerService.kt` |
 | `3000–3099` | Hosted backend projects | Auto-assigned by `EmbeddedBackendService` |
-| `5037` | ADB (Android Debug Bridge) | System-reserved, never used by Buildify |
+| `5037` | ADB (Android Debug Bridge) | System-reserved, never used by HostAny |
 
 ### User Override
 

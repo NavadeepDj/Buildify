@@ -1,8 +1,8 @@
-# About Buildify
+# About HostAny
 
-## What is Buildify?
+## What is HostAny?
 
-**Buildify** turns an Android phone into a local LLM HTTP server. It enables running open-weight quantized models (GGUF format) directly on the device and exposing them via OpenAI-compatible endpoints that other devices on the same Wi‑Fi can call.
+**HostAny** turns an Android phone into a local LLM HTTP server. It enables running open-weight quantized models (GGUF format) directly on the device and exposing them via OpenAI-compatible endpoints that other devices on the same Wi‑Fi can call.
 
 ## Core Features
 
@@ -131,4 +131,4 @@ The Project Details page shares visual language with other screens in the applic
 | **Interactions** | Same ripple/feedback patterns |
 | **Status Indicators** | Color-coded badges (green ONLINE, grey OFFLINE, orange FAILED) |
 
-The page maintains all original project-hosting features while using the same visual design system as the rest of the application, ensuring users familiar with other parts of Buildify (such as the AI model detail pages) will recognize the patterns immediately.
+The page maintains all original project-hosting features while using the same visual design system as the rest of the application, ensuring users familiar with other parts of HostAny (such as the AI model detail pages) will recognize the patterns immediately.

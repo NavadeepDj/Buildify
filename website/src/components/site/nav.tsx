@@ -44,7 +44,7 @@ export function SiteNav() {
           className="flex items-center gap-2 font-semibold tracking-tight"
         >
           <Logo className="h-7 w-7" />
-          <span className="text-base">Buildify</span>
+          <span className="text-base">HostAny</span>
           <span className="hidden rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline-flex">
             beta
           </span>

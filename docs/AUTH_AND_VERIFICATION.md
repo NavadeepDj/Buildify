@@ -1,4 +1,4 @@
-# Buildify — Email & Phone Verification System
+# HostAny — Email & Phone Verification System
 
 **Document Version:** 1.0.0  
 **Status:** Legacy local authentication design; cloud migration planned
@@ -16,7 +16,7 @@ see [hosted development setup](hosted-development.md).
 
 ## 1. Overview & Architecture
 
-Buildify features a full-stack, secure user registration and multi-channel verification system. During user registration, users select their primary verification method:
+HostAny features a full-stack, secure user registration and multi-channel verification system. During user registration, users select their primary verification method:
 1. **Email Verification Link**: Secure, cryptographically random, single-use 32-byte URL-safe token valid for 30 minutes.
 2. **Phone Number SMS OTP**: Cryptographically secure 6-digit numeric OTP sent via SMS, valid for 5 minutes with attempt rate limiting.
 
@@ -130,7 +130,7 @@ Copy `.env.example` to `.env` or set environment variables in your deployment en
 | Variable | Allowed Values | Description |
 |---|---|---|
 | `BUILDIFY_EMAIL_PROVIDER` | `resend`, `sendgrid`, `webhook`, `memory` | Email transport driver |
-| `BUILDIFY_EMAIL_FROM` | e.g. `Buildify Auth <no-reply@buildify.me>` | Verified sender address |
+| `BUILDIFY_EMAIL_FROM` | e.g. `HostAny Auth <no-reply@buildify.me>` | Verified sender address |
 | `BUILDIFY_RESEND_API_KEY` | `re_...` | API key from [resend.com](https://resend.com) |
 | `BUILDIFY_SENDGRID_API_KEY` | `SG....` | API key from [sendgrid.com](https://sendgrid.com) |
 | `BUILDIFY_EMAIL_WEBHOOK_URL` | HTTPS endpoint | Custom HTTP endpoint for email dispatch |
@@ -161,7 +161,7 @@ Copy `.env.example` to `.env` or set environment variables in your deployment en
 ## 5. Development & Sandbox Mode
 
 When `BUILDIFY_ENV` is set to `development` (the default) and no third-party email or SMS API credentials are provided:
-- Buildify operates in **Development Sandbox Mode**.
+- HostAny operates in **Development Sandbox Mode**.
 - Outgoing verification emails and SMS messages are securely captured in the in-memory outbox (`ConfiguredEmailProvider.sandboxOutbox` and `ConfiguredSmsProvider.sandboxOutbox`).
 - Tokens can be copied directly from the sandbox or pasted into the manual token verification field on `VerificationPage`.
 - In `production` mode (`BUILDIFY_ENV=production`), unconfigured providers immediately fail with a descriptive error and never pretend delivery succeeded.
