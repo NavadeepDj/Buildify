@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/ai_server_models.dart';
 import '../providers/ai_server_provider.dart';
-import '../theme/app_theme.dart';
+import 'app_dialog.dart';
 
 class ModelServiceNameDialog extends ConsumerStatefulWidget {
   const ModelServiceNameDialog({super.key, required this.model});
@@ -55,72 +55,60 @@ class _ModelServiceNameDialogState
     final provider = modelServiceNameProvider(widget.model.id);
     final saved = ref.watch(provider);
     final name = _draft ?? saved.valueOrNull ?? '';
-    return Theme(
-      data: AppTheme.dark,
-      child: PopScope(
-        canPop: !_saving,
-        child: AlertDialog(
-          scrollable: true,
-          title: const Text('Name your service'),
-          content: SizedBox(
-            width: 380,
-            child: saved.when(
-              skipLoadingOnRefresh: false,
-              loading: () => const LinearProgressIndicator(),
-              error:
-                  (_, _) =>
-                      const Text('Could not load the saved name. Try again.'),
-              data:
-                  (initial) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(widget.model.name),
-                      const SizedBox(height: 20),
-                      TextFormField(
-                        initialValue: initial,
-                        autofocus: true,
-                        readOnly: _saving,
-                        maxLength: 48,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          labelText: 'Service name',
-                          hintText: 'My assistant',
-                          errorText: _error,
-                          errorMaxLines: 5,
-                        ),
-                        onChanged:
-                            (value) => setState(() {
-                              _draft = value;
-                              _error = null;
-                            }),
-                        onFieldSubmitted: _submit,
-                      ),
-                    ],
+    return PopScope(
+      canPop: !_saving,
+      child: AppDialog(
+        title: 'name your service',
+        icon: Icons.edit_outlined,
+        caption: widget.model.name,
+        content: saved.when(
+          skipLoadingOnRefresh: false,
+          loading: () => const LinearProgressIndicator(),
+          error:
+              (_, _) => const Text('Could not load the saved name. Try again.'),
+          data:
+              (initial) => DialogField(
+                label: 'Service name',
+                child: TextFormField(
+                  initialValue: initial,
+                  autofocus: true,
+                  readOnly: _saving,
+                  maxLength: 48,
+                  buildCounter: DialogField.counter,
+                  textInputAction: TextInputAction.done,
+                  decoration: InputDecoration(
+                    hintText: 'My assistant',
+                    errorText: _error,
+                    errorMaxLines: 5,
                   ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed:
-                  _saving ? null : () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            if (saved.hasError)
-              FilledButton(
-                onPressed: () => ref.invalidate(provider),
-                child: const Text('Retry'),
-              )
-            else
-              FilledButton(
-                onPressed:
-                    _saving || saved.isLoading || name.trim().isEmpty
-                        ? null
-                        : () => _submit(name),
-                child: Text(_saving ? 'Saving...' : 'Continue'),
+                  onChanged:
+                      (value) => setState(() {
+                        _draft = value;
+                        _error = null;
+                      }),
+                  onFieldSubmitted: _submit,
+                ),
               ),
-          ],
         ),
+        actions: [
+          OutlinedButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+            child: const Text('CANCEL'),
+          ),
+          if (saved.hasError)
+            FilledButton(
+              onPressed: () => ref.invalidate(provider),
+              child: const Text('RETRY'),
+            )
+          else
+            FilledButton(
+              onPressed:
+                  _saving || saved.isLoading || name.trim().isEmpty
+                      ? null
+                      : () => _submit(name),
+              child: Text(_saving ? 'SAVING...' : 'CONTINUE'),
+            ),
+        ],
       ),
     );
   }

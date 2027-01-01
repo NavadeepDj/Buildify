@@ -7,6 +7,8 @@ import '../models/user_model.dart';
 import '../models/verification_models.dart';
 import '../providers/ai_server_provider.dart';
 import '../providers/auth_provider.dart';
+import '../theme/app_palette.dart';
+import '../theme/app_theme.dart';
 import '../widgets/buildify_logo.dart';
 import 'verification_page.dart';
 

@@ -12,7 +12,7 @@ identifier and public address stay unchanged.
 ## Skills for Self Test
 
 Open a model's preview and choose **Gear → Skills**. Add your own instructions
-or start with a template when the list is empty. New skills are enabled by
+or use any of the three templates below the saved skills. New skills are enabled by
 default. Tap a skill to edit it, use its switch to pause or resume it, or
 use the trash icon to remove it. HostAny saves these choices per model in
 secure storage on this device.

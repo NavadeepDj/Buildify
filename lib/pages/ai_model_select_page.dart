@@ -14,6 +14,7 @@ import '../services/guided_tour_service.dart';
 import '../services/hf_service.dart';
 import '../widgets/guided_tour_overlay.dart';
 import '../widgets/model_service_name_dialog.dart';
+import '../widgets/app_dialog.dart';
 import '../screens/ai_server_shell.dart';
 import 'service_detail_page.dart';
 
@@ -90,7 +91,7 @@ class _AiModelSelectPageState extends ConsumerState<AiModelSelectPage> {
     if (_naming) return;
     _naming = true;
     try {
-      final saved = await showDialog<bool>(
+      final saved = await showAppDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (_) => ModelServiceNameDialog(model: model),
@@ -125,9 +126,8 @@ class _AiModelSelectPageState extends ConsumerState<AiModelSelectPage> {
   }
 
   void _openCloneModal() {
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.8),
       builder: (ctx) => const _ImportModelModal(),
     );
   }
@@ -556,14 +556,15 @@ class _SearchAndFilters extends StatelessWidget {
             ),
           ),
         );
-        final filters = Row(
+        final filters = Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
             _SizeFilterChip(
               label: 'small',
               selected: sizeFilter == 'small',
               onTap: () => onSizeFilter(sizeFilter == 'small' ? null : 'small'),
             ),
-            const SizedBox(width: 8),
             _SizeFilterChip(
               label: 'medium',
               selected: sizeFilter == 'medium',
@@ -575,6 +576,7 @@ class _SearchAndFilters extends StatelessWidget {
 
         if (stacked) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [search, const SizedBox(height: 16), filters],
           );
         }
@@ -873,66 +875,82 @@ class _ModelCardState extends State<_ModelCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
+                        LayoutBuilder(
+                          builder: (context, box) {
+                            final info = Row(
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white.withValues(alpha: 0.05),
+                                    border: Border.all(
                                       color: Colors.white.withValues(
-                                        alpha: 0.05,
-                                      ),
-                                      border: Border.all(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.1,
-                                        ),
+                                        alpha: 0.1,
                                       ),
                                     ),
-                                    child: Icon(
-                                      meta.icon,
-                                      color: _SelectPalette.primary,
-                                    ),
                                   ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          displayName,
-                                          style: GoogleFonts.spaceMono(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: -0.36,
-                                            color: _SelectPalette.primary,
-                                          ),
-                                        ),
-                                        Text(
-                                          'architecture: ${meta.architecture}',
-                                          style: GoogleFonts.spaceMono(
-                                            fontSize: 8,
-                                            letterSpacing: 0.8,
-                                            color: _SelectPalette.textDim,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                  child: Icon(
+                                    meta.icon,
+                                    color: _SelectPalette.primary,
                                   ),
-                                ],
-                              ),
-                            ),
-                            _Badge(
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        displayName,
+                                        style: GoogleFonts.spaceMono(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.36,
+                                          color: _SelectPalette.primary,
+                                        ),
+                                      ),
+                                      Text(
+                                        'architecture: ${meta.architecture}',
+                                        style: GoogleFonts.spaceMono(
+                                          fontSize: 8,
+                                          letterSpacing: 0.8,
+                                          color: _SelectPalette.textDim,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                            final badge = _Badge(
                               label: meta.badge,
                               color: meta.badgeColor,
                               borderColor: meta.badgeBorderColor,
-                            ),
-                          ],
+                            );
+                            if (box.maxWidth <
+                                100 +
+                                    MediaQuery.textScalerOf(context).scale(18) *
+                                        12) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  info,
+                                  const SizedBox(height: 12),
+                                  badge,
+                                ],
+                              );
+                            }
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: info),
+                                const SizedBox(width: 12),
+                                badge,
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 24),
                         _MetadataRow(meta: meta),
@@ -1074,27 +1092,61 @@ class _MetadataRow extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.02),
       ),
       clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            Expanded(
-              child: _MetaCell(label: 'parameters', value: meta.parameters),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Reserve enough room for "quantization" and the cell padding.
+          final stacked =
+              box.maxWidth <
+              3 * (32 + MediaQuery.textScalerOf(context).scale(8) * 9);
+          final cells = [
+            _MetaCell(
+              label: 'parameters',
+              value: meta.parameters,
+              stacked: stacked,
             ),
-            Container(width: 1, color: Colors.white.withValues(alpha: 0.05)),
-            Expanded(
-              child: _MetaCell(label: 'quantization', value: meta.quantization),
+            _MetaCell(
+              label: 'quantization',
+              value: meta.quantization,
+              stacked: stacked,
             ),
-            Container(width: 1, color: Colors.white.withValues(alpha: 0.05)),
-            Expanded(child: _MetaCell(label: 'vram req', value: meta.vramReq)),
-          ],
-        ),
+            _MetaCell(label: 'vram req', value: meta.vramReq, stacked: stacked),
+          ];
+          final separator = Colors.white.withValues(alpha: 0.05);
+          if (stacked) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, cell) in cells.indexed) ...[
+                  if (i > 0) Divider(height: 1, color: separator),
+                  cell,
+                ],
+              ],
+            );
+          }
+          return IntrinsicHeight(
+            child: Row(
+              children: [
+                for (final (i, cell) in cells.indexed) ...[
+                  if (i > 0) Container(width: 1, color: separator),
+                  Expanded(child: cell),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 }
 
 class _MetaCell extends StatelessWidget {
-  const _MetaCell({required this.label, required this.value});
+  const _MetaCell({
+    required this.label,
+    required this.value,
+    required this.stacked,
+  });
+
+  final bool stacked;
 
   final String label;
   final String value;
@@ -1103,8 +1155,13 @@ class _MetaCell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Wrap(
+        direction: stacked ? Axis.horizontal : Axis.vertical,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment:
+            stacked ? WrapCrossAlignment.center : WrapCrossAlignment.start,
+        spacing: stacked ? 12 : 4,
+        runSpacing: 4,
         children: [
           Text(
             label,
@@ -1114,7 +1171,6 @@ class _MetaCell extends StatelessWidget {
               color: _SelectPalette.textDim,
             ),
           ),
-          const SizedBox(height: 4),
           Text(
             value,
             style: GoogleFonts.spaceMono(
@@ -1395,46 +1451,31 @@ class _ImportModelModalState extends ConsumerState<_ImportModelModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(16),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
-        decoration: BoxDecoration(
-          color: _SelectPalette.background,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _ModalHeader(
-              tab: _tab,
-              onTabChange:
-                  (t) => setState(() {
-                    _tab = t;
-                    _urlFiles = [];
-                    _urlRepoId = null;
-                    _urlError = null;
-                    _pickedResult = null;
-                    _files = [];
-                    _results = [];
-                    _searchError = null;
-                  }),
-            ),
-            const Divider(height: 1, color: Color(0x1AFFFFFF)),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child:
-                    _tab == _ImportTab.search
-                        ? _buildSearchBody()
-                        : _buildUrlBody(),
-              ),
-            ),
-          ],
-        ),
+    return AppDialog(
+      icon: Icons.download_outlined,
+      title: 'import model',
+      showClose: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ModalHeader(
+            tab: _tab,
+            onTabChange:
+                (t) => setState(() {
+                  _tab = t;
+                  _urlFiles = [];
+                  _urlRepoId = null;
+                  _urlError = null;
+                  _pickedResult = null;
+                  _files = [];
+                  _results = [];
+                  _searchError = null;
+                }),
+          ),
+          const SizedBox(height: 16),
+          _tab == _ImportTab.search ? _buildSearchBody() : _buildUrlBody(),
+        ],
       ),
     );
   }
@@ -1443,22 +1484,16 @@ class _ImportModelModalState extends ConsumerState<_ImportModelModal> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _ModalTextField(
-                controller: _searchCtrl,
-                hint: 'search HuggingFace (e.g. "mistral 7b")…',
-                onSubmitted: (_) => _runSearch(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            _ModalActionButton(
-              label: 'SEARCH',
-              loading: _isSearching,
-              onPressed: _runSearch,
-            ),
-          ],
+        _ModalTextField(
+          controller: _searchCtrl,
+          hint: 'search HuggingFace (e.g. "mistral 7b")…',
+          onSubmitted: (_) => _runSearch(),
+        ),
+        const SizedBox(height: 12),
+        _ModalActionButton(
+          label: 'SEARCH',
+          loading: _isSearching,
+          onPressed: _runSearch,
         ),
         if (_searchError != null) ...[
           const SizedBox(height: 12),
@@ -1508,7 +1543,6 @@ class _ImportModelModalState extends ConsumerState<_ImportModelModal> {
           label: 'FETCH',
           loading: _isProcessingUrl,
           onPressed: _processUrl,
-          fullWidth: true,
         ),
         if (_urlError != null) ...[
           const SizedBox(height: 12),
@@ -1543,53 +1577,21 @@ class _ModalHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'import model',
-                  style: GoogleFonts.spaceMono(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: _SelectPalette.primary,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(
-                  Icons.close,
-                  color: _SelectPalette.textDim,
-                  size: 20,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _TabChip(
-                label: 'hugging face search',
-                selected: tab == _ImportTab.search,
-                onTap: () => onTabChange(_ImportTab.search),
-              ),
-              const SizedBox(width: 8),
-              _TabChip(
-                label: 'paste url',
-                selected: tab == _ImportTab.url,
-                onTap: () => onTabChange(_ImportTab.url),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _TabChip(
+          label: 'hugging face search',
+          selected: tab == _ImportTab.search,
+          onTap: () => onTabChange(_ImportTab.search),
+        ),
+        _TabChip(
+          label: 'paste url',
+          selected: tab == _ImportTab.url,
+          onTap: () => onTabChange(_ImportTab.url),
+        ),
+      ],
     );
   }
 }
@@ -1606,32 +1608,23 @@ class _TabChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color:
+    return Semantics(
+      selected: selected,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          backgroundColor:
               selected
                   ? Colors.white.withValues(alpha: 0.12)
                   : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color:
-                selected
-                    ? Colors.white.withValues(alpha: 0.3)
-                    : Colors.white.withValues(alpha: 0.08),
+          foregroundColor:
+              selected ? _SelectPalette.primary : _SelectPalette.textDim,
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: selected ? 0.3 : 0.08),
           ),
         ),
-        child: Text(
-          label,
-          style: GoogleFonts.spaceMono(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1,
-            color: selected ? _SelectPalette.primary : _SelectPalette.textDim,
-          ),
-        ),
+        child: Text(label),
       ),
     );
   }
@@ -1652,33 +1645,7 @@ class _ModalTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       onSubmitted: onSubmitted,
-      style: GoogleFonts.spaceMono(
-        fontSize: 13,
-        color: _SelectPalette.onSurface,
-      ),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: GoogleFonts.spaceMono(
-          fontSize: 13,
-          color: _SelectPalette.textDim,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(
-            color: _SelectPalette.primary,
-            width: 1.5,
-          ),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        isDense: true,
-      ),
+      decoration: InputDecoration(hintText: hint),
     );
   }
 }
@@ -1688,12 +1655,10 @@ class _ModalActionButton extends StatelessWidget {
     required this.label,
     required this.loading,
     required this.onPressed,
-    this.fullWidth = false,
   });
   final String label;
   final bool loading;
   final VoidCallback onPressed;
-  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -1707,29 +1672,12 @@ class _ModalActionButton extends StatelessWidget {
                 color: _SelectPalette.onPrimaryFixed,
               ),
             )
-            : Text(
-              label,
-              style: GoogleFonts.spaceMono(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.6,
-                color: _SelectPalette.onPrimaryFixed,
-              ),
-            );
-
-    final btn = ElevatedButton(
+            : Text(label);
+    final btn = FilledButton(
       onPressed: loading ? null : onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: _SelectPalette.primary,
-        foregroundColor: _SelectPalette.onPrimaryFixed,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        elevation: 0,
-      ),
       child: child,
     );
-
-    return fullWidth ? SizedBox(width: double.infinity, child: btn) : btn;
+    return btn;
   }
 }
 
@@ -1965,10 +1913,9 @@ class _AssistantSetupBanner extends StatelessWidget {
         ),
       ),
       padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final icon = Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppPalette.text.withValues(alpha: 0.15),
@@ -1979,57 +1926,47 @@ class _AssistantSetupBanner extends StatelessWidget {
               color: AppPalette.text,
               size: 24,
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'model setup assistant',
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppPalette.text.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        'GUIDED',
-                        style: GoogleFonts.spaceMono(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          color: AppPalette.text,
-                        ),
-                      ),
-                    ),
-                  ],
+          );
+          final heading = Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'model setup assistant',
+                style: GoogleFonts.spaceMono(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Want guidance? Launch the assistant to review your setup plan and sharing options before downloading any weights.',
+              ),
+
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppPalette.text.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  'GUIDED',
                   style: GoogleFonts.spaceMono(
-                    fontSize: 11,
-                    color: _SelectPalette.textDim,
-                    height: 1.35,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    color: AppPalette.text,
                   ),
                 ),
-              ],
+              ),
+            ],
+          );
+          final description = Text(
+            'Want guidance? Launch the assistant to review your setup plan and sharing options before downloading any weights.',
+            style: GoogleFonts.spaceMono(
+              fontSize: 11,
+              color: _SelectPalette.textDim,
+              height: 1.35,
             ),
-          ),
-          const SizedBox(width: 12),
-          ElevatedButton(
+          );
+          final open = ElevatedButton(
             onPressed: onOpenAssistant,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppPalette.text,
@@ -2046,8 +1983,43 @@ class _AssistantSetupBanner extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-          ),
-        ],
+          );
+          // Keep the copy and action at full width when the side columns would
+          // leave too little space for the assistant title.
+          if (constraints.maxWidth <
+              152 + MediaQuery.textScalerOf(context).scale(13) * 19) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    icon,
+                    const SizedBox(width: 14),
+                    Expanded(child: heading),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                description,
+                const SizedBox(height: 12),
+                open,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              icon,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [heading, const SizedBox(height: 4), description],
+                ),
+              ),
+              const SizedBox(width: 12),
+              open,
+            ],
+          );
+        },
       ),
     );
   }

@@ -66,7 +66,7 @@ void main() {
         await tester.tap(find.text('CONTINUE'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        expect(find.text('Name your service'), findsOneWidget);
+        expect(find.text('name your service'), findsOneWidget);
       }
 
       await open();
@@ -74,11 +74,11 @@ void main() {
       await tester.pump();
       expect(
         tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'CONTINUE'))
             .onPressed,
         isNull,
       );
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('CANCEL'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(await host.loadServiceName('demo'), isNull);
@@ -141,12 +141,12 @@ void main() {
         expect(find.text('Existing'), findsOneWidget);
         await tester.enterText(find.byType(TextFormField), 'A' * 48);
         await tester.pump();
-        await tester.tap(find.text('Continue'));
+        await tester.tap(find.text('CONTINUE'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Could not save'), findsOneWidget);
         expect(await host.loadServiceName('demo'), 'Existing');
         host.failSave = false;
-        await tester.tap(find.text('Continue'));
+        await tester.tap(find.text('CONTINUE'));
         await tester.pumpAndSettle();
         expect(await host.loadServiceName('demo'), 'A' * 48);
         expect(tester.takeException(), isNull);
@@ -220,14 +220,14 @@ void main() {
       }
 
       await openSkills();
-      await tester.tap(find.text('Add skill'));
+      await tester.tap(find.text('ADD SKILL'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('SAVE'));
       await tester.pumpAndSettle();
       expect(find.text('Enter a name'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).first, 'Brief');
       await tester.enterText(find.byType(TextFormField).last, 'Be concise.');
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('SAVE'));
       await tester.pumpAndSettle();
       expect(await host.loadSkills('other'), isEmpty);
       expect(ModelSkill.messages(await host.loadSkills('demo'), 'Hello'), [
@@ -245,7 +245,7 @@ void main() {
       ]);
       await tester.tap(find.byTooltip('Remove Brief'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Remove'));
+      await tester.tap(find.text('REMOVE'));
       await tester.pumpAndSettle();
       expect(await host.loadSkills('demo'), isEmpty);
       await tester.runAsync(() => GoogleFonts.pendingFonts());

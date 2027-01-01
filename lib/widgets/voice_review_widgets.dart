@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -6,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../assistant/voice_actions.dart';
+import '../theme/app_palette.dart';
+import 'app_dialog.dart';
 import '../assistant/voice_tool_runtime.dart';
 
 class VoiceReviewScrollView extends StatefulWidget {
@@ -325,18 +328,27 @@ class VoiceReviewActionCard extends ConsumerWidget {
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
+        barrierColor: AppTheme.popupBarrier,
+        backgroundColor: AppPalette.bg,
+        shape: AppTheme.popupShape.copyWith(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+        ),
+        clipBehavior: Clip.antiAlias,
         builder:
             (_) => FractionallySizedBox(
               heightFactor: .88,
-              child: _VoiceActionDetails(action: action),
+              child: Theme(
+                data: appDialogTheme(),
+                child: _VoiceActionDetails(action: action),
+              ),
             ),
       );
     } else {
-      showDialog<void>(
+      showAppDialog<void>(
         context: context,
         builder:
-            (context) => Dialog(
-              clipBehavior: Clip.antiAlias,
+            (context) => AppDialogPanel(
+              maxWidth: 700,
               child: SizedBox(
                 width: 700,
                 height: math.min(760, MediaQuery.sizeOf(context).height * .86),
@@ -476,7 +488,7 @@ class _VoiceActionDetailsState extends ConsumerState<_VoiceActionDetails> {
                         () => ref
                             .read(voiceActionsProvider.notifier)
                             .reject(action.id),
-                    child: const Text('Reject'),
+                    child: const Text('REJECT'),
                   ),
                   FilledButton(
                     onPressed:
@@ -485,12 +497,12 @@ class _VoiceActionDetailsState extends ConsumerState<_VoiceActionDetails> {
                             : () => ref
                                 .read(voiceActionsProvider.notifier)
                                 .approve(action.id),
-                    child: const Text('Approve this action'),
+                    child: const Text('APPROVE THIS ACTION'),
                   ),
                 ] else
                   OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Done'),
+                    child: const Text('DONE'),
                   ),
               ],
             ),

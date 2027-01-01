@@ -164,99 +164,8 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
     }
   }
 
-  Future<void> _editSubdomain(BackendProject project) async {
-    final controller = TextEditingController(text: project.subdomain);
-    final service = ref.read(embeddedBackendProvider).liveUrls;
-    String? error;
-    bool saving = false;
-    await showDialog<void>(
-      context: context,
-      builder:
-          (ctx) => StatefulBuilder(
-            builder:
-                (ctx, update) => AlertDialog(
-                  backgroundColor: _DetailPalette.surfaceContainer,
-                  shape: const RoundedRectangleBorder(
-                    side: BorderSide(color: _DetailPalette.outlineVariant),
-                  ),
-                  title: Text(
-                    'Edit Subdomain',
-                    style: GoogleFonts.spaceMono(
-                      color: _DetailPalette.primary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  content: TextField(
-                    controller: controller,
-                    enabled: !saving,
-                    style: GoogleFonts.spaceMono(
-                      color: _DetailPalette.onSurface,
-                    ),
-                    onChanged:
-                        (value) =>
-                            update(() => error = validateSubdomain(value)),
-                    decoration: InputDecoration(
-                      suffixText: '.$baseDomain',
-                      suffixStyle: GoogleFonts.spaceMono(
-                        color: _DetailPalette.onSurfaceVariant,
-                      ),
-                      errorText: error,
-                      enabledBorder: const OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color: _DetailPalette.outlineVariant,
-                        ),
-                      ),
-                      focusedBorder: const OutlineInputBorder(
-                        borderSide: BorderSide(color: _DetailPalette.primary),
-                      ),
-                    ),
-                  ),
-                  actions: [
-                    _OutlineButton(
-                      label: 'CANCEL',
-                      onTap: saving ? () {} : () => Navigator.pop(ctx),
-                    ),
-                    const SizedBox(width: 8),
-                    _PrimaryButton(
-                      label: saving ? 'SAVING…' : 'SAVE',
-                      icon: Icons.check,
-                      onTap:
-                          saving
-                              ? null
-                              : () async {
-                                final name = controller.text;
-                                final validation = validateSubdomain(name);
-                                if (validation != null) {
-                                  update(() => error = validation);
-                                  return;
-                                }
-                                update(() {
-                                  saving = true;
-                                  error = null;
-                                });
-                                try {
-                                  await service.assign(
-                                    project.id,
-                                    custom: name,
-                                  );
-                                  if (ctx.mounted) Navigator.pop(ctx);
-                                } catch (e) {
-                                  if (ctx.mounted) {
-                                    update(() {
-                                      saving = false;
-                                      error = '$e';
-                                    });
-                                  }
-                                }
-                              },
-                    ),
-                  ],
-                ),
-          ),
-    );
-    controller.dispose();
-  }
+  Future<void> _editSubdomain(BackendProject project) =>
+      showSubdomainDialog(context, ref, project);
 
   List<_LogLine> _allLogs(List<BackendLogEvent> backendLogs) {
     if (backendLogs.isEmpty) {
@@ -425,9 +334,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
                             () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder:
-                                    (_) => SettingsPage(
-                                      projectId: project.id,
-                                    ),
+                                    (_) => SettingsPage(projectId: project.id),
                               ),
                             ),
                       ),

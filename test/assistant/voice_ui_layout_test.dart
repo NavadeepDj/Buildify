@@ -15,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 final _capture = Platform.environment['BUILDIFY_UI_SNAPSHOTS'] == '1';
 Future<void> _snapshot(WidgetTester tester, GlobalKey key, String name) async {
@@ -141,6 +142,8 @@ void main() {
       await tester.pumpAndSettle();
       await show(const AssistantSetupScreen());
       await _snapshot(tester, key, 'setup-$width-$scale');
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }

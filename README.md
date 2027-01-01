@@ -22,7 +22,7 @@ Flutter Android app that turns a phone into a **local LLM HTTP server** on your 
 - Android device or emulator (arm64 recommended)
 - Android builds use Flutter 3.50.4, JDK 17, Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20. The project wrapper selects Gradle and Flutter selects the NDK.
 - **Native binaries:** ship `llama-server` and companion `.so` files under `android/app/src/main/jniLibs/arm64-v8a/` (see `android/app/src/main/jniLibs/arm64-v8a/README.txt`). Android does not allow executing binaries copied from app assets into private storage; jniLibs + `libllama-server.so` naming is required.
-- Models download into app storage (`files/models/`); curated URLs are in `lib/main.dart`.
+- Models download into app storage (`files/models/`). See the [bundled model catalog](assets/models/catalog.json) for download URLs.
 
 ## Quick start (developers)
 
@@ -33,7 +33,15 @@ flutter test
 flutter run
 ```
 
-Place GGUF models via in-app download or adb into the app’s `files/models/` directory (see project docs / logs).
+## Run a model and try a skill
+
+1. Choose **New service → Run an AI model**. Find a GGUF model and tap **Continue**.
+2. In **Name your service**, enter a name of up to 48 characters. Tap **Continue** to open the preview and download the model if needed. HostAny remembers this name on your device and shows it on the active dashboard card.
+3. When the download finishes, tap **Start AI server**.
+4. In the preview, tap the gear icon and choose **Skills**. Choose **Add skill** to write instructions or use **Code review**, **Tutor**, or **Summarize** as a starting point. Review the instructions and tap **Save**.
+5. Send a prompt in **Self Test**. For example, enable **Tutor** and ask “How does a loop work?” Switch the skill off and send the same prompt to compare replies.
+
+Enabled skills apply to the next Self Test request for that model. Direct API requests keep their original prompts. See [Models and downloads](docs/models-and-downloads.md) for details on renaming, skills, and manual installation.
 
 ## Documentation
 
@@ -183,6 +191,10 @@ pnpm build    # production build
 Deployment notes are in [website/README.md](website/README.md).
 
 ## Contributing
+
+### Dialogs and responsive layouts
+
+Use [AppDialog](lib/widgets/app_dialog.dart) for new dialogs and [Name your service](lib/widgets/model_service_name_dialog.dart) as a form example. The shared panel handles spacing, typography, scrolling, and action placement. Check narrow screens, enlarged text, and the on-screen keyboard before submitting UI changes.
 
 ### Git workflow
 
