@@ -1,5 +1,14 @@
 # Models and downloads
 
+## Name a model service
+
+Choose **New service → Run an AI model**, then select **Continue** on a model.
+Enter a service name of up to 48 characters. Continue opens the preview and
+starts the download if needed. Cancel returns to the picker without selecting
+the model. The preview and active dashboard card use the name saved on this
+device. Repeat these steps to rename the same service. The model file, API
+identifier and public address stay unchanged.
+
 ## Skills for Self Test
 
 Open a model's preview and choose **Gear → Skills**. Add your own instructions

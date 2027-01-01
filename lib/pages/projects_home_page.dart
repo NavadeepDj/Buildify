@@ -20,11 +20,7 @@ import '../screens/ai_server_shell.dart';
 
 /// Projects dashboard — visual match for the buildify HTML mock.
 class ProjectsHomePage extends ConsumerStatefulWidget {
-  const ProjectsHomePage({
-    super.key,
-    this.onRunAiModel,
-    this.onOpenAiServer,
-  });
+  const ProjectsHomePage({super.key, this.onRunAiModel, this.onOpenAiServer});
 
   /// Navigates to the existing AI server shell without coupling imports.
   final VoidCallback? onRunAiModel;
@@ -81,7 +77,9 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
       );
 
       final aiCard = _ServiceData(
-        name: '${selectedModel.name.toLowerCase()}-server',
+        name:
+            ref.watch(modelServiceNameProvider(selectedModel.id)).valueOrNull ??
+            '${selectedModel.name.toLowerCase()}-server',
         statusIcon:
             isRunning
                 ? Icons.check_circle_outline
@@ -545,7 +543,9 @@ class _ProjectsTopBar extends StatelessWidget {
               tooltip: 'Devices',
               onPressed:
                   () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DevicesPage(),
+                    ),
                   ),
               icon: const Icon(
                 Icons.devices_outlined,
@@ -1335,7 +1335,9 @@ class _NewServiceModal extends StatelessWidget {
                         onPressed: () => Navigator.pop(context),
                         icon: Icon(
                           Icons.close,
-                          color: _ProjectsPalette.primary.withValues(alpha: 0.4),
+                          color: _ProjectsPalette.primary.withValues(
+                            alpha: 0.4,
+                          ),
                         ),
                       ),
                     ],
@@ -1385,7 +1387,8 @@ class _NewServiceModal extends StatelessWidget {
                     label: 'model setup assistant',
                     subtitle:
                         'Guided AI server setup, hardware tuning & public sharing',
-                    onTap: onOpenAiAssistant ??
+                    onTap:
+                        onOpenAiAssistant ??
                         () {
                           Navigator.pop(context);
                           Navigator.push(
