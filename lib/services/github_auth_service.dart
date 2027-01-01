@@ -111,8 +111,10 @@ class GithubAuthService {
     String token,
     String path,
     String key,
+    bool Function()? cancelled,
   ) async* {
     for (var page = 1; ; page++) {
+      if (cancelled?.call() == true) return;
       final request =
           http.Request(
               'GET',
@@ -130,6 +132,7 @@ class GithubAuthService {
           .send(request)
           .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 30));
+      if (cancelled?.call() == true) return;
       if (response.statusCode == 401) {
         await storage.delete(key: tokenKey);
         throw Exception('GitHub session expired. Connect again.');
@@ -147,12 +150,19 @@ class GithubAuthService {
     }
   }
 
-  Future<List<GithubRepository>> repositories(String token) async {
+  Future<List<GithubRepository>> repositories(String token) =>
+      _repositories(token, null);
+
+  Future<List<GithubRepository>> _repositories(
+    String token,
+    bool Function()? cancelled,
+  ) async {
     final result = <int, GithubRepository>{};
     await for (final installation in _pages(
       token,
       '/user/installations',
       'installations',
+      cancelled,
     )) {
       if (installation['suspended_at'] != null ||
           installation['app_slug'] != slug) {
@@ -173,6 +183,7 @@ class GithubAuthService {
         token,
         '/user/installations/$id/repositories',
         'repositories',
+        cancelled,
       )) {
         if (repo['disabled'] == true || repo['permissions']?['pull'] == false) {
           continue;
@@ -182,6 +193,41 @@ class GithubAuthService {
       }
     }
     return result.values.toList();
+  }
+
+  /// Only a change in repository IDs confirms that access was edited.
+  Future<List<GithubRepository>?> waitForAccessChange(
+    String token,
+    List<GithubRepository> previous,
+    bool Function() cancelled,
+  ) async {
+    final ids = previous.map((repo) => repo.id).toSet();
+    var expired = false;
+    bool stopped() => expired || cancelled();
+
+    Future<List<GithubRepository>?> watch() async {
+      var seconds = 3;
+      while (!stopped()) {
+        await Future<void>.delayed(Duration(seconds: seconds));
+        if (stopped()) return null;
+        final current = await _repositories(token, stopped);
+        if (stopped()) return null;
+        if (current.length != ids.length ||
+            current.any((repo) => !ids.contains(repo.id))) {
+          return current;
+        }
+        if (seconds < 10) seconds++;
+      }
+      return null;
+    }
+
+    return watch().timeout(
+      const Duration(minutes: 3),
+      onTimeout: () {
+        expired = true;
+        return null;
+      },
+    );
   }
 
   Future<String> authorizeClone(GithubRepository selected) async {
@@ -207,6 +253,8 @@ class GithubRepository {
     this.branch, {
     this.language,
     this.updatedAt,
+    this.pushedAt,
+    this.isOrganization = false,
     this.visibility,
     this.avatarUrl,
   });
@@ -229,6 +277,8 @@ class GithubRepository {
       data['default_branch'] as String? ?? 'main',
       language: data['language'] as String?,
       updatedAt: DateTime.tryParse(data['updated_at'] as String? ?? ''),
+      pushedAt: DateTime.tryParse(data['pushed_at'] as String? ?? ''),
+      isOrganization: data['owner']?['type'] == 'Organization',
       visibility: visibility,
       avatarUrl:
           avatar?.scheme == 'https' &&
@@ -243,6 +293,8 @@ class GithubRepository {
   final String branch;
   final String? language;
   final DateTime? updatedAt;
+  final DateTime? pushedAt;
+  final bool isOrganization;
   final String? visibility;
   final String? avatarUrl;
   String get owner => name.split('/').first;
