@@ -22,8 +22,11 @@ class _PickerHost extends AiServerController {
 
 void main() {
   for (final (width, scale) in [
+    (320.0, 1.0),
     (320.0, 2.0),
     (360.0, 1.0),
+    (392.0, 1.0),
+    (430.0, 1.0),
     (390.0, 1.5),
     (1180.0, 1.0),
     (1180.0, 2.0),
@@ -35,8 +38,10 @@ void main() {
         'buildify_tour_ai_models': '1',
         'buildify_has_completed_guided_tour': '1',
       });
-      await tester.binding.setSurfaceSize(Size(width, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [aiServerProvider.overrideWith((_) => _PickerHost())],
@@ -61,8 +66,8 @@ void main() {
         'OPEN',
         'medium',
         'clone from repository',
-        'optimized',
-        'quantization',
+        'OPTIMIZED',
+        'QUANTIZATION',
         'CONTINUE',
       ]) {
         final target = find.text(label);
@@ -83,6 +88,46 @@ void main() {
       }
       expect(find.byType(BackdropFilter), findsNothing);
       expect(find.byType(ImageFiltered), findsNothing);
+      for (final (label, value) in [
+        ('PARAMETERS', '1.5B'),
+        ('QUANTIZATION', 'Q4_0'),
+        ('VRAM REQ', '~1.2GB'),
+      ]) {
+        final heading = tester.getRect(find.text(label));
+        final spec = tester.getRect(find.text(value));
+        expect(spec.top, greaterThan(heading.bottom), reason: label);
+        expect(spec.left, closeTo(heading.left, 1), reason: label);
+      }
+      final card = tester.widget<AnimatedContainer>(
+        find
+            .ancestor(
+              of: find.text('QUANTIZATION'),
+              matching: find.byType(AnimatedContainer),
+            )
+            .first,
+      );
+      final outline = card.foregroundDecoration as BoxDecoration;
+      expect(outline.border, isNotNull);
+      expect(outline.borderRadius, BorderRadius.circular(16));
+      expect(card.clipBehavior, Clip.antiAlias);
+      final button = tester.getRect(
+        find.widgetWithText(ElevatedButton, 'CONTINUE'),
+      );
+      expect(button.height, greaterThanOrEqualTo(48));
+      final size = tester.getCenter(find.text('size: 940mb'));
+      if (scale == 1) {
+        expect(button.width, lessThanOrEqualTo(130));
+        expect(tester.getSize(find.text('QUANTIZATION')).height, lessThan(18));
+        expect(tester.getSize(find.text('CONTINUE')).height, lessThan(28));
+        expect(size.dy, closeTo(button.center.dy, 1));
+        expect(size.dx, lessThan(button.left));
+        expect(
+          tester.getCenter(find.text('PARAMETERS')).dy,
+          closeTo(tester.getCenter(find.text('VRAM REQ')).dy, 1),
+        );
+      } else if (width < 400) {
+        expect(size.dy, lessThan(button.top));
+      }
       await tester.tap(find.text('CONTINUE'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
