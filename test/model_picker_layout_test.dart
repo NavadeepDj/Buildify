@@ -81,6 +81,8 @@ void main() {
           await tester.pump(const Duration(milliseconds: 400));
         }
       }
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.byType(ImageFiltered), findsNothing);
       await tester.tap(find.text('CONTINUE'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

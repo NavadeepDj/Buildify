@@ -1,7 +1,6 @@
 import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -196,97 +195,75 @@ class _AiModelSelectPageState extends ConsumerState<AiModelSelectPage> {
       child: GuidedTourOverlay(
         child: Scaffold(
           backgroundColor: _SelectPalette.background,
-          body: ColoredBox(
-            color: _SelectPalette.background,
-            child: Stack(
-              fit: StackFit.expand,
+          body: SafeArea(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                16,
+                horizontalPadding,
+                96,
+              ),
               children: [
-                const Positioned.fill(child: _MeshGradientBackground()),
-                Positioned(
-                  top: MediaQuery.sizeOf(context).height * 0.25,
-                  right: -96,
-                  child: _DecorOrb(size: 256, pulse: true),
-                ),
-                Positioned(
-                  bottom: MediaQuery.sizeOf(context).height * 0.25,
-                  left: -96,
-                  child: const _DecorOrb(size: 384, pulse: false),
-                ),
-                ColoredBox(
-                  color: _SelectPalette.background,
-                  child: SafeArea(
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPadding,
-                        16,
-                        horizontalPadding,
-                        96,
-                      ),
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: IconButton(
-                            onPressed: () => Navigator.maybePop(context),
-                            icon: const Icon(
-                              Icons.arrow_back,
-                              color: _SelectPalette.primary,
-                            ),
-                            tooltip: 'back',
-                          ),
-                        ),
-                        _HeaderSection(),
-                        const SizedBox(height: 24),
-                        _AssistantSetupBanner(
-                          onOpenAssistant:
-                              () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const AiServerShell(),
-                                ),
-                              ),
-                        ),
-                        const SizedBox(height: 24),
-                        _SearchAndFilters(
-                          key: _searchFilterKey,
-                          controller: _searchController,
-                          sizeFilter: _sizeFilter,
-                          onSizeFilter: (f) => setState(() => _sizeFilter = f),
-                        ),
-                        const SizedBox(height: 48),
-                        _ImportSection(
-                          key: _importCustomKey,
-                          onUpload: _pickLocalFile,
-                          onClone: _openCloneModal,
-                        ),
-                        const SizedBox(height: 40),
-                        ...models.asMap().entries.map((entry) {
-                          final idx = entry.key;
-                          final m = entry.value;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 24),
-                            child: _ModelCard(
-                              key: idx == 0 ? _firstModelCardKey : null,
-                              model: m,
-                              download: state.downloads[m.id],
-                              selected: _selectedId == m.id,
-                              onContinue: () => unawaited(_onContinue(m)),
-                            ),
-                          );
-                        }),
-                        if (models.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 32),
-                            child: Text(
-                              'no models match your filter',
-                              style: GoogleFonts.spaceMono(
-                                color: _SelectPalette.textDim,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                      ],
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: _SelectPalette.primary,
                     ),
+                    tooltip: 'back',
                   ),
                 ),
+                _HeaderSection(),
+                const SizedBox(height: 24),
+                _AssistantSetupBanner(
+                  onOpenAssistant:
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AiServerShell(),
+                        ),
+                      ),
+                ),
+                const SizedBox(height: 24),
+                _SearchAndFilters(
+                  key: _searchFilterKey,
+                  controller: _searchController,
+                  sizeFilter: _sizeFilter,
+                  onSizeFilter: (f) => setState(() => _sizeFilter = f),
+                ),
+                const SizedBox(height: 48),
+                _ImportSection(
+                  key: _importCustomKey,
+                  onUpload: _pickLocalFile,
+                  onClone: _openCloneModal,
+                ),
+                const SizedBox(height: 40),
+                ...models.asMap().entries.map((entry) {
+                  final idx = entry.key;
+                  final m = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: _ModelCard(
+                      key: idx == 0 ? _firstModelCardKey : null,
+                      model: m,
+                      download: state.downloads[m.id],
+                      selected: _selectedId == m.id,
+                      onContinue: () => unawaited(_onContinue(m)),
+                    ),
+                  );
+                }),
+                if (models.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 32),
+                    child: Text(
+                      'no models match your filter',
+                      style: GoogleFonts.spaceMono(
+                        color: _SelectPalette.textDim,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -302,7 +279,7 @@ class _SelectPalette {
   static const onSurface = AppPalette.text;
   static const onSurfaceVariant = AppPalette.text;
   static const textDim = AppPalette.muted;
-  static const surfaceCard = Color(0x6620201F);
+  static const surfaceCard = AppPalette.surface;
   static const statusSuccess = Color(0xFF003924);
   static const statusWarning = Color(0xFF897671);
   static const secondary = AppPalette.text;
@@ -388,81 +365,6 @@ _ModelUiMeta _metaFor(ModelProfile model) {
         footerText: 'size: ${model.sizeLabel}',
         footerIcon: Icons.storage_outlined,
       );
-}
-
-class _MeshGradientBackground extends StatelessWidget {
-  const _MeshGradientBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: const DecoratedBox(
-        decoration: BoxDecoration(color: _SelectPalette.background),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment.center,
-              radius: 1.2,
-              colors: [Color(0x262D2D2D), _SelectPalette.background],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DecorOrb extends StatefulWidget {
-  const _DecorOrb({required this.size, required this.pulse});
-
-  final double size;
-  final bool pulse;
-
-  @override
-  State<_DecorOrb> createState() => _DecorOrbState();
-}
-
-class _DecorOrbState extends State<_DecorOrb>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    );
-    if (widget.pulse) _controller.repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final opacity = widget.pulse ? 0.04 + (_controller.value * 0.03) : 0.05;
-        return Opacity(opacity: opacity, child: child);
-      },
-      child: ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48),
-        child: Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _HeaderSection extends StatelessWidget {
@@ -775,7 +677,7 @@ class _ImportButton extends StatelessWidget {
   }
 }
 
-class _ModelCard extends StatefulWidget {
+class _ModelCard extends StatelessWidget {
   const _ModelCard({
     super.key,
     required this.model,
@@ -790,255 +692,178 @@ class _ModelCard extends StatefulWidget {
   final VoidCallback onContinue;
 
   @override
-  State<_ModelCard> createState() => _ModelCardState();
-}
-
-class _ModelCardState extends State<_ModelCard> {
-  Offset? _pointer;
-
-  @override
   Widget build(BuildContext context) {
-    final meta = _metaFor(widget.model);
-    final displayName = widget.model.name.toLowerCase();
-    final download = widget.download;
+    final meta = _metaFor(model);
+    final displayName = model.name.toLowerCase();
+    final download = this.download;
     final downloaded = download?.status == ModelDownloadStatus.downloaded;
     final downloading = download?.status == ModelDownloadStatus.downloading;
-    final bg =
-        _pointer != null
-            ? BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(
-                  (_pointer!.dx / 300).clamp(-1.0, 1.0),
-                  (_pointer!.dy / 200).clamp(-1.0, 1.0),
-                ),
-                radius: 0.9,
-                colors: [
-                  Colors.white.withValues(alpha: 0.06),
-                  _SelectPalette.surfaceCard,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color:
-                    widget.selected
-                        ? Colors.white.withValues(alpha: 0.4)
-                        : Colors.white.withValues(alpha: 0.05),
-              ),
-              boxShadow:
-                  widget.selected
-                      ? [
-                        BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          blurRadius: 20,
-                        ),
-                      ]
-                      : null,
-            )
-            : BoxDecoration(
-              color: _SelectPalette.surfaceCard,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color:
-                    widget.selected
-                        ? Colors.white.withValues(alpha: 0.4)
-                        : Colors.white.withValues(alpha: 0.05),
-              ),
-              boxShadow:
-                  widget.selected
-                      ? [
-                        BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          blurRadius: 20,
-                        ),
-                      ]
-                      : null,
-            );
-
-    return MouseRegion(
-      onEnter: (_) {},
-      onExit: (_) => setState(() => _pointer = null),
-      child: Listener(
-        onPointerHover: (e) => setState(() => _pointer = e.localPosition),
-        onPointerMove: (e) => setState(() => _pointer = e.localPosition),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              decoration: bg,
+    final bg = BoxDecoration(
+      color: _SelectPalette.surfaceCard,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(
+        color: Colors.white.withValues(alpha: selected ? 0.4 : 0.05),
+      ),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        decoration: bg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        LayoutBuilder(
-                          builder: (context, box) {
-                            final info = Row(
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withValues(alpha: 0.05),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    meta.icon,
-                                    color: _SelectPalette.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        displayName,
-                                        style: GoogleFonts.spaceMono(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: -0.36,
-                                          color: _SelectPalette.primary,
-                                        ),
-                                      ),
-                                      Text(
-                                        'architecture: ${meta.architecture}',
-                                        style: GoogleFonts.spaceMono(
-                                          fontSize: 8,
-                                          letterSpacing: 0.8,
-                                          color: _SelectPalette.textDim,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                            final badge = _Badge(
-                              label: meta.badge,
-                              color: meta.badgeColor,
-                              borderColor: meta.badgeBorderColor,
-                            );
-                            if (box.maxWidth <
-                                100 +
-                                    MediaQuery.textScalerOf(context).scale(18) *
-                                        12) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  info,
-                                  const SizedBox(height: 12),
-                                  badge,
-                                ],
-                              );
-                            }
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: info),
-                                const SizedBox(width: 12),
-                                badge,
-                              ],
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 24),
-                        _MetadataRow(meta: meta),
-                        if (downloading) ...[
-                          const SizedBox(height: 16),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
-                            child: LinearProgressIndicator(
-                              value: download!.progress,
-                              minHeight: 8,
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.08,
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      final info = Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.05),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.1),
                               ),
+                            ),
+                            child: Icon(
+                              meta.icon,
                               color: _SelectPalette.primary,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'downloading ${(download.progress * 100).round()}%',
-                            style: GoogleFonts.spaceMono(
-                              fontSize: 10,
-                              color: _SelectPalette.textDim,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  displayName,
+                                  style: GoogleFonts.spaceMono(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.36,
+                                    color: _SelectPalette.primary,
+                                  ),
+                                ),
+                                Text(
+                                  'architecture: ${meta.architecture}',
+                                  style: GoogleFonts.spaceMono(
+                                    fontSize: 8,
+                                    letterSpacing: 0.8,
+                                    color: _SelectPalette.textDim,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                      ],
-                    ),
+                      );
+                      final badge = _Badge(
+                        label: meta.badge,
+                        color: meta.badgeColor,
+                        borderColor: meta.badgeBorderColor,
+                      );
+                      if (box.maxWidth <
+                          100 +
+                              MediaQuery.textScalerOf(context).scale(18) * 12) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [info, const SizedBox(height: 12), badge],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: info),
+                          const SizedBox(width: 12),
+                          badge,
+                        ],
+                      );
+                    },
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
-                      border: Border(
-                        top: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.05),
-                        ),
+                  const SizedBox(height: 24),
+                  _MetadataRow(meta: meta),
+                  if (downloading) ...[
+                    const SizedBox(height: 16),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: download!.progress,
+                        minHeight: 8,
+                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        color: _SelectPalette.primary,
                       ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              meta.footerIcon,
-                              size: 18,
-                              color: _SelectPalette.textDim,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                downloaded
-                                    ? 'model ready on device'
-                                    : downloading
-                                    ? 'fetching weights…'
-                                    : meta.footerText,
-                                style: GoogleFonts.spaceMono(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1,
-                                  color: _SelectPalette.textDim,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.end,
-                          children: [
-                            _ShinyContinueButton(
-                              enabled: !downloading,
-                              onPressed: widget.onContinue,
-                            ),
-                          ],
-                        ),
-                      ],
+                    const SizedBox(height: 6),
+                    Text(
+                      'downloading ${(download.progress * 100).round()}%',
+                      style: GoogleFonts.spaceMono(
+                        fontSize: 10,
+                        color: _SelectPalette.textDim,
+                      ),
                     ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                border: Border(
+                  top: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        meta.footerIcon,
+                        size: 18,
+                        color: _SelectPalette.textDim,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          downloaded
+                              ? 'model ready on device'
+                              : downloading
+                              ? 'fetching weights…'
+                              : meta.footerText,
+                          style: GoogleFonts.spaceMono(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                            color: _SelectPalette.textDim,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.end,
+                    children: [
+                      _ContinueButton(
+                        enabled: !downloading,
+                        onPressed: onContinue,
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -1184,8 +1009,8 @@ class _MetaCell extends StatelessWidget {
   }
 }
 
-class _ShinyContinueButton extends StatefulWidget {
-  const _ShinyContinueButton({
+class _ContinueButton extends StatefulWidget {
+  const _ContinueButton({
     required this.onPressed,
     this.label = 'CONTINUE',
     this.enabled = true,
@@ -1196,10 +1021,10 @@ class _ShinyContinueButton extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<_ShinyContinueButton> createState() => _ShinyContinueButtonState();
+  State<_ContinueButton> createState() => _ContinueButtonState();
 }
 
-class _ShinyContinueButtonState extends State<_ShinyContinueButton> {
+class _ContinueButtonState extends State<_ContinueButton> {
   bool _pressed = false;
 
   @override
@@ -1889,7 +1714,7 @@ class _FileRow extends StatelessWidget {
               ],
             ),
           ),
-          _ShinyContinueButton(label: 'GET', onPressed: onDownload),
+          _ContinueButton(label: 'GET', onPressed: onDownload),
         ],
       ),
     );
