@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_palette.dart';
@@ -54,7 +52,7 @@ ThemeData appDialogTheme() {
       style: button.merge(theme.outlinedButtonTheme.style),
     ),
     inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-      fillColor: const Color(0x0dffffff),
+      fillColor: AppPalette.surfaceAlt,
       hintStyle: theme.textTheme.bodyMedium?.copyWith(color: _caption.color),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       enabledBorder: border,
@@ -76,16 +74,13 @@ class AppDialogPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: appDialogTheme(),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-        child: Dialog(
-          backgroundColor: AppPalette.bg,
-          shape: AppTheme.popupShape,
-          clipBehavior: Clip.antiAlias,
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          insetPadding: const EdgeInsets.all(16),
-          child: child,
-        ),
+      child: Dialog(
+        backgroundColor: AppPalette.bg,
+        shape: AppTheme.popupShape,
+        clipBehavior: Clip.antiAlias,
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        insetPadding: const EdgeInsets.all(16),
+        child: child,
       ),
     );
   }

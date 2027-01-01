@@ -118,13 +118,6 @@ class _GuidedTourOverlayState extends ConsumerState<GuidedTourOverlay>
                       color: AppPalette.text.withValues(alpha: opacity),
                       width: 2.5,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppPalette.text.withValues(alpha: opacity * 0.4),
-                        blurRadius: 12,
-                        spreadRadius: 2,
-                      ),
-                    ],
                   ),
                 );
               },

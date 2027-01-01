@@ -582,7 +582,7 @@ class _InactivityBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _DeploymentColors.surfaceContainerLow.withValues(alpha: 0.9),
+        color: _DeploymentColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1007,7 +1007,7 @@ class _NoResults extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       decoration: BoxDecoration(
-        color: _DeploymentColors.surfaceContainerLow.withValues(alpha: 0.6),
+        color: _DeploymentColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(

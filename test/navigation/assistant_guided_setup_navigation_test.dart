@@ -1,3 +1,4 @@
+import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,6 +74,7 @@ void main() {
     );
     expect(find.text('First project'), findsOneWidget);
     expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(ImageFiltered), findsNothing);
     await tester.drag(find.byType(ListView), const Offset(0, -260));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
@@ -80,6 +82,17 @@ void main() {
       const Duration(seconds: 2),
     );
     expect(find.text('new service').hitTestable(), findsOneWidget);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(
+      location: tester.getCenter(find.text('new service')),
+    );
+    addTearDown(mouse.removePointer);
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 2),
+    );
   });
 
   testWidgets(

@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1487,30 +1485,25 @@ class _QuickJumpHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     return SizedBox(
       height: maxExtent,
-      child: ClipRect(
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            color: _SettingsPalette.background.withValues(alpha: 0.82),
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: Row(
-                children: [
-                  for (final target in targets)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: _JumpChip(
-                        label: target.label,
-                        danger: target.danger,
-                        active: activeSection == target.id,
-                        onTap: () => onSelect(target),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+      child: Container(
+        color: _SettingsPalette.background,
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+          child: Row(
+            children: [
+              for (final target in targets)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _JumpChip(
+                    label: target.label,
+                    danger: target.danger,
+                    active: activeSection == target.id,
+                    onTap: () => onSelect(target),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -1652,17 +1645,6 @@ class _SettingsSection extends StatelessWidget {
                     ? _SettingsPalette.surfaceContainerLowest
                     : _SettingsPalette.surfaceContainerLow,
             borderRadius: BorderRadius.circular(8),
-            gradient:
-                danger
-                    ? LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        _SettingsPalette.errorContainer.withValues(alpha: 0.1),
-                        Colors.transparent,
-                      ],
-                    )
-                    : null,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

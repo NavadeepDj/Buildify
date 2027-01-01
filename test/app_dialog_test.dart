@@ -104,6 +104,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.byType(AppDialog), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing);
       expect(find.text('demo'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField), 'www');
       await tester.pumpAndSettle();

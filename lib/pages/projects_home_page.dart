@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,13 +32,12 @@ class ProjectsHomePage extends ConsumerStatefulWidget {
 }
 
 class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
-    with TickerProviderStateMixin, RouteAware {
+    with RouteAware {
   static const _filters = ['all', 'services'];
 
   int _selectedFilter = 0;
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
-  late final AnimationController _meshController;
 
   final _topBarKey = GlobalKey();
   final _searchKey = GlobalKey();
@@ -174,10 +171,6 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
   @override
   void initState() {
     super.initState();
-    _meshController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 20),
-    )..repeat(reverse: true);
     _searchController.addListener(() => setState(() {}));
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -254,7 +247,6 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
   @override
   void dispose() {
     appRouteObserver.unsubscribe(this);
-    _meshController.dispose();
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
@@ -321,61 +313,56 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
       ),
       child: GuidedTourOverlay(
         child: Scaffold(
-          backgroundColor: _ProjectsPalette.surfaceBody,
-          body: Stack(
-            children: [
-              _MeshBackground(animation: _meshController),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _ProjectsTopBar(
-                      key: _topBarKey,
-                      horizontalPadding: horizontalPadding,
-                      onReplayTour: _triggerReplayTour,
+          backgroundColor: _ProjectsPalette.surface,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _ProjectsTopBar(
+                  key: _topBarKey,
+                  horizontalPadding: horizontalPadding,
+                  onReplayTour: _triggerReplayTour,
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
+                      24,
+                      horizontalPadding,
+                      96,
                     ),
-                    Expanded(
-                      child: ListView(
-                        padding: EdgeInsets.fromLTRB(
-                          horizontalPadding,
-                          24,
-                          horizontalPadding,
-                          96,
-                        ),
+                    children: [
+                      _StaggeredFadeIn(
                         children: [
-                          _StaggeredFadeIn(
-                            children: [
-                              _SearchSection(
-                                key: _searchKey,
-                                controller: _searchController,
-                                focusNode: _searchFocusNode,
-                                filters: _filters,
-                                selectedFilter: _selectedFilter,
-                                onFilterSelected:
-                                    (i) => setState(() => _selectedFilter = i),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          _StaggeredFadeIn(
-                            delayOffset: 1,
-                            children: [
-                              _EnvironmentSection(
-                                services: _filteredServices(
-                                  getServices(state, customProjects),
-                                ),
-                                onNewService: _openNewServiceModal,
-                                newServiceKey: _addServiceKey,
-                                firstCardKey: _serviceCardKey,
-                              ),
-                            ],
+                          _SearchSection(
+                            key: _searchKey,
+                            controller: _searchController,
+                            focusNode: _searchFocusNode,
+                            filters: _filters,
+                            selectedFilter: _selectedFilter,
+                            onFilterSelected:
+                                (i) => setState(() => _selectedFilter = i),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      _StaggeredFadeIn(
+                        delayOffset: 1,
+                        children: [
+                          _EnvironmentSection(
+                            services: _filteredServices(
+                              getServices(state, customProjects),
+                            ),
+                            onNewService: _openNewServiceModal,
+                            newServiceKey: _addServiceKey,
+                            firstCardKey: _serviceCardKey,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -433,68 +420,6 @@ class _ServiceData {
   final VoidCallback? onTap;
 }
 
-class _MeshBackground extends StatelessWidget {
-  const _MeshBackground({required this.animation});
-
-  final Animation<double> animation;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        final t = animation.value;
-        final scale = 1.0 + (t * 0.1);
-        final rotation = t * 0.035;
-        return Transform.scale(
-          scale: scale,
-          child: Transform.rotate(angle: rotation, child: child),
-        );
-      },
-      child: IgnorePointer(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Container(color: _ProjectsPalette.surface),
-            ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 80, sigmaY: 80),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _cornerGlow(context, Alignment.topLeft),
-                      _cornerGlow(context, Alignment.topRight),
-                      _cornerGlow(context, Alignment.bottomRight),
-                      _cornerGlow(context, Alignment.bottomLeft),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _cornerGlow(BuildContext context, Alignment alignment) {
-    final size = MediaQuery.sizeOf(context);
-    return Align(
-      alignment: alignment,
-      child: Container(
-        width: size.width * 0.7,
-        height: size.height * 0.5,
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            colors: [Colors.white.withValues(alpha: 0.03), Colors.transparent],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ProjectsTopBar extends StatelessWidget {
   const _ProjectsTopBar({
     super.key,
@@ -511,7 +436,7 @@ class _ProjectsTopBar extends StatelessWidget {
       height: 64,
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       decoration: BoxDecoration(
-        color: _ProjectsPalette.surface.withValues(alpha: 0.8),
+        color: _ProjectsPalette.surface,
         border: Border(
           bottom: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
         ),
@@ -716,14 +641,7 @@ class _EnvironmentSection extends StatelessWidget {
               Expanded(
                 child: Container(
                   height: 1,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.1),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
+                  color: Colors.white.withValues(alpha: 0.1),
                 ),
               ),
             ],
@@ -737,7 +655,7 @@ class _EnvironmentSection extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.02),
+                color: _ProjectsPalette.surfaceBody,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
               ),
@@ -806,7 +724,6 @@ class _ServiceCard extends StatefulWidget {
 }
 
 class _ServiceCardState extends State<_ServiceCard> {
-  Offset? _glowPosition;
   bool _hovered = false;
 
   @override
@@ -832,251 +749,197 @@ class _ServiceCardState extends State<_ServiceCard> {
       },
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
-        onExit:
-            (_) => setState(() {
-              _hovered = false;
-              _glowPosition = null;
-            }),
-        child: Listener(
-          onPointerHover:
-              (e) => setState(() => _glowPosition = e.localPosition),
-          onPointerMove: (e) => setState(() => _glowPosition = e.localPosition),
-          child: ClipRRect(
+        onExit: (_) => setState(() => _hovered = false),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: _ProjectsPalette.surfaceContainer,
             borderRadius: BorderRadius.circular(16),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: _ProjectsPalette.surfaceContainer.withValues(
-                    alpha: 0.4,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.05),
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    if (_glowPosition != null && _hovered)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: RadialGradient(
-                                center: Alignment(
-                                  (_glowPosition!.dx / 320) * 2 - 1,
-                                  (_glowPosition!.dy / 200) * 2 - 1,
-                                ),
-                                radius: 0.45,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.1),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final stacked = constraints.maxWidth < 520;
+                    final meta = _MetadataGrid(
+                      runtime: data.runtime,
+                      region: data.region,
+                      updated: data.updated,
+                      brightBorder: data.metadataBorderBright,
+                    );
+                    final info = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final stacked = constraints.maxWidth < 520;
-                              final meta = _MetadataGrid(
-                                runtime: data.runtime,
-                                region: data.region,
-                                updated: data.updated,
-                                brightBorder: data.metadataBorderBright,
-                              );
-                              final info = Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        data.statusIcon,
-                                        color: data.statusIconColor,
-                                        size: 24,
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          data.name,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.spaceMono(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: -0.36,
-                                            color: _ProjectsPalette.onSurface,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: data.statusColor,
-                                          borderRadius: BorderRadius.circular(
-                                            6,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          data.statusLabel,
-                                          style: GoogleFonts.spaceMono(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        data.version,
-                                        style: GoogleFonts.spaceMono(
-                                          fontSize: 10,
-                                          color: _ProjectsPalette
-                                              .onSurfaceVariant
-                                              .withValues(alpha: 0.4),
-                                        ),
-                                      ),
-                                      if (data.isEphemeral) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF5B21B6),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                            border: Border.all(
-                                              color: const Color(0xFF8B5CF6),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '⚡ EPHEMERAL',
-                                            style: GoogleFonts.spaceMono(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              color: const Color(0xFFDDD6FE),
-                                            ),
-                                          ),
-                                        ),
-                                      ] else if (data.projectId != null) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF064E3B),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                            border: Border.all(
-                                              color: const Color(0xFF059669),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '📌 PERSISTENT',
-                                            style: GoogleFonts.spaceMono(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              color: const Color(0xFFA7F3D0),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                      const Spacer(),
-                                    ],
-                                  ),
-                                ],
-                              );
-
-                              if (stacked) {
-                                return Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    info,
-                                    const SizedBox(height: 24),
-                                    meta,
-                                  ],
-                                );
-                              }
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(child: info),
-                                  const SizedBox(width: 24),
-                                  Flexible(child: meta),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                        AnimatedOpacity(
-                          opacity: _hovered ? 1 : 0.6,
-                          duration: const Duration(milliseconds: 200),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
+                        Row(
+                          children: [
+                            Icon(
+                              data.statusIcon,
+                              color: data.statusIconColor,
+                              size: 24,
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.03),
-                              border: Border(
-                                top: BorderSide(
-                                  color: Colors.white.withValues(alpha: 0.05),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                data.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.spaceMono(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.36,
+                                  color: _ProjectsPalette.onSurface,
                                 ),
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                Text(
-                                  data.actionLabel,
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: data.statusColor,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                data.statusLabel,
+                                style: GoogleFonts.spaceMono(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              data.version,
+                              style: GoogleFonts.spaceMono(
+                                fontSize: 10,
+                                color: _ProjectsPalette.onSurfaceVariant
+                                    .withValues(alpha: 0.4),
+                              ),
+                            ),
+                            if (data.isEphemeral) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF5B21B6),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: const Color(0xFF8B5CF6),
+                                  ),
+                                ),
+                                child: Text(
+                                  '⚡ EPHEMERAL',
                                   style: GoogleFonts.spaceMono(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    letterSpacing: 1,
-                                    color:
-                                        data.actionPrimary
-                                            ? _ProjectsPalette.primary
-                                            : _ProjectsPalette.onSurface,
+                                    color: const Color(0xFFDDD6FE),
                                   ),
                                 ),
-                                const Spacer(),
-                                Icon(
-                                  data.actionIcon,
-                                  size: 18,
-                                  color:
-                                      data.actionPrimary
-                                          ? _ProjectsPalette.primary
-                                          : _ProjectsPalette.onSurface,
+                              ),
+                            ] else if (data.projectId != null) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
                                 ),
-                              ],
-                            ),
-                          ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF064E3B),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: const Color(0xFF059669),
+                                  ),
+                                ),
+                                child: Text(
+                                  '📌 PERSISTENT',
+                                  style: GoogleFonts.spaceMono(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFFA7F3D0),
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const Spacer(),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
+                    );
+
+                    if (stacked) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [info, const SizedBox(height: 24), meta],
+                      );
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: info),
+                        const SizedBox(width: 24),
+                        Flexible(child: meta),
+                      ],
+                    );
+                  },
                 ),
               ),
-            ),
+              AnimatedOpacity(
+                opacity: _hovered ? 1 : 0.6,
+                duration: const Duration(milliseconds: 200),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.03),
+                    border: Border(
+                      top: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.05),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        data.actionLabel,
+                        style: GoogleFonts.spaceMono(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1,
+                          color:
+                              data.actionPrimary
+                                  ? _ProjectsPalette.primary
+                                  : _ProjectsPalette.onSurface,
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(
+                        data.actionIcon,
+                        size: 18,
+                        color:
+                            data.actionPrimary
+                                ? _ProjectsPalette.primary
+                                : _ProjectsPalette.onSurface,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1192,26 +1055,8 @@ class _NewServiceButton extends StatefulWidget {
   State<_NewServiceButton> createState() => _NewServiceButtonState();
 }
 
-class _NewServiceButtonState extends State<_NewServiceButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _shineController;
+class _NewServiceButtonState extends State<_NewServiceButton> {
   bool _pressed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _shineController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    );
-  }
-
-  @override
-  void dispose() {
-    _shineController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -1219,65 +1064,37 @@ class _NewServiceButtonState extends State<_NewServiceButton>
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
       onTap: widget.onPressed,
-      child: MouseRegion(
-        onEnter: (_) => _shineController.repeat(),
-        onExit: (_) {
-          _shineController.stop();
-          _shineController.reset();
-        },
-        child: AnimatedScale(
-          scale: _pressed ? 0.98 : 1,
-          duration: const Duration(milliseconds: 100),
-          child: AnimatedBuilder(
-            animation: _shineController,
-            builder: (context, child) {
-              return Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    style: BorderStyle.solid,
-                  ),
-                  color: Colors.white.withValues(alpha: 0.02),
-                ),
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: LinearGradient(
-                    begin: Alignment(_shineController.value * 2 - 1, 0),
-                    end: Alignment(_shineController.value * 2, 0),
-                    colors: [
-                      Colors.transparent,
-                      Colors.white.withValues(alpha: 0.05),
-                      Colors.transparent,
-                    ],
+      child: AnimatedScale(
+        scale: _pressed ? 0.98 : 1,
+        duration: const Duration(milliseconds: 100),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            color: _ProjectsPalette.surfaceBody,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.add,
+                color: _ProjectsPalette.outline.withValues(alpha: 0.4),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'new service',
+                style: GoogleFonts.spaceMono(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                  color: _ProjectsPalette.onSurfaceVariant.withValues(
+                    alpha: 0.6,
                   ),
                 ),
-                child: child,
-              );
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.add,
-                  color: _ProjectsPalette.outline.withValues(alpha: 0.4),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  'new service',
-                  style: GoogleFonts.spaceMono(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
-                    color: _ProjectsPalette.onSurfaceVariant.withValues(
-                      alpha: 0.6,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

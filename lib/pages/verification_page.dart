@@ -1,6 +1,5 @@
 import '../theme/app_palette.dart';
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,9 +25,7 @@ class VerificationPage extends ConsumerStatefulWidget {
   ConsumerState<VerificationPage> createState() => _VerificationPageState();
 }
 
-class _VerificationPageState extends ConsumerState<VerificationPage>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _meshController;
+class _VerificationPageState extends ConsumerState<VerificationPage> {
   final _otpController = TextEditingController();
   final _manualTokenController = TextEditingController();
 
@@ -44,11 +41,6 @@ class _VerificationPageState extends ConsumerState<VerificationPage>
   void initState() {
     super.initState();
     _challenge = widget.challenge;
-    _meshController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 18),
-    )..repeat(reverse: true);
-
     if (_challenge != null) {
       _startCooldown(_challenge!.cooldownSeconds);
     }
@@ -64,7 +56,6 @@ class _VerificationPageState extends ConsumerState<VerificationPage>
   @override
   void dispose() {
     _cooldownTimer?.cancel();
-    _meshController.dispose();
     _otpController.dispose();
     _manualTokenController.dispose();
     super.dispose();
@@ -201,40 +192,30 @@ class _VerificationPageState extends ConsumerState<VerificationPage>
 
     return Scaffold(
       backgroundColor: AppPalette.bg,
-      body: Stack(
-        children: [
-          _VerificationMesh(animation: _meshController),
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: ClipRRect(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    color: AppPalette.surfaceAlt,
                     borderRadius: BorderRadius.circular(16),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: Container(
-                        padding: const EdgeInsets.all(28),
-                        decoration: BoxDecoration(
-                          color: const Color(0x6620201E),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0x1AFFFFFF)),
-                        ),
-                        child:
-                            _isSuccess
-                                ? _buildSuccessView()
-                                : (isEmail
-                                    ? _buildEmailView()
-                                    : _buildPhoneView()),
-                      ),
-                    ),
+                    border: Border.all(color: const Color(0x1AFFFFFF)),
                   ),
+                  child:
+                      _isSuccess
+                          ? _buildSuccessView()
+                          : (isEmail ? _buildEmailView() : _buildPhoneView()),
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -494,7 +475,7 @@ class _VerificationPageState extends ConsumerState<VerificationPage>
               letterSpacing: 10,
             ),
             filled: true,
-            fillColor: const Color(0x662A2A29),
+            fillColor: const Color(0xff242423),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: Color(0x1AFFFFFF)),
@@ -580,7 +561,7 @@ class _VerificationPageState extends ConsumerState<VerificationPage>
       hintText: hint,
       prefixIcon: Icon(icon, color: const Color(0x99C4C7C8), size: 20),
       filled: true,
-      fillColor: const Color(0x662A2A29),
+      fillColor: const Color(0xff242423),
       hintStyle: const TextStyle(color: Color(0x99C4C7C8), fontSize: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
@@ -599,66 +580,6 @@ class _VerificationPageState extends ConsumerState<VerificationPage>
       foregroundColor: AppPalette.bg,
       disabledBackgroundColor: const Color(0x80FFFFFF),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    );
-  }
-}
-
-class _VerificationMesh extends StatelessWidget {
-  const _VerificationMesh({required this.animation});
-  final Animation<double> animation;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: animation,
-      builder:
-          (context, child) =>
-              Transform.scale(scale: 1 + animation.value * 0.08, child: child),
-      child: ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: 70, sigmaY: 70),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Container(color: AppPalette.bg),
-            Align(
-              alignment: Alignment.topLeft,
-              child: FractionallySizedBox(
-                widthFactor: 0.75,
-                heightFactor: 0.65,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppPalette.primary.withValues(alpha: 0.12),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: FractionallySizedBox(
-                widthFactor: 0.75,
-                heightFactor: 0.65,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF6F6F6A).withValues(alpha: 0.15),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
