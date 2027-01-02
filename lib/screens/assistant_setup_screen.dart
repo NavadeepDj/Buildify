@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../assistant/cloud_intent.dart';
 import '../assistant/model_operations.dart';
 import '../assistant/model_recommendation.dart';
 import '../assistant/setup_controller.dart';
-import '../assistant/cloud_intent.dart';
 import '../assistant/status_probe_provider.dart';
 import '../models/ai_server_models.dart';
-import '../providers/hosted_account_provider.dart';
 import '../providers/ai_server_provider.dart';
+import '../providers/hosted_account_provider.dart';
+import '../theme/app_palette.dart';
+import '../theme/app_theme.dart';
 
 class AssistantSetupScreen extends ConsumerStatefulWidget {
   const AssistantSetupScreen({super.key});
@@ -196,6 +199,8 @@ class _AssistantSetupScreenState extends ConsumerState<AssistantSetupScreen> {
           const Text('Setup controls'),
           DropdownButtonFormField<String>(
             key: ValueKey(task),
+            dropdownColor: AppPalette.bg,
+            borderRadius: AppTheme.popupRadius,
             initialValue: task,
             decoration: const InputDecoration(labelText: 'Task'),
             items: const [

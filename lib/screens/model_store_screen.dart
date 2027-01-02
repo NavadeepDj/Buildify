@@ -1,10 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../theme/app_palette.dart';
 import '../models/ai_server_models.dart';
 import '../providers/ai_server_provider.dart';
+import '../theme/app_palette.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/model_tile.dart';
 
 class ModelStoreScreen extends ConsumerStatefulWidget {
@@ -31,25 +33,28 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     AiServerController controller,
     ModelProfile model,
   ) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showAppDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Delete ${model.name}?'),
-        content: const Text(
-          'This removes the downloaded model file from this device. '
-          'You can download it again later.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+      builder:
+          (ctx) => AppDialog(
+            icon: Icons.delete_outline,
+            destructive: true,
+            title: 'Delete ${model.name}?',
+            content: const Text(
+              'This removes the downloaded model file from this device. '
+              'You can download it again later.',
+            ),
+            actions: [
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('CANCEL'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('DELETE'),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
     );
     if (confirm == true) {
       await controller.deleteModel(model.id);
@@ -70,13 +75,14 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             IconButton.filledTonal(
               tooltip: 'Update model catalog',
               onPressed: _refreshing ? null : _refreshCatalog,
-              icon: _refreshing
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.refresh),
+              icon:
+                  _refreshing
+                      ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                      : const Icon(Icons.refresh),
             ),
           ],
         ),
@@ -84,7 +90,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
         for (final model in state.models) ...[
           ModelTile(
             model: model,
-            download: state.downloads[model.id] ??
+            download:
+                state.downloads[model.id] ??
                 const ModelDownload(
                   status: ModelDownloadStatus.notDownloaded,
                   progress: 0,

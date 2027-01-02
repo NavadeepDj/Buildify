@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:buildify_flutter/backend/embedded_backend.dart';
 import 'package:buildify_flutter/pages/projects_home_page.dart';
@@ -185,6 +186,8 @@ void main() {
         // 6. Navigate to Network tab to verify deliberate public-sharing controls
         await tester.tap(find.text('Network'));
         await pumpNavigationTransition(tester);
+        await tester.runAsync(() => GoogleFonts.pendingFonts());
+        await tester.pump();
 
         expect(find.byType(NetworkScreen), findsOneWidget);
         expect(find.text('Cloudflare Tunnel'), findsOneWidget);
@@ -207,6 +210,8 @@ void main() {
       await pumpNavigationTransition(tester);
 
       // Verify AiServerShell is mounted
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
       expect(find.byType(AiServerShell), findsOneWidget);
     });
   });

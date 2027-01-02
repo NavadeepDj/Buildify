@@ -10,6 +10,9 @@ import '../backend/embedded_backend.dart';
 import '../models/ai_server_models.dart';
 import '../providers/ai_server_provider.dart';
 import '../services/subdomain.dart';
+import '../theme/app_palette.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_dialog.dart';
 import 'env_management_page.dart';
 
 // ==========================================
@@ -52,14 +55,11 @@ class DetailSettingsMenuButton extends StatelessWidget {
         size: iconSize,
         color: iconColor ?? _SettingsPalette.onSurfaceVariant,
       ),
-      color: _SettingsPalette.surfaceContainer,
+      color: AppPalette.bg,
       elevation: 10,
       position: PopupMenuPosition.under,
       offset: const Offset(0, 6),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: const BorderSide(color: _SettingsPalette.outlineVariant),
-      ),
+      shape: AppTheme.popupShape,
       onSelected: (value) {
         if (value == 'feature') onOpenFeature();
         if (value == 'settings') onOpenSettings();
@@ -257,199 +257,52 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
-  Future<void> _editSubdomain(BackendProject project) async {
-    final controller = TextEditingController(text: project.subdomain);
-    final service = ref.read(embeddedBackendProvider).liveUrls;
-    String? error;
-    var saving = false;
-    await showDialog<void>(
-      context: context,
-      builder:
-          (ctx) => StatefulBuilder(
-            builder:
-                (ctx, update) => AlertDialog(
-                  backgroundColor: _SettingsPalette.surfaceContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(
-                      color: _SettingsPalette.outlineVariant,
-                    ),
-                  ),
-                  title: Text(
-                    'Edit Subdomain',
-                    style: GoogleFonts.spaceMono(
-                      color: _SettingsPalette.primary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  content: TextField(
-                    controller: controller,
-                    enabled: !saving,
-                    style: GoogleFonts.spaceMono(
-                      color: _SettingsPalette.onSurface,
-                    ),
-                    onChanged:
-                        (value) =>
-                            update(() => error = validateSubdomain(value)),
-                    decoration: InputDecoration(
-                      suffixText: '.$baseDomain',
-                      suffixStyle: GoogleFonts.spaceMono(
-                        color: _SettingsPalette.outline,
-                      ),
-                      errorText: error,
-                      filled: true,
-                      fillColor: _SettingsPalette.surfaceContainerLow,
-                      enabledBorder: const OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color: _SettingsPalette.outlineVariant,
-                        ),
-                      ),
-                      focusedBorder: const OutlineInputBorder(
-                        borderSide: BorderSide(color: _SettingsPalette.primary),
-                      ),
-                    ),
-                  ),
-                  actions: [
-                    _DialogAction(
-                      label: 'CANCEL',
-                      onTap: saving ? null : () => Navigator.pop(ctx),
-                    ),
-                    _DialogAction(
-                      label: saving ? 'SAVING…' : 'SAVE',
-                      primary: true,
-                      onTap:
-                          saving
-                              ? null
-                              : () async {
-                                final name = controller.text;
-                                final validation = validateSubdomain(name);
-                                if (validation != null) {
-                                  update(() => error = validation);
-                                  return;
-                                }
-                                update(() {
-                                  saving = true;
-                                  error = null;
-                                });
-                                try {
-                                  await service.assign(
-                                    project.id,
-                                    custom: name,
-                                  );
-                                  if (ctx.mounted) Navigator.pop(ctx);
-                                } catch (e) {
-                                  if (ctx.mounted) {
-                                    update(() {
-                                      saving = false;
-                                      error = '$e';
-                                    });
-                                  }
-                                }
-                              },
-                    ),
-                  ],
-                ),
-          ),
-    );
-    controller.dispose();
-  }
+  Future<void> _editSubdomain(BackendProject project) =>
+      showSubdomainDialog(context, ref, project);
 
   Future<void> _delete(BackendProject project) async {
     var canDelete = false;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder:
           (ctx) => StatefulBuilder(
             builder:
-                (ctx, update) => AlertDialog(
-                  backgroundColor: _SettingsPalette.surfaceContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(
-                      color: _SettingsPalette.outlineVariant,
-                    ),
-                  ),
-                  title: Text(
-                    'Delete ${project.name}?',
-                    style: GoogleFonts.spaceMono(
-                      color: _SettingsPalette.error,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                (ctx, update) => AppDialog(
+                  icon: Icons.delete_outline,
+                  destructive: true,
+                  title: 'Delete ${project.name}?',
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'This permanently removes the project, its configuration, environment variables, and delivery history.',
-                        style: GoogleFonts.spaceMono(
-                          fontSize: 12,
-                          height: 1.5,
-                          color: _SettingsPalette.onSurfaceVariant,
-                        ),
                       ),
                       const SizedBox(height: 16),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            const TextSpan(text: 'Type '),
-                            TextSpan(
-                              text: project.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: _SettingsPalette.primary,
+                      Text('Type ${project.name} to confirm.'),
+                      const SizedBox(height: 12),
+                      DialogField(
+                        label: 'Project name',
+                        child: TextField(
+                          autofocus: true,
+                          decoration: InputDecoration(hintText: project.name),
+                          onChanged:
+                              (value) => update(
+                                () => canDelete = value.trim() == project.name,
                               ),
-                            ),
-                            const TextSpan(text: ' to confirm.'),
-                          ],
-                        ),
-                        style: GoogleFonts.spaceMono(
-                          fontSize: 11,
-                          color: _SettingsPalette.outline,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        autofocus: true,
-                        style: GoogleFonts.spaceMono(
-                          color: _SettingsPalette.onSurface,
-                        ),
-                        onChanged:
-                            (value) => update(
-                              () => canDelete = value.trim() == project.name,
-                            ),
-                        decoration: InputDecoration(
-                          hintText: project.name,
-                          hintStyle: GoogleFonts.spaceMono(
-                            color: _SettingsPalette.outline,
-                          ),
-                          filled: true,
-                          fillColor: _SettingsPalette.surfaceContainerLow,
-                          enabledBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: _SettingsPalette.outlineVariant,
-                            ),
-                          ),
-                          focusedBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: _SettingsPalette.error,
-                            ),
-                          ),
                         ),
                       ),
                     ],
                   ),
                   actions: [
-                    _DialogAction(
-                      label: 'CANCEL',
-                      onTap: () => Navigator.pop(ctx, false),
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('CANCEL'),
                     ),
-                    _DialogAction(
-                      label: 'DELETE',
-                      destructive: true,
-                      onTap: canDelete ? () => Navigator.pop(ctx, true) : null,
+                    FilledButton(
+                      onPressed:
+                          canDelete ? () => Navigator.pop(ctx, true) : null,
+                      child: const Text('DELETE'),
                     ),
                   ],
                 ),
@@ -474,108 +327,63 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     String? hint,
     String? Function(String value)? validator,
   }) async {
-    final controller = TextEditingController(text: initialValue);
+    var draft = initialValue;
     String? error;
-    final result = await showDialog<String>(
+    return showAppDialog<String>(
       context: context,
       builder:
           (ctx) => StatefulBuilder(
-            builder:
-                (ctx, update) => AlertDialog(
-                  backgroundColor: _SettingsPalette.surfaceContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(
-                      color: _SettingsPalette.outlineVariant,
-                    ),
-                  ),
-                  title: Text(
-                    title,
-                    style: GoogleFonts.spaceMono(
-                      color: _SettingsPalette.primary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: GoogleFonts.spaceMono(
-                          fontSize: 11,
-                          height: 1.5,
-                          color: _SettingsPalette.outline,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: controller,
+            builder: (ctx, update) {
+              void save() {
+                final value = draft.trim();
+                final validation = validator?.call(value);
+                if (validation != null) {
+                  update(() => error = validation);
+                  return;
+                }
+                Navigator.pop(ctx, value);
+              }
+
+              return AppDialog(
+                icon: Icons.edit_outlined,
+                title: title.toLowerCase(),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label),
+                    const SizedBox(height: 16),
+                    DialogField(
+                      label: title.replaceFirst('Edit ', ''),
+                      child: TextFormField(
+                        initialValue: initialValue,
                         autofocus: true,
-                        style: GoogleFonts.spaceMono(
-                          color: _SettingsPalette.onSurface,
-                        ),
+                        onChanged: (value) {
+                          draft = value;
+                          if (error != null) {
+                            update(() => error = null);
+                          }
+                        },
+                        onFieldSubmitted: (_) => save(),
                         decoration: InputDecoration(
                           hintText: hint,
-                          hintStyle: GoogleFonts.spaceMono(
-                            color: _SettingsPalette.outline,
-                          ),
                           errorText: error,
-                          errorStyle: GoogleFonts.spaceMono(
-                            fontSize: 10,
-                            color: _SettingsPalette.error,
-                          ),
-                          filled: true,
-                          fillColor: _SettingsPalette.surfaceContainerLow,
-                          enabledBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: _SettingsPalette.outlineVariant,
-                            ),
-                          ),
-                          focusedBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: _SettingsPalette.primary,
-                            ),
-                          ),
-                          errorBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: _SettingsPalette.error,
-                            ),
-                          ),
-                          focusedErrorBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: _SettingsPalette.error,
-                            ),
-                          ),
                         ),
                       ),
-                    ],
-                  ),
-                  actions: [
-                    _DialogAction(
-                      label: 'CANCEL',
-                      onTap: () => Navigator.pop(ctx),
-                    ),
-                    _DialogAction(
-                      label: 'SAVE',
-                      primary: true,
-                      onTap: () {
-                        final value = controller.text.trim();
-                        final validation = validator?.call(value);
-                        if (validation != null) {
-                          update(() => error = validation);
-                          return;
-                        }
-                        Navigator.pop(ctx, value);
-                      },
                     ),
                   ],
                 ),
+                actions: [
+                  OutlinedButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('CANCEL'),
+                  ),
+                  FilledButton(onPressed: save, child: const Text('SAVE')),
+                ],
+              );
+            },
           ),
     );
-    controller.dispose();
-    return result;
   }
 
   Future<void> _scrollTo(GlobalKey key, String id) async {
@@ -2367,57 +2175,83 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-class _DialogAction extends StatelessWidget {
-  const _DialogAction({
-    required this.label,
-    required this.onTap,
-    this.primary = false,
-    this.destructive = false,
-  });
+Future<void> showSubdomainDialog(
+  BuildContext context,
+  WidgetRef ref,
+  BackendProject project,
+) async {
+  final service = ref.read(embeddedBackendProvider).liveUrls;
+  var draft = project.subdomain;
+  String? error;
+  var saving = false;
+  await showAppDialog<void>(
+    context: context,
+    builder:
+        (ctx) => StatefulBuilder(
+          builder: (ctx, update) {
+            Future<void> save() async {
+              if (saving) return;
+              final validation = validateSubdomain(draft);
+              if (validation != null) {
+                update(() => error = validation);
+                return;
+              }
+              update(() {
+                saving = true;
+                error = null;
+              });
+              try {
+                await service.assign(project.id, custom: draft);
+                if (ctx.mounted) Navigator.pop(ctx);
+              } catch (e) {
+                if (ctx.mounted) {
+                  update(() {
+                    saving = false;
+                    error = '$e';
+                  });
+                }
+              }
+            }
 
-  final String label;
-  final VoidCallback? onTap;
-  final bool primary;
-  final bool destructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final background =
-        destructive
-            ? _SettingsPalette.errorRed.withValues(alpha: 0.2)
-            : (primary ? _SettingsPalette.primary : Colors.transparent);
-    final foreground =
-        destructive
-            ? _SettingsPalette.error
-            : (primary
-                ? _SettingsPalette.onPrimary
-                : _SettingsPalette.onSurfaceVariant);
-
-    return TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        backgroundColor: background,
-        foregroundColor: foreground,
-        disabledForegroundColor: foreground.withValues(alpha: 0.4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-          side:
-              primary || destructive
-                  ? BorderSide.none
-                  : const BorderSide(color: _SettingsPalette.outlineVariant),
+            return PopScope(
+              canPop: !saving,
+              child: AppDialog(
+                icon: Icons.language,
+                title: 'edit subdomain',
+                caption: project.name,
+                content: DialogField(
+                  label: 'Subdomain',
+                  child: TextFormField(
+                    initialValue: project.subdomain,
+                    enabled: !saving,
+                    onChanged:
+                        (value) => update(() {
+                          draft = value;
+                          error = validateSubdomain(value);
+                        }),
+                    onFieldSubmitted: (_) => save(),
+                    decoration: InputDecoration(
+                      helperText: '$draft.$baseDomain',
+                      helperMaxLines: 4,
+                      errorText: error,
+                    ),
+                  ),
+                ),
+                actions: [
+                  OutlinedButton(
+                    onPressed: saving ? null : () => Navigator.pop(ctx),
+                    child: const Text('CANCEL'),
+                  ),
+                  FilledButton(
+                    onPressed: saving ? null : save,
+                    child: Text(saving ? 'SAVING…' : 'SAVE'),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
-        textStyle: GoogleFonts.spaceMono(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1,
-        ),
-      ),
-      child: Text(label),
-    );
-  }
+  );
 }
 
 class _MissingProject extends StatelessWidget {
@@ -2533,7 +2367,6 @@ class _SettingsPalette {
   static const onSurface = Color(0xFFE5E2E0);
   static const onSurfaceVariant = Color(0xFFC4C7C8);
   static const outline = Color(0xFF8E9192);
-  static const outlineVariant = Color(0xFF444748);
   static const secondary = Color(0xFFC8C6C3);
   static const secondaryContainer = Color(0xFF474744);
   static const onSecondaryContainer = Color(0xFFB7B5B1);

@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../backend/embedded_backend.dart';
 import '../models/ai_server_models.dart';
 import '../providers/ai_server_provider.dart';
-import '../backend/embedded_backend.dart';
+import '../screens/ai_server_shell.dart';
 import '../services/app_route_observer.dart';
 import '../services/guided_tour_service.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/buildify_logo.dart';
 import '../widgets/guided_tour_overlay.dart';
 import 'deployment_page.dart';
@@ -16,7 +18,6 @@ import 'devices_page.dart';
 import 'host_project_wizard.dart';
 import 'hosted_account_page.dart';
 import 'service_detail_page.dart';
-import '../screens/ai_server_shell.dart';
 
 /// Projects dashboard — visual match for the buildify HTML mock.
 class ProjectsHomePage extends ConsumerStatefulWidget {
@@ -271,9 +272,8 @@ class _ProjectsHomePageState extends ConsumerState<ProjectsHomePage>
   }
 
   void _openNewServiceModal() {
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.6),
       builder:
           (ctx) => _NewServiceModal(
             onHostProject: () {
@@ -1298,136 +1298,56 @@ class _NewServiceModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 448),
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: _ProjectsPalette.surfaceBody,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'select service type',
-                          style: GoogleFonts.spaceMono(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1,
-                            color: _ProjectsPalette.primary,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: Icon(
-                          Icons.close,
-                          color: _ProjectsPalette.primary.withValues(
-                            alpha: 0.4,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.lightbulb_outline,
-                          color: Color(0xFF10B981),
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Choose how you want to deploy on HostAny:',
-                            style: GoogleFonts.spaceMono(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF10B981),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _ModalOption(
-                    icon: Icons.rocket_launch_outlined,
-                    label: 'host a project',
-                    subtitle:
-                        'Deploy web applications (Node.js, Python, Flask, Static HTML)',
-                    onTap: onHostProject,
-                  ),
-                  const SizedBox(height: 12),
-                  _ModalOption(
-                    icon: Icons.auto_awesome_outlined,
-                    label: 'model setup assistant',
-                    subtitle:
-                        'Guided AI server setup, hardware tuning & public sharing',
-                    onTap:
-                        onOpenAiAssistant ??
-                        () {
-                          Navigator.pop(context);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => const AiServerShell(),
-                            ),
-                          );
-                        },
-                  ),
-                  const SizedBox(height: 12),
-                  _ModalOption(
-                    icon: Icons.psychology_outlined,
-                    label: 'run an ai model',
-                    subtitle:
-                        'Launch a local GGUF AI model server (Llama 3 8B, etc.)',
-                    onTap: onRunAiModel,
-                  ),
-                  const SizedBox(height: 24),
-                  Divider(color: Colors.white.withValues(alpha: 0.05)),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(
-                      'cancel',
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                        color: _ProjectsPalette.primary.withValues(alpha: 0.4),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    return AppDialog(
+      title: 'select service type',
+      icon: Icons.add_box_outlined,
+      showClose: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Choose how you want to deploy on HostAny.'),
+          const SizedBox(height: 16),
+          _ModalOption(
+            icon: Icons.rocket_launch_outlined,
+            label: 'host a project',
+            subtitle:
+                'Deploy web applications (Node.js, Python, Flask, Static HTML)',
+            onTap: onHostProject,
           ),
-        ),
+          const SizedBox(height: 12),
+          _ModalOption(
+            icon: Icons.auto_awesome_outlined,
+            label: 'model setup assistant',
+            subtitle:
+                'Guided AI server setup, hardware tuning & public sharing',
+            onTap:
+                onOpenAiAssistant ??
+                () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AiServerShell(),
+                    ),
+                  );
+                },
+          ),
+          const SizedBox(height: 12),
+          _ModalOption(
+            icon: Icons.psychology_outlined,
+            label: 'run an ai model',
+            subtitle: 'Launch a local GGUF AI model server (Llama 3 8B, etc.)',
+            onTap: onRunAiModel,
+          ),
+        ],
       ),
+      actions: [
+        OutlinedButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('CANCEL'),
+        ),
+      ],
     );
   }
 }

@@ -242,10 +242,12 @@ class _SignupCard extends StatelessWidget {
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
                             value: countryCode,
-                            dropdownColor: const Color(0xFF20201E),
-                            style: const TextStyle(
+                            dropdownColor: AppPalette.bg,
+                            borderRadius: AppTheme.popupRadius,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.copyWith(
                               color: _SignupColors.text,
-                              fontFamily: 'monospace',
                               fontSize: 13,
                             ),
                             items: const [

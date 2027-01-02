@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import 'dart:io';
@@ -23,7 +24,6 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 class _WizardPalette {
-  static const surfaceBody = AppPalette.bg; // Matches dashboard
   static const primary = AppPalette.primary;
   static const textDim = AppPalette.muted;
   static const outline = Color(0xFF333333);
@@ -380,28 +380,16 @@ class _HostProjectSourcePageState extends ConsumerState<HostProjectSourcePage> {
     if (zipPath == null) return;
 
     setState(() => _extracting = true);
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       barrierDismissible: false,
       builder:
           (_) => const PopScope(
             canPop: false,
-            child: AlertDialog(
-              backgroundColor: AppPalette.surfaceAlt,
-              content: Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(color: Colors.white),
-                    SizedBox(width: 20),
-                    Text(
-                      'Extracting zip…',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
+            child: AppDialog(
+              title: 'Extracting zip…',
+              icon: Icons.folder_zip_outlined,
+              content: LinearProgressIndicator(),
             ),
           ),
     );
@@ -967,7 +955,8 @@ class _HostProjectSelectPageState extends State<HostProjectSelectPage> {
       child: PopupMenuButton<String>(
         tooltip: 'Switch account or manage repositories',
         position: PopupMenuPosition.under,
-        color: _hover,
+        color: AppPalette.bg,
+        shape: AppTheme.popupShape,
         itemBuilder:
             (_) => [
               for (final name in owners.keys)
@@ -1727,7 +1716,8 @@ class _HostProjectSettingsPageState
                     DropdownButtonFormField<String>(
                       value:
                           _selectedFramework, // ignore: deprecated_member_use
-                      dropdownColor: _WizardPalette.surfaceBody,
+                      dropdownColor: AppPalette.bg,
+                      borderRadius: AppTheme.popupRadius,
                       style: GoogleFonts.spaceMono(
                         color: _WizardPalette.primary,
                       ),

@@ -1,9 +1,10 @@
-import '../theme/app_palette.dart';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../services/guided_tour_service.dart';
+import '../theme/app_palette.dart';
+import '../theme/app_theme.dart';
+import 'app_dialog.dart';
 
 /// Overlay widget that renders the spotlight cutout and tooltip card over its child.
 class GuidedTourOverlay extends ConsumerStatefulWidget {
@@ -94,7 +95,7 @@ class _GuidedTourOverlayState extends ConsumerState<GuidedTourOverlay>
           child: CustomPaint(
             painter: _SpotlightPainter(
               targetRect: paddedRect,
-              overlayColor: Colors.black.withValues(alpha: 0.78),
+              overlayColor: AppTheme.popupBarrier,
             ),
           ),
         ),
@@ -151,197 +152,52 @@ class _GuidedTourOverlayState extends ConsumerState<GuidedTourOverlay>
     required GuidedTourState tourState,
     required GuidedTourNotifier notifier,
   }) {
-    // Calculate card positioning
-    double cardTop;
-    final cardHeightEstimate = 220.0;
-    final margin = 16.0;
-
-    if (targetRect == null) {
-      cardTop = (screenSize.height - cardHeightEstimate) / 2;
-    } else {
-      if (currentStep.tooltipPosition == TooltipPosition.top &&
-          targetRect.top - cardHeightEstimate - margin > 40) {
-        cardTop = targetRect.top - cardHeightEstimate - margin;
-      } else if (targetRect.bottom + cardHeightEstimate + margin <
-          screenSize.height - 40) {
-        cardTop = targetRect.bottom + margin;
-      } else {
-        // Fallback: place above or below whichever has more space
-        if (targetRect.top > screenSize.height / 2) {
-          cardTop = (targetRect.top - cardHeightEstimate - margin).clamp(
-            40.0,
-            screenSize.height - 240.0,
-          );
-        } else {
-          cardTop = (targetRect.bottom + margin).clamp(
-            40.0,
-            screenSize.height - 240.0,
-          );
-        }
-      }
-    }
-
+    // Keep the highlighted control visible by using the space above or
+    // below it. On short screens the dialog itself can scroll.
+    final top = MediaQuery.paddingOf(context).top;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final available = screenSize.height - top - bottom;
+    final above = (targetRect?.top ?? top) - top;
+    final below = screenSize.height - bottom - (targetRect?.bottom ?? bottom);
+    final preferAbove = currentStep.tooltipPosition == TooltipPosition.top;
+    final useAbove =
+        preferAbove
+            ? above >= 280 || above > below
+            : below < 280 && above > below;
+    final split = targetRect != null && (useAbove ? above : below) >= 240;
     return Positioned(
-      top: cardTop,
-      left: margin,
-      right: margin,
-      child: Material(
-        color: Colors.transparent,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppPalette.surface.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppPalette.text.withValues(alpha: 0.4),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    blurRadius: 20,
-                    spreadRadius: 4,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Step Indicator Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppPalette.text.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: AppPalette.text.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Text(
-                          'STEP ${tourState.currentStepIndex + 1} OF ${tourState.steps.length}',
-                          style: GoogleFonts.spaceMono(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: AppPalette.text,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(
-                          Icons.close,
-                          color: AppPalette.muted,
-                          size: 18,
-                        ),
-                        onPressed: notifier.completeTour,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Step Title
-                  Text(
-                    currentStep.title,
-                    style: GoogleFonts.spaceMono(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Step Description
-                  Text(
-                    currentStep.description,
-                    style: GoogleFonts.spaceMono(
-                      fontSize: 12,
-                      color: AppPalette.muted,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Action Buttons Footer
-                  Row(
-                    children: [
-                      // Skip Tour Button
-                      TextButton(
-                        onPressed: notifier.completeTour,
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppPalette.muted,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                        ),
-                        child: Text(
-                          'Skip',
-                          style: GoogleFonts.spaceMono(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-
-                      // Back Button
-                      if (!tourState.isFirstStep)
-                        OutlinedButton(
-                          onPressed: notifier.previousStep,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: AppPalette.border),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
-                            ),
-                          ),
-                          child: Text(
-                            'Back',
-                            style: GoogleFonts.spaceMono(fontSize: 12),
-                          ),
-                        ),
-                      if (!tourState.isFirstStep) const SizedBox(width: 8),
-
-                      // Next / Got It Button
-                      ElevatedButton(
-                        onPressed: notifier.nextStep,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppPalette.text,
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 8,
-                          ),
-                          elevation: 2,
-                        ),
-                        child: Text(
-                          tourState.isLastStep ? 'Got It!' : 'Next',
-                          style: GoogleFonts.spaceMono(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+      top:
+          top +
+          (split && !useAbove ? available - below : 0.0).clamp(0.0, available),
+      bottom:
+          bottom +
+          (split && useAbove ? available - above : 0.0).clamp(0.0, available),
+      left: 0,
+      right: 0,
+      child: ClipRect(
+        child: AppDialog(
+          key: ValueKey(tourState.currentStepIndex),
+          title: currentStep.title,
+          icon: Icons.tips_and_updates_outlined,
+          caption:
+              'Step ${tourState.currentStepIndex + 1} of ${tourState.steps.length}',
+          onClose: notifier.completeTour,
+          content: Text(currentStep.description),
+          actions: [
+            OutlinedButton(
+              onPressed: notifier.completeTour,
+              child: const Text('SKIP'),
             ),
-          ),
+            if (!tourState.isFirstStep)
+              OutlinedButton(
+                onPressed: notifier.previousStep,
+                child: const Text('BACK'),
+              ),
+            FilledButton(
+              onPressed: notifier.nextStep,
+              child: Text(tourState.isLastStep ? 'GOT IT!' : 'NEXT'),
+            ),
+          ],
         ),
       ),
     );

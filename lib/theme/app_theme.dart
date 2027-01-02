@@ -5,6 +5,13 @@ import 'app_palette.dart';
 
 /// Shared workspace styling, based on the projects home screen.
 abstract final class AppTheme {
+  static const popupBarrier = Color(0xcc000000);
+  static const popupRadius = BorderRadius.all(Radius.circular(12));
+  static const popupShape = RoundedRectangleBorder(
+    borderRadius: popupRadius,
+    side: BorderSide(color: Color(0xccffffff)),
+  );
+
   static ThemeData get dark {
     final base = ThemeData.dark(useMaterial3: true);
     final text = GoogleFonts.spaceMonoTextTheme(
@@ -109,21 +116,23 @@ abstract final class AppTheme {
           textStyle: text.labelLarge,
         ),
       ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: AppPalette.surface,
-        shape: shape,
+      dialogTheme: const DialogThemeData(
+        backgroundColor: AppPalette.bg,
+        barrierColor: popupBarrier,
+        shape: popupShape,
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppPalette.surface,
+        backgroundColor: AppPalette.bg,
         surfaceTintColor: Colors.transparent,
+        modalBarrierColor: popupBarrier,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          side: BorderSide(color: AppPalette.border),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+          side: BorderSide(color: Color(0xccffffff)),
         ),
       ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: AppPalette.surface,
-        shape: shape,
+      popupMenuTheme: const PopupMenuThemeData(
+        color: AppPalette.bg,
+        shape: popupShape,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppPalette.bg,
