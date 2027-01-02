@@ -42,7 +42,9 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
       final modelId = widget.modelId ?? state.selectedModelId;
       if (modelId.isEmpty) return;
 
-      ref.read(aiServerProvider.notifier).selectModel(modelId);
+      if (modelId != state.selectedModelId) {
+        ref.read(aiServerProvider.notifier).selectModel(modelId);
+      }
 
       final download = ref.read(aiServerProvider).downloads[modelId];
       final status = download?.status;
@@ -186,6 +188,8 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(aiServerProvider);
     final model = _model(state);
+    final serviceName =
+        ref.watch(modelServiceNameProvider(model.id)).valueOrNull;
     final device = state.device;
     final logs = _filteredLogs(_allLogs(state));
     // Auto-scroll to newest log when the list grows.
@@ -250,7 +254,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
                           ),
                           children: [
                             _DetailIntro(
-                              modelName: model.name,
+                              modelName: serviceName ?? model.name,
                               status: state.status,
                               onManualDeploy: _manualDeploy,
                             ),
@@ -715,7 +719,14 @@ class _Breadcrumbs extends StatelessWidget {
           size: 12,
           color: _DetailPalette.onSurfaceVariant.withValues(alpha: 0.6),
         ),
-        Text(modelName.toLowerCase(), style: _crumbStyle()),
+        Flexible(
+          child: Text(
+            modelName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _crumbStyle(),
+          ),
+        ),
         Icon(
           Icons.chevron_right,
           size: 12,

@@ -13,6 +13,7 @@ import '../providers/ai_server_provider.dart';
 import '../services/guided_tour_service.dart';
 import '../services/hf_service.dart';
 import '../widgets/guided_tour_overlay.dart';
+import '../widgets/model_service_name_dialog.dart';
 import '../screens/ai_server_shell.dart';
 import 'service_detail_page.dart';
 
@@ -67,7 +68,7 @@ class _AiModelSelectPageState extends ConsumerState<AiModelSelectPage> {
       GuidedTourStep(
         title: 'Select & Run AI Engine',
         description:
-            'Tap any model card (e.g. Llama 3 8B) to download weights and start the llama.cpp server.',
+            'Choose Continue and name your service to open the model preview.',
         targetKey: _firstModelCardKey,
         tooltipPosition: TooltipPosition.top,
       ),
@@ -83,14 +84,35 @@ class _AiModelSelectPageState extends ConsumerState<AiModelSelectPage> {
     super.dispose();
   }
 
-  Future<void> _onSelect(String modelId) async {
-    setState(() => _selectedId = modelId);
-    ref.read(aiServerProvider.notifier).selectModel(modelId);
-  }
+  bool _naming = false;
 
-  Future<void> _onContinue(String modelId) async {
-    await _onSelect(modelId);
-    if (!mounted) return;
+  Future<void> _onContinue(ModelProfile model) async {
+    if (_naming) return;
+    _naming = true;
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ModelServiceNameDialog(model: model),
+      );
+      if (!mounted || saved != true) return;
+    } finally {
+      _naming = false;
+    }
+    final modelId = model.id;
+    final state = ref.read(aiServerProvider);
+    if (state.selectedModelId != modelId) {
+      if (state.status != ServerStatus.stopped) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Stop the current server before switching models.'),
+          ),
+        );
+        return;
+      }
+      ref.read(aiServerProvider.notifier).selectModel(modelId);
+    }
+    setState(() => _selectedId = modelId);
     if (widget.onContinue != null) {
       widget.onContinue!(context, modelId);
       return;
@@ -246,7 +268,7 @@ class _AiModelSelectPageState extends ConsumerState<AiModelSelectPage> {
                               model: m,
                               download: state.downloads[m.id],
                               selected: _selectedId == m.id,
-                              onContinue: () => unawaited(_onContinue(m.id)),
+                              onContinue: () => unawaited(_onContinue(m)),
                             ),
                           );
                         }),

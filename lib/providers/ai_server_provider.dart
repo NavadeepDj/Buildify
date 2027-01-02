@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -34,6 +35,10 @@ final aiServerProvider =
         bridge: ref.watch(serverBridgeProvider),
       );
     });
+
+final modelServiceNameProvider = FutureProvider.family<String?, String>(
+  (ref, id) => ref.watch(aiServerProvider.notifier).loadServiceName(id),
+);
 
 final embeddedBackendProvider = Provider<EmbeddedBackendService>((ref) {
   final service = EmbeddedBackendService();
@@ -627,6 +632,21 @@ class AiServerController extends StateNotifier<AiServerState> {
         LogType.system,
       );
     }
+  }
+
+  Future<String?> loadServiceName(String modelId) =>
+      _secure.read(key: 'model_service_name_v1_$modelId');
+
+  Future<void> saveServiceName(String modelId, String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty ||
+        trimmed.characters.length > 48 ||
+        RegExp(r'[\x00-\x1f\x7f]').hasMatch(trimmed)) {
+      throw const FormatException(
+        'Enter a service name of 1 to 48 characters.',
+      );
+    }
+    return _secure.write(key: 'model_service_name_v1_$modelId', value: trimmed);
   }
 
   void selectModel(String modelId) {
