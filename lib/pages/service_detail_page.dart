@@ -229,204 +229,183 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
       data: AppTheme.dark,
       child: Scaffold(
         backgroundColor: _DetailPalette.background,
-        body: DecoratedBox(
-          decoration: const BoxDecoration(color: _DetailPalette.background),
-          child: Stack(
-            fit: StackFit.expand,
+        body: SafeArea(
+          child: Column(
             children: [
-              const Positioned.fill(child: _MeshBackground()),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _DetailTopBar(
-                      model: model,
-                      horizontalPadding: horizontalPadding,
+              _DetailTopBar(model: model, horizontalPadding: horizontalPadding),
+              Expanded(
+                child: ColoredBox(
+                  color: _DetailPalette.background,
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
+                      8,
+                      horizontalPadding,
+                      48,
                     ),
-                    Expanded(
-                      child: ColoredBox(
-                        color: _DetailPalette.background,
-                        child: ListView(
-                          padding: EdgeInsets.fromLTRB(
-                            horizontalPadding,
-                            8,
-                            horizontalPadding,
-                            48,
-                          ),
-                          children: [
-                            _DetailIntro(
-                              modelName: serviceName ?? model.name,
-                              status: state.status,
-                              onManualDeploy: _manualDeploy,
-                            ),
-                            const SizedBox(height: 32),
-                            _MetadataGrid(
-                              serviceId: serviceId,
-                              repo: repoLabel,
-                              liveUrl: liveUrl,
-                              subdomain:
-                                  ref
-                                      .read(aiServerProvider.notifier)
-                                      .namedUrl ??
-                                  'https://${projectNameSubdomain('${model.name}-server')}.$baseDomain',
-                              subdomainStatus:
-                                  ref
-                                      .read(aiServerProvider.notifier)
-                                      .namedUrlStatus,
-                              onCopyId: () => _copyServiceId(apiUrl),
-                              onOpenUrl: () async {
-                                final uri = Uri.parse('https://$liveUrl');
-                                if (await canLaunchUrl(uri)) {
-                                  await launchUrl(
-                                    uri,
-                                    mode: LaunchMode.externalApplication,
-                                  );
-                                } else {
-                                  Clipboard.setData(
-                                    ClipboardData(text: 'https://$liveUrl'),
-                                  );
-                                  if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'URL copied (could not open browser)',
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                }
-                              },
-                            ),
-                            const SizedBox(height: 48),
-                            _NetworkEndpointsSection(
-                              port: state.port,
-                              tailscaleIp: state.device.tailscaleIp,
-                              tunnel: state.tunnel,
-                              isRunning: state.status == ServerStatus.running,
-                              onStartTunnel: () async {
-                                final ok =
-                                    await ref
-                                        .read(aiServerProvider.notifier)
-                                        .startTunnel();
-                                if (!ok && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Start the AI server before enabling Cloudflare tunnel',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
-                              onStopTunnel: () {
-                                ref
-                                    .read(aiServerProvider.notifier)
-                                    .stopTunnel();
-                              },
-                              onCopyApiUrl: () {
-                                Clipboard.setData(
-                                  ClipboardData(
-                                    text: 'http://127.0.0.1:${state.port}/v1',
-                                  ),
-                                );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Local API URL copied to clipboard',
-                                    ),
-                                  ),
-                                );
-                              },
-                              onCopyTailscaleUrl: () {
-                                final ip = state.device.tailscaleIp;
-                                if (ip != null) {
-                                  Clipboard.setData(
-                                    ClipboardData(
-                                      text: 'http://$ip:${state.port}',
-                                    ),
-                                  );
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Tailscale URL copied to clipboard',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
-                              onCopyTunnelUrl: () {
-                                final url = state.tunnel.publicUrl;
-                                if (url != null) {
-                                  Clipboard.setData(ClipboardData(text: url));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Cloudflare Tunnel URL copied to clipboard',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                            const SizedBox(height: 48),
-                            _SystemStatusSection(
-                              deviceLabel:
-                                  device.cpuLabel.isNotEmpty
-                                      ? device.cpuLabel
-                                      : 'IQOO 9se',
-                              batteryPercent: device.batteryPercent,
-                              charging: device.batteryCharging,
-                              cpuPct: cpuPct,
-                              ramLabel:
-                                  '${ramUsed.toStringAsFixed(1)}GB / ${device.ramGb}GB',
-                              ramPct: ramPct,
-                              storageLabel:
-                                  '${device.freeStorageGb.toStringAsFixed(1)}GB free',
-                              storagePct: storagePct,
-                            ),
-                            const SizedBox(height: 48),
-                            _ActiveRuntimeSection(
-                              modelName: model.name,
-                              status: state.status,
-                              port: state.port,
-                            ),
-                            const SizedBox(height: 48),
-                            _RuntimeLogsSection(
-                              logs: logs,
-                              logSearchController: _logSearchController,
-                              logScrollController: _logScrollController,
-                              terminalHeight: terminalHeight,
-                              timeRange: _timeRange,
-                              showCustomRange: _showCustomRange,
-                              logsFullscreen: _logsFullscreen,
-                              onSearchChanged: () => setState(() {}),
-                              onToggleFullscreen:
-                                  () => setState(
-                                    () => _logsFullscreen = !_logsFullscreen,
-                                  ),
-                              onScrollToBottom: _scrollLogsToBottom,
-                              onTimeRangeTap: () {
-                                setState(() {
-                                  _showCustomRange = !_showCustomRange;
-                                  if (!_showCustomRange) {
-                                    _timeRange = 'last hour';
-                                  }
-                                });
-                              },
-                              onApplyCustomRange: () {
-                                setState(() {
-                                  _showCustomRange = false;
-                                  _timeRange = 'custom range';
-                                });
-                              },
-                              onCancelCustomRange:
-                                  () =>
-                                      setState(() => _showCustomRange = false),
-                            ),
-                          ],
-                        ),
+                    children: [
+                      _DetailIntro(
+                        modelName: serviceName ?? model.name,
+                        status: state.status,
+                        onManualDeploy: _manualDeploy,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 32),
+                      _MetadataGrid(
+                        serviceId: serviceId,
+                        repo: repoLabel,
+                        liveUrl: liveUrl,
+                        subdomain:
+                            ref.read(aiServerProvider.notifier).namedUrl ??
+                            'https://${projectNameSubdomain('${model.name}-server')}.$baseDomain',
+                        subdomainStatus:
+                            ref.read(aiServerProvider.notifier).namedUrlStatus,
+                        onCopyId: () => _copyServiceId(apiUrl),
+                        onOpenUrl: () async {
+                          final uri = Uri.parse('https://$liveUrl');
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          } else {
+                            Clipboard.setData(
+                              ClipboardData(text: 'https://$liveUrl'),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'URL copied (could not open browser)',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 48),
+                      _NetworkEndpointsSection(
+                        port: state.port,
+                        tailscaleIp: state.device.tailscaleIp,
+                        tunnel: state.tunnel,
+                        isRunning: state.status == ServerStatus.running,
+                        onStartTunnel: () async {
+                          final ok =
+                              await ref
+                                  .read(aiServerProvider.notifier)
+                                  .startTunnel();
+                          if (!ok && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Start the AI server before enabling Cloudflare tunnel',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        onStopTunnel: () {
+                          ref.read(aiServerProvider.notifier).stopTunnel();
+                        },
+                        onCopyApiUrl: () {
+                          Clipboard.setData(
+                            ClipboardData(
+                              text: 'http://127.0.0.1:${state.port}/v1',
+                            ),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Local API URL copied to clipboard',
+                              ),
+                            ),
+                          );
+                        },
+                        onCopyTailscaleUrl: () {
+                          final ip = state.device.tailscaleIp;
+                          if (ip != null) {
+                            Clipboard.setData(
+                              ClipboardData(text: 'http://$ip:${state.port}'),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Tailscale URL copied to clipboard',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        onCopyTunnelUrl: () {
+                          final url = state.tunnel.publicUrl;
+                          if (url != null) {
+                            Clipboard.setData(ClipboardData(text: url));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Cloudflare Tunnel URL copied to clipboard',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 48),
+                      _SystemStatusSection(
+                        deviceLabel:
+                            device.cpuLabel.isNotEmpty
+                                ? device.cpuLabel
+                                : 'IQOO 9se',
+                        batteryPercent: device.batteryPercent,
+                        charging: device.batteryCharging,
+                        cpuPct: cpuPct,
+                        ramLabel:
+                            '${ramUsed.toStringAsFixed(1)}GB / ${device.ramGb}GB',
+                        ramPct: ramPct,
+                        storageLabel:
+                            '${device.freeStorageGb.toStringAsFixed(1)}GB free',
+                        storagePct: storagePct,
+                      ),
+                      const SizedBox(height: 48),
+                      _ActiveRuntimeSection(
+                        modelName: model.name,
+                        status: state.status,
+                        port: state.port,
+                      ),
+                      const SizedBox(height: 48),
+                      _RuntimeLogsSection(
+                        logs: logs,
+                        logSearchController: _logSearchController,
+                        logScrollController: _logScrollController,
+                        terminalHeight: terminalHeight,
+                        timeRange: _timeRange,
+                        showCustomRange: _showCustomRange,
+                        logsFullscreen: _logsFullscreen,
+                        onSearchChanged: () => setState(() {}),
+                        onToggleFullscreen:
+                            () => setState(
+                              () => _logsFullscreen = !_logsFullscreen,
+                            ),
+                        onScrollToBottom: _scrollLogsToBottom,
+                        onTimeRangeTap: () {
+                          setState(() {
+                            _showCustomRange = !_showCustomRange;
+                            if (!_showCustomRange) {
+                              _timeRange = 'last hour';
+                            }
+                          });
+                        },
+                        onApplyCustomRange: () {
+                          setState(() {
+                            _showCustomRange = false;
+                            _timeRange = 'custom range';
+                          });
+                        },
+                        onCancelCustomRange:
+                            () => setState(() => _showCustomRange = false),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -474,43 +453,6 @@ class _LogLine {
   final bool dim;
 }
 
-class _MeshBackground extends StatelessWidget {
-  const _MeshBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: DecoratedBox(
-        decoration: const BoxDecoration(color: _DetailPalette.background),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(-0.6, -0.4),
-              radius: 1.2,
-              colors: [
-                Colors.white.withValues(alpha: 0.01),
-                Colors.transparent,
-              ],
-            ),
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.8, 0.7),
-                radius: 1.0,
-                colors: [
-                  Colors.white.withValues(alpha: 0.01),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _DetailTopBar extends StatelessWidget {
   const _DetailTopBar({required this.model, required this.horizontalPadding});
   final ModelProfile model;
@@ -523,7 +465,7 @@ class _DetailTopBar extends StatelessWidget {
       height: 64,
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       decoration: BoxDecoration(
-        color: _DetailPalette.background.withValues(alpha: 0.8),
+        color: _DetailPalette.background,
         border: Border(
           bottom: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
         ),
@@ -2863,13 +2805,6 @@ class _PulseStatusIndicatorState extends State<_PulseStatusIndicator>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: widget.color,
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.color.withValues(alpha: 0.4),
-                    blurRadius: 4,
-                    spreadRadius: 1,
-                  ),
-                ],
               ),
             ),
           ],

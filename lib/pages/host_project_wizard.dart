@@ -27,7 +27,7 @@ class _WizardPalette {
   static const primary = AppPalette.primary;
   static const textDim = AppPalette.muted;
   static const outline = Color(0xFF333333);
-  static const hoverCard = Color(0x6620201F);
+  static const hoverCard = AppPalette.surfaceAlt;
 }
 
 // ==========================================

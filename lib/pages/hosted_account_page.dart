@@ -333,13 +333,9 @@ class _HostedAccountPageState extends ConsumerState<HostedAccountPage> {
                               decoration: BoxDecoration(
                                 color: const Color(0xFF1B1B19),
                                 borderRadius: BorderRadius.circular(12),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Colors.black38,
-                                    blurRadius: 42,
-                                    offset: Offset(0, 22),
-                                  ),
-                                ],
+                                border: Border.all(
+                                  color: const Color(0xff343432),
+                                ),
                               ),
                               child: content,
                             )

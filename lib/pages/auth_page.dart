@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -245,13 +243,7 @@ class _AuthCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: _AuthColors.card,
             borderRadius: BorderRadius.circular(12),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black38,
-                blurRadius: 42,
-                offset: Offset(0, 22),
-              ),
-            ],
+            border: Border.all(color: const Color(0xff343432)),
           ),
           child: Form(
             key: formKey,
@@ -605,7 +597,7 @@ class _BrandMark extends StatelessWidget {
 class _AuthColors {
   static const font = 'Space Mono';
   static const background = Color(0xFF131312);
-  static const card = Color(0x9920201E);
+  static const card = AppPalette.surfaceAlt;
   static const field = Color(0xFF0E0E0D);
   static const focusedField = Color(0xFF1C1C1A);
   static const raised = Color(0xFF2A2A29);

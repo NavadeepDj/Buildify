@@ -10,7 +10,7 @@ import '../widgets/app_dialog.dart';
 
 const _dim = Color(0xff8e9192);
 const _line = Color(0x1affffff);
-const _glass = Color(0x0dffffff);
+
 const _headline = TextStyle(
   fontSize: 18,
   height: 24 / 18,
@@ -47,7 +47,7 @@ const _cardShape = RoundedRectangleBorder(
 Widget _badge(String label, {bool active = false}) => Container(
   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
   decoration: BoxDecoration(
-    color: active ? const Color(0x40003924) : _glass,
+    color: active ? const Color(0xff10251c) : AppPalette.surfaceAlt,
     border: Border.all(color: active ? const Color(0x80003924) : _line),
     borderRadius: BorderRadius.circular(50),
   ),
@@ -61,7 +61,7 @@ Widget _square(IconData icon, {double size = 40}) => Container(
   height: size,
   width: size,
   decoration: BoxDecoration(
-    color: _glass,
+    color: AppPalette.surfaceAlt,
     border: Border.all(color: _line),
     borderRadius: BorderRadius.circular(8),
   ),
@@ -219,101 +219,89 @@ class _ModelSkillsPageState extends ConsumerState<ModelSkillsPage> {
             ),
           ],
         ),
-        body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(0, -0.3),
-              radius: 1,
-              colors: [Color(0xff181817), AppPalette.bg],
-            ),
-          ),
-          child: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 576),
-                child:
-                    failed
-                        ? Center(
-                          child: TextButton(
-                            onPressed: load,
-                            child: const Text('Could not load skills. Retry'),
-                          ),
-                        )
-                        : items == null
-                        ? const Center(child: CircularProgressIndicator())
-                        : ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 32, 16, 64),
-                          children: [
-                            Text(
-                              'engine_select / $tag / skills',
-                              style: _label,
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 12,
-                              runSpacing: 12,
-                              children: [
-                                Text(
-                                  model,
-                                  style: _headline.copyWith(
-                                    fontSize: 24,
-                                    height: 32 / 24,
-                                    letterSpacing: -0.48,
-                                  ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 576),
+              child:
+                  failed
+                      ? Center(
+                        child: TextButton(
+                          onPressed: load,
+                          child: const Text('Could not load skills. Retry'),
+                        ),
+                      )
+                      : items == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 32, 16, 64),
+                        children: [
+                          Text('engine_select / $tag / skills', style: _label),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              Text(
+                                model,
+                                style: _headline.copyWith(
+                                  fontSize: 24,
+                                  height: 32 / 24,
+                                  letterSpacing: -0.48,
                                 ),
-                                _badge('LOCAL INFERENCE', active: true),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Enabled skills guide the next Self Test reply on this device. External API requests are unchanged.',
-                              style: _body.copyWith(height: 1.625),
-                            ),
-                            const SizedBox(height: 12),
-                            FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(48),
-                                textStyle: AppTheme.dark.textTheme.labelLarge
-                                    ?.merge(_label),
                               ),
-                              onPressed: busy ? null : () => edit(),
-                              icon: const Icon(Icons.add, size: 18),
-                              label: const Text('ADD SKILL'),
-                            ),
-                            if (items.isNotEmpty) ...[
-                              const SizedBox(height: 24),
-                              _heading(
-                                'ENABLED SKILLS',
-                                '${items.where((s) => s.enabled).length} ACTIVE',
-                              ),
-                              for (final (i, skill) in items.indexed) ...[
-                                const SizedBox(height: 12),
-                                _skillCard(skill, index: i),
-                              ],
+                              _badge('LOCAL INFERENCE', active: true),
                             ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Enabled skills guide the next Self Test reply on this device. External API requests are unchanged.',
+                            style: _body.copyWith(height: 1.625),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                              textStyle: AppTheme.dark.textTheme.labelLarge
+                                  ?.merge(_label),
+                            ),
+                            onPressed: busy ? null : () => edit(),
+                            icon: const Icon(Icons.add, size: 18),
+                            label: const Text('ADD SKILL'),
+                          ),
+                          if (items.isNotEmpty) ...[
                             const SizedBox(height: 24),
                             _heading(
-                              'START FROM A TEMPLATE',
-                              '${suggestions.length} PRESETS',
+                              'ENABLED SKILLS',
+                              '${items.where((s) => s.enabled).length} ACTIVE',
                             ),
-                            const SizedBox(height: 4),
-                            for (final (i, skill) in suggestions.indexed) ...[
+                            for (final (i, skill) in items.indexed) ...[
                               const SizedBox(height: 12),
-                              _skillCard(
-                                skill,
-                                icon:
-                                    const [
-                                      Icons.code,
-                                      Icons.school_outlined,
-                                      Icons.summarize_outlined,
-                                    ][i],
-                              ),
+                              _skillCard(skill, index: i),
                             ],
                           ],
-                        ),
-              ),
+                          const SizedBox(height: 24),
+                          _heading(
+                            'START FROM A TEMPLATE',
+                            '${suggestions.length} PRESETS',
+                          ),
+                          const SizedBox(height: 4),
+                          for (final (i, skill) in suggestions.indexed) ...[
+                            const SizedBox(height: 12),
+                            _skillCard(
+                              skill,
+                              icon:
+                                  const [
+                                    Icons.code,
+                                    Icons.school_outlined,
+                                    Icons.summarize_outlined,
+                                  ][i],
+                            ),
+                          ],
+                        ],
+                      ),
             ),
           ),
         ),
@@ -341,7 +329,7 @@ class _ModelSkillsPageState extends ConsumerState<ModelSkillsPage> {
       ],
     );
     return Material(
-      color: const Color(0x6620201f),
+      color: AppPalette.surface,
       shape: _cardShape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(

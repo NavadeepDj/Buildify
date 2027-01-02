@@ -94,6 +94,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('create your account'), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(ImageFiltered), findsNothing);
     expect(find.text('verification method:'), findsOneWidget);
     expect(find.text('Email Link'), findsOneWidget);
     expect(find.text('Phone OTP'), findsOneWidget);
@@ -148,6 +150,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('enter otp code'), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(ImageFiltered), findsNothing);
     expect(find.textContaining('+1415***2671'), findsOneWidget);
     expect(find.text('verify code'), findsOneWidget);
     expect(find.textContaining('resend in'), findsOneWidget);

@@ -310,220 +310,162 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
       child: GuidedTourOverlay(
         child: Scaffold(
           backgroundColor: _DetailPalette.background,
-          body: DecoratedBox(
-            decoration: const BoxDecoration(color: _DetailPalette.background),
-            child: Stack(
-              fit: StackFit.expand,
+          body: SafeArea(
+            child: Column(
               children: [
-                const Positioned.fill(child: _MeshBackground()),
-                SafeArea(
-                  child: Column(
-                    children: [
-                      _DetailTopBar(
-                        horizontalPadding: horizontalPadding,
-                        onOpenEnvironment:
-                            () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder:
-                                    (_) => EnvManagementPage(
-                                      projectId: project.id,
-                                    ),
-                              ),
-                            ),
-                        onOpenSettings:
-                            () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder:
-                                    (_) => SettingsPage(projectId: project.id),
-                              ),
-                            ),
-                      ),
-                      Expanded(
-                        child: ColoredBox(
-                          color: _DetailPalette.background,
-                          child: ListView(
-                            padding: EdgeInsets.fromLTRB(
-                              horizontalPadding,
-                              8,
-                              horizontalPadding,
-                              48,
-                            ),
-                            children: [
-                              // 1. Breadcrumbs & Header
-                              _ProjectHeaderIntro(
-                                projectName: project.name,
-                                repoProvider: project.repoProvider,
-                                isRunning: isRunning,
-                                port: project.port,
-                                onManualDeploy: () async {
-                                  if (project.isLive) {
-                                    if (activeSession != null) {
-                                      await backendNotifier.stopSession(
-                                        sessionId: activeSession.id,
-                                      );
-                                    }
-                                  } else {
-                                    await backendNotifier.startSession(
-                                      projectId: project.id,
-                                    );
-                                  }
-                                },
-                                controlKey: _controlKey,
-                              ),
-                              const SizedBox(height: 32),
-
-                              // 2. Metadata Grid (service id, repository, live url / subdomain)
-                              _MetadataGrid(
-                                key: _endpointKey,
-                                serviceId: serviceId,
-                                repo: repoLabel,
-                                liveUrl: liveUrl.replaceFirst(
-                                  RegExp(r'^https?://'),
-                                  '',
-                                ),
-                                subdomain: subdomainUrl,
-                                subdomainStatus: project.liveUrlStatus,
-                                onCopyId: () {
-                                  Clipboard.setData(
-                                    ClipboardData(text: apiUrl),
-                                  );
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('API URL copied'),
-                                    ),
-                                  );
-                                },
-                                onOpenUrl: () => _openUrl(subdomainUrl),
-                                onEditSubdomain: () => _editSubdomain(project),
-                              ),
-                              const SizedBox(height: 48),
-
-                              // 3. Environment Variables
-                              _EnvVariablesSection(
-                                envVars: project.envVars,
-                                onManage:
-                                    () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder:
-                                            (_) => EnvManagementPage(
-                                              projectId: project.id,
-                                            ),
-                                      ),
-                                    ),
-                              ),
-                              const SizedBox(height: 48),
-
-                              // 4. System Status
-                              _SystemStatusSection(
-                                key: _configKey,
-                                deviceLabel:
-                                    device.cpuLabel.isNotEmpty
-                                        ? device.cpuLabel
-                                        : 'IQOO 9se',
-                                batteryPercent: device.batteryPercent,
-                                charging: device.batteryCharging,
-                                cpuPct: cpuPct,
-                                ramLabel:
-                                    '${ramUsed.toStringAsFixed(1)}GB / ${device.ramGb}GB',
-                                ramPct: ramPct,
-                                storageLabel:
-                                    '${device.freeStorageGb.toStringAsFixed(1)}GB free',
-                                storagePct: storagePct,
-                              ),
-                              const SizedBox(height: 48),
-
-                              // 5. Active Runtime Status
-                              _ActiveRuntimeSection(
-                                projectName: project.name,
-                                isRunning: isRunning,
-                                port: project.port,
-                                repoProvider: project.repoProvider,
-                              ),
-                              const SizedBox(height: 48),
-
-                              // 6. Runtime Logs Terminal
-                              _RuntimeLogsSection(
-                                key: _logsKey,
-                                logs: logs,
-                                logSearchController: _logSearchController,
-                                logScrollController: _logScrollController,
-                                terminalHeight: terminalHeight,
-                                timeRange: _timeRange,
-                                showCustomRange: _showCustomRange,
-                                logsFullscreen: _logsFullscreen,
-                                onSearchChanged: () => setState(() {}),
-                                onToggleFullscreen:
-                                    () => setState(
-                                      () => _logsFullscreen = !_logsFullscreen,
-                                    ),
-                                onScrollToBottom: _scrollLogsToBottom,
-                                onTimeRangeTap: () {
-                                  setState(() {
-                                    _showCustomRange = !_showCustomRange;
-                                    if (!_showCustomRange) {
-                                      _timeRange = 'last hour';
-                                    }
-                                  });
-                                },
-                                onApplyCustomRange: () {
-                                  setState(() {
-                                    _showCustomRange = false;
-                                    _timeRange = 'custom range';
-                                  });
-                                },
-                                onCancelCustomRange:
-                                    () => setState(
-                                      () => _showCustomRange = false,
-                                    ),
-                              ),
-                            ],
-                          ),
+                _DetailTopBar(
+                  horizontalPadding: horizontalPadding,
+                  onOpenEnvironment:
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder:
+                              (_) => EnvManagementPage(projectId: project.id),
                         ),
                       ),
-                    ],
+                  onOpenSettings:
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => SettingsPage(projectId: project.id),
+                        ),
+                      ),
+                ),
+                Expanded(
+                  child: ColoredBox(
+                    color: _DetailPalette.background,
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPadding,
+                        8,
+                        horizontalPadding,
+                        48,
+                      ),
+                      children: [
+                        // 1. Breadcrumbs & Header
+                        _ProjectHeaderIntro(
+                          projectName: project.name,
+                          repoProvider: project.repoProvider,
+                          isRunning: isRunning,
+                          port: project.port,
+                          onManualDeploy: () async {
+                            if (project.isLive) {
+                              if (activeSession != null) {
+                                await backendNotifier.stopSession(
+                                  sessionId: activeSession.id,
+                                );
+                              }
+                            } else {
+                              await backendNotifier.startSession(
+                                projectId: project.id,
+                              );
+                            }
+                          },
+                          controlKey: _controlKey,
+                        ),
+                        const SizedBox(height: 32),
+
+                        // 2. Metadata Grid (service id, repository, live url / subdomain)
+                        _MetadataGrid(
+                          key: _endpointKey,
+                          serviceId: serviceId,
+                          repo: repoLabel,
+                          liveUrl: liveUrl.replaceFirst(
+                            RegExp(r'^https?://'),
+                            '',
+                          ),
+                          subdomain: subdomainUrl,
+                          subdomainStatus: project.liveUrlStatus,
+                          onCopyId: () {
+                            Clipboard.setData(ClipboardData(text: apiUrl));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('API URL copied')),
+                            );
+                          },
+                          onOpenUrl: () => _openUrl(subdomainUrl),
+                          onEditSubdomain: () => _editSubdomain(project),
+                        ),
+                        const SizedBox(height: 48),
+
+                        // 3. Environment Variables
+                        _EnvVariablesSection(
+                          envVars: project.envVars,
+                          onManage:
+                              () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder:
+                                      (_) => EnvManagementPage(
+                                        projectId: project.id,
+                                      ),
+                                ),
+                              ),
+                        ),
+                        const SizedBox(height: 48),
+
+                        // 4. System Status
+                        _SystemStatusSection(
+                          key: _configKey,
+                          deviceLabel:
+                              device.cpuLabel.isNotEmpty
+                                  ? device.cpuLabel
+                                  : 'IQOO 9se',
+                          batteryPercent: device.batteryPercent,
+                          charging: device.batteryCharging,
+                          cpuPct: cpuPct,
+                          ramLabel:
+                              '${ramUsed.toStringAsFixed(1)}GB / ${device.ramGb}GB',
+                          ramPct: ramPct,
+                          storageLabel:
+                              '${device.freeStorageGb.toStringAsFixed(1)}GB free',
+                          storagePct: storagePct,
+                        ),
+                        const SizedBox(height: 48),
+
+                        // 5. Active Runtime Status
+                        _ActiveRuntimeSection(
+                          projectName: project.name,
+                          isRunning: isRunning,
+                          port: project.port,
+                          repoProvider: project.repoProvider,
+                        ),
+                        const SizedBox(height: 48),
+
+                        // 6. Runtime Logs Terminal
+                        _RuntimeLogsSection(
+                          key: _logsKey,
+                          logs: logs,
+                          logSearchController: _logSearchController,
+                          logScrollController: _logScrollController,
+                          terminalHeight: terminalHeight,
+                          timeRange: _timeRange,
+                          showCustomRange: _showCustomRange,
+                          logsFullscreen: _logsFullscreen,
+                          onSearchChanged: () => setState(() {}),
+                          onToggleFullscreen:
+                              () => setState(
+                                () => _logsFullscreen = !_logsFullscreen,
+                              ),
+                          onScrollToBottom: _scrollLogsToBottom,
+                          onTimeRangeTap: () {
+                            setState(() {
+                              _showCustomRange = !_showCustomRange;
+                              if (!_showCustomRange) {
+                                _timeRange = 'last hour';
+                              }
+                            });
+                          },
+                          onApplyCustomRange: () {
+                            setState(() {
+                              _showCustomRange = false;
+                              _timeRange = 'custom range';
+                            });
+                          },
+                          onCancelCustomRange:
+                              () => setState(() => _showCustomRange = false),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ==========================================
-// MESH BACKGROUND
-// ==========================================
-class _MeshBackground extends StatelessWidget {
-  const _MeshBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: DecoratedBox(
-        decoration: const BoxDecoration(color: _DetailPalette.background),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(-0.6, -0.4),
-              radius: 1.2,
-              colors: [
-                Colors.white.withValues(alpha: 0.01),
-                Colors.transparent,
-              ],
-            ),
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.8, 0.7),
-                radius: 1.0,
-                colors: [
-                  Colors.white.withValues(alpha: 0.01),
-                  Colors.transparent,
-                ],
-              ),
             ),
           ),
         ),
@@ -552,7 +494,7 @@ class _DetailTopBar extends StatelessWidget {
       height: 64,
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       decoration: BoxDecoration(
-        color: _DetailPalette.background.withValues(alpha: 0.8),
+        color: _DetailPalette.background,
         border: Border(
           bottom: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
         ),
@@ -2120,13 +2062,6 @@ class _PulseStatusIndicatorState extends State<_PulseStatusIndicator>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: widget.color,
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.color.withValues(alpha: 0.4),
-                    blurRadius: 4,
-                    spreadRadius: 1,
-                  ),
-                ],
               ),
             ),
           ],

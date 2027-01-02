@@ -9,7 +9,7 @@ abstract final class AppTheme {
   static const popupRadius = BorderRadius.all(Radius.circular(12));
   static const popupShape = RoundedRectangleBorder(
     borderRadius: popupRadius,
-    side: BorderSide(color: Color(0xccffffff)),
+    side: BorderSide(color: AppPalette.border),
   );
 
   static ThemeData get dark {
@@ -127,7 +127,7 @@ abstract final class AppTheme {
         modalBarrierColor: popupBarrier,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-          side: BorderSide(color: Color(0xccffffff)),
+          side: BorderSide(color: AppPalette.border),
         ),
       ),
       popupMenuTheme: const PopupMenuThemeData(
