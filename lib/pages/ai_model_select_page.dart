@@ -693,178 +693,206 @@ class _ModelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final inset = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
     final meta = _metaFor(model);
     final displayName = model.name.toLowerCase();
     final download = this.download;
     final downloaded = download?.status == ModelDownloadStatus.downloaded;
     final downloading = download?.status == ModelDownloadStatus.downloading;
-    final bg = BoxDecoration(
-      color: _SelectPalette.surfaceCard,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(
-        color: Colors.white.withValues(alpha: selected ? 0.4 : 0.05),
+    const radius = BorderRadius.all(Radius.circular(16));
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        color: _SelectPalette.surfaceCard,
+        borderRadius: radius,
       ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: bg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, box) {
-                      final info = Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.05),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.1),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(
+          color: selected ? AppPalette.teal : AppPalette.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(inset),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final info = Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF262625),
+                            border: Border.all(color: AppPalette.border),
+                          ),
+                          child: Icon(
+                            meta.icon,
+                            size: 22,
+                            color: _SelectPalette.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                displayName,
+                                style: GoogleFonts.spaceMono(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.36,
+                                  color: _SelectPalette.primary,
+                                ),
                               ),
-                            ),
-                            child: Icon(
-                              meta.icon,
-                              color: _SelectPalette.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  displayName,
-                                  style: GoogleFonts.spaceMono(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.36,
-                                    color: _SelectPalette.primary,
-                                  ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'ARCHITECTURE: ${meta.architecture.toUpperCase()}',
+                                style: GoogleFonts.spaceMono(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppPalette.teal,
                                 ),
-                                Text(
-                                  'architecture: ${meta.architecture}',
-                                  style: GoogleFonts.spaceMono(
-                                    fontSize: 8,
-                                    letterSpacing: 0.8,
-                                    color: _SelectPalette.textDim,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      );
-                      final badge = _Badge(
-                        label: meta.badge,
-                        color: meta.badgeColor,
-                        borderColor: meta.badgeBorderColor,
-                      );
-                      if (box.maxWidth <
-                          100 +
-                              MediaQuery.textScalerOf(context).scale(18) * 12) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [info, const SizedBox(height: 12), badge],
-                        );
-                      }
-                      return Row(
+                        ),
+                      ],
+                    );
+                    final badge = _Badge(
+                      label: meta.badge,
+                      color: meta.badgeColor,
+                      borderColor: meta.badgeBorderColor,
+                    );
+                    if (box.maxWidth <
+                        88 + MediaQuery.textScalerOf(context).scale(16) * 10) {
+                      return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: info),
-                          const SizedBox(width: 12),
-                          badge,
-                        ],
+                        children: [info, const SizedBox(height: 12), badge],
                       );
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                  _MetadataRow(meta: meta),
-                  if (downloading) ...[
-                    const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: download!.progress,
-                        minHeight: 8,
-                        backgroundColor: Colors.white.withValues(alpha: 0.08),
-                        color: _SelectPalette.primary,
-                      ),
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: info),
+                        const SizedBox(width: 8),
+                        badge,
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+                _MetadataRow(meta: meta),
+                if (downloading) ...[
+                  const SizedBox(height: 16),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: download!.progress,
+                      minHeight: 8,
+                      backgroundColor: AppPalette.border,
+                      color: _SelectPalette.primary,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'downloading ${(download.progress * 100).round()}%',
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 10,
-                        color: _SelectPalette.textDim,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'downloading ${(download.progress * 100).round()}%',
+                    style: GoogleFonts.spaceMono(
+                      fontSize: 10,
+                      color: AppPalette.teal,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: inset, vertical: 8),
+            decoration: const BoxDecoration(
+              color: Color(0xFF282827),
+              border: Border(top: BorderSide(color: AppPalette.border)),
+            ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final stacked =
+                    box.maxWidth <
+                    80 + MediaQuery.textScalerOf(context).scale(14) * 12;
+                final status = Row(
+                  children: [
+                    Icon(meta.footerIcon, size: 16, color: AppPalette.teal),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        downloaded
+                            ? 'model ready on device'
+                            : downloading
+                            ? 'fetching weights…'
+                            : meta.footerText,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1,
+                          color: AppPalette.teal,
+                        ),
                       ),
                     ),
                   ],
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
-                border: Border(
-                  top: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        meta.footerIcon,
-                        size: 18,
-                        color: _SelectPalette.textDim,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          downloaded
-                              ? 'model ready on device'
-                              : downloading
-                              ? 'fetching weights…'
-                              : meta.footerText,
-                          style: GoogleFonts.spaceMono(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1,
-                            color: _SelectPalette.textDim,
-                          ),
-                        ),
-                      ),
-                    ],
+                );
+                final action = ElevatedButton(
+                  onPressed: downloading ? null : onContinue,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    backgroundColor: AppPalette.primary,
+                    foregroundColor: _SelectPalette.onPrimaryFixed,
+                    disabledBackgroundColor: AppPalette.border,
+                    disabledForegroundColor: AppPalette.teal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    textStyle: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(
+                      fontSize: 14,
+                      letterSpacing: 0.8,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.end,
-                    children: [
-                      _ContinueButton(
-                        enabled: !downloading,
-                        onPressed: onContinue,
+                  child: const Text('CONTINUE', textAlign: TextAlign.center),
+                );
+                if (stacked) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [status, const SizedBox(height: 16), action],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: status),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: (box.maxWidth / 2).clamp(
+                        0.0,
+                        32 + MediaQuery.textScalerOf(context).scale(14) * 7,
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                      child: action,
+                    ),
+                  ],
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -884,18 +912,20 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.2),
+        color: Color.lerp(AppPalette.surface, color, 0.2),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: borderColor.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: Color.lerp(AppPalette.surface, borderColor, 0.3)!,
+        ),
       ),
       child: Text(
-        label,
+        label.toUpperCase(),
         style: GoogleFonts.spaceMono(
           fontSize: 10,
           fontWeight: FontWeight.w700,
-          letterSpacing: 1.6,
+          letterSpacing: 0.8,
           color: _SelectPalette.primary,
         ),
       ),
@@ -913,8 +943,8 @@ class _MetadataRow extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-        color: Colors.white.withValues(alpha: 0.02),
+        border: Border.all(color: AppPalette.border),
+        color: AppPalette.surfaceAlt,
       ),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
@@ -922,21 +952,13 @@ class _MetadataRow extends StatelessWidget {
           // Reserve enough room for "quantization" and the cell padding.
           final stacked =
               box.maxWidth <
-              3 * (32 + MediaQuery.textScalerOf(context).scale(8) * 9);
+              2 + 3 * (12 + MediaQuery.textScalerOf(context).scale(9) * 8);
           final cells = [
-            _MetaCell(
-              label: 'parameters',
-              value: meta.parameters,
-              stacked: stacked,
-            ),
-            _MetaCell(
-              label: 'quantization',
-              value: meta.quantization,
-              stacked: stacked,
-            ),
-            _MetaCell(label: 'vram req', value: meta.vramReq, stacked: stacked),
+            _MetaCell(label: 'parameters', value: meta.parameters),
+            _MetaCell(label: 'quantization', value: meta.quantization),
+            _MetaCell(label: 'vram req', value: meta.vramReq),
           ];
-          final separator = Colors.white.withValues(alpha: 0.05);
+          const separator = AppPalette.border;
           if (stacked) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -950,6 +972,7 @@ class _MetadataRow extends StatelessWidget {
           }
           return IntrinsicHeight(
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, cell) in cells.indexed) ...[
                   if (i > 0) Container(width: 1, color: separator),
@@ -965,13 +988,7 @@ class _MetadataRow extends StatelessWidget {
 }
 
 class _MetaCell extends StatelessWidget {
-  const _MetaCell({
-    required this.label,
-    required this.value,
-    required this.stacked,
-  });
-
-  final bool stacked;
+  const _MetaCell({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -979,23 +996,21 @@ class _MetaCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Wrap(
-        direction: stacked ? Axis.horizontal : Axis.vertical,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment:
-            stacked ? WrapCrossAlignment.center : WrapCrossAlignment.start,
-        spacing: stacked ? 12 : 4,
-        runSpacing: 4,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label,
+            label.toUpperCase(),
             style: GoogleFonts.spaceMono(
-              fontSize: 8,
-              letterSpacing: 0.8,
-              color: _SelectPalette.textDim,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+              color: AppPalette.teal,
             ),
           ),
+          const SizedBox(height: 2),
           Text(
             value,
             style: GoogleFonts.spaceMono(
@@ -1009,22 +1024,16 @@ class _MetaCell extends StatelessWidget {
   }
 }
 
-class _ContinueButton extends StatefulWidget {
-  const _ContinueButton({
-    required this.onPressed,
-    this.label = 'CONTINUE',
-    this.enabled = true,
-  });
+class _GetButton extends StatefulWidget {
+  const _GetButton({required this.onPressed});
 
   final VoidCallback onPressed;
-  final String label;
-  final bool enabled;
 
   @override
-  State<_ContinueButton> createState() => _ContinueButtonState();
+  State<_GetButton> createState() => _GetButtonState();
 }
 
-class _ContinueButtonState extends State<_ContinueButton> {
+class _GetButtonState extends State<_GetButton> {
   bool _pressed = false;
 
   @override
@@ -1033,26 +1042,23 @@ class _ContinueButtonState extends State<_ContinueButton> {
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.enabled ? widget.onPressed : null,
+      onTap: widget.onPressed,
       child: AnimatedScale(
-        scale: _pressed && widget.enabled ? 0.95 : 1,
+        scale: _pressed ? 0.95 : 1,
         duration: const Duration(milliseconds: 100),
-        child: Opacity(
-          opacity: widget.enabled ? 1 : 0.4,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
-            decoration: BoxDecoration(
-              color: _SelectPalette.primary,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              widget.label,
-              style: GoogleFonts.spaceMono(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.6,
-                color: _SelectPalette.onPrimaryFixed,
-              ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+          decoration: BoxDecoration(
+            color: _SelectPalette.primary,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            'GET',
+            style: GoogleFonts.spaceMono(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.6,
+              color: _SelectPalette.onPrimaryFixed,
             ),
           ),
         ),
@@ -1714,7 +1720,7 @@ class _FileRow extends StatelessWidget {
               ],
             ),
           ),
-          _ContinueButton(label: 'GET', onPressed: onDownload),
+          _GetButton(onPressed: onDownload),
         ],
       ),
     );
