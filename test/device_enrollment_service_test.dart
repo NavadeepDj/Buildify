@@ -119,6 +119,50 @@ void main() {
     }
   });
 
+  test(
+    'presence never enrolls implicitly and uses only the stored device credential',
+    () async {
+      var calls = 0;
+      final client = service((request) async {
+        calls++;
+        expect(request.method, 'POST');
+        expect(request.url.path, '/functions/v1/management/v1/agent/heartbeat');
+        expect(request.body, isEmpty);
+        expect(
+          request.headers['Authorization'],
+          startsWith('Bearer hny_device_$_device.'),
+        );
+        expect(
+          request.headers['Authorization'],
+          isNot(contains('owner-token')),
+        );
+        final now = DateTime.utc(2026, 12, 14);
+        return _response(200, {
+          'id': _device,
+          'server_time': now.toIso8601String(),
+          'online_until':
+              now.add(const Duration(seconds: 90)).toIso8601String(),
+        });
+      });
+      expect(await client.heartbeat(_owner), false);
+      expect(calls, 0);
+      values['test.supabase.co_$_owner'] = jsonEncode({
+        'enrollmentId': _request,
+        'name': 'Windows PC',
+        'secret': 'A' * 43,
+        'deviceId': _device,
+      });
+      expect(await client.heartbeat(_owner), true);
+      expect(calls, 1);
+      sessions.owner = _other;
+      await expectLater(
+        client.heartbeat(_owner),
+        throwsA(isA<DeviceEnrollmentFailure>()),
+      );
+      expect(calls, 1);
+    },
+  );
+
   for (final platform in DeviceEnrollmentPlatform.values) {
     test(
       '${platform.name}: retry after restart preserves the saved credential',
