@@ -10,7 +10,7 @@ import {
 const faqs = [
   {
     q: "What's the difference between Free and Pro?",
-    a: "The core app and local Wi-Fi hosting (e.g. 192.168.1.5:8080) are completely free and open-source forever. Buildify Pro ($3/mo) gives you a persistent custom subdomain (you.buildify.me), a web dashboard to track requests and latency, and priority model downloads. Pro turns your phone into a true cloud endpoint.",
+    a: "The core app and local Wi-Fi hosting (e.g. 192.168.1.5:8080) are completely free and open-source forever. HostAny Pro ($3/mo) gives you a persistent custom subdomain (you.buildify.me), a web dashboard to track requests and latency, and priority model downloads. Pro turns your phone into a true cloud endpoint.",
   },
   {
     q: "How does the custom subdomain (buildify.me) work?",
@@ -26,11 +26,11 @@ const faqs = [
   },
   {
     q: "Will it kill my battery?",
-    a: "Sustained inference is hot work. Buildify has auto-stop guards out of the box: idle timeout, low-battery cutoff, and thermal severity. You can tune each from the Home screen to protect your device.",
+    a: "Sustained inference is hot work. HostAny has auto-stop guards out of the box: idle timeout, low-battery cutoff, and thermal severity. You can tune each from the Home screen to protect your device.",
   },
   {
     q: "Is the code open?",
-    a: "Yes! Buildify follows an Open Core model. The Android app and inference bridge are on GitHub and MIT-licensed. The backend infrastructure that powers the Pro features (tunnels, dashboard) is proprietary SaaS.",
+    a: "Yes! HostAny follows an Open Core model. The Android app and inference bridge are on GitHub and MIT-licensed. The backend infrastructure that powers the Pro features (tunnels, dashboard) is proprietary SaaS.",
   },
   {
     q: "Which phones can handle this?",

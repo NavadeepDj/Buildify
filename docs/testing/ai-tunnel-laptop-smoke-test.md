@@ -2,7 +2,7 @@
 
 > **Issue:** #104 · **Branch:** `test/ai-tunnel-laptop-smoke-test`
 
-This runbook validates that a phone-hosted llama.cpp model (served via the Buildify app) is reachable from a laptop over a Cloudflare Tunnel, before you commit the tunnel URL to the project or open a PR.
+This runbook validates that a phone-hosted llama.cpp model (served via the HostAny app) is reachable from a laptop over a Cloudflare Tunnel, before you commit the tunnel URL to the project or open a PR.
 
 ---
 
@@ -10,7 +10,7 @@ This runbook validates that a phone-hosted llama.cpp model (served via the Build
 
 | Item | Value |
 |---|---|
-| Phone model | Any Android running Buildify |
+| Phone model | Any Android running HostAny |
 | App server port | `8080` (default, configurable in UI) |
 | Tunnel tool | `cloudflared` (Cloudflare Tunnel CLI) |
 | Laptop OS | Windows / macOS / Linux |
@@ -20,7 +20,7 @@ This runbook validates that a phone-hosted llama.cpp model (served via the Build
 
 ## Prerequisites
 
-- [ ] Buildify app installed and a model downloaded on the phone
+- [ ] HostAny app installed and a model downloaded on the phone
 - [ ] `cloudflared` installed on the phone (or laptop acting as relay)
 - [ ] Laptop has `curl` or Postman available
 
@@ -28,7 +28,7 @@ This runbook validates that a phone-hosted llama.cpp model (served via the Build
 
 ## Phase A — Start the model server on the phone
 
-1. Open the Buildify app.
+1. Open the HostAny app.
 2. Select a downloaded model and tap **Start Server**.
 3. Confirm the status bar shows **Server Running** and note the local IP + port (e.g. `192.168.1.5:8080`).
 
@@ -94,7 +94,7 @@ Note the `timings` block in the response:
 ## Phase D — Teardown
 
 1. Stop the Cloudflare tunnel (`Ctrl+C` on `cloudflared`).
-2. Tap **Stop Server** in the Buildify app.
+2. Tap **Stop Server** in the HostAny app.
 3. Confirm the tunnel URL returns 502/404 (tunnel is down).
 
 ---

@@ -116,7 +116,7 @@ export function Features() {
           <span className="text-brand-gradient">from your pocket.</span>
         </h2>
         <p className="mt-4 text-balance text-muted-foreground">
-          Buildify is a single Android app — an OpenAI-compatible server, a
+          HostAny is a single Android app — an OpenAI-compatible server, a
           backend host, and a set of safety guards. Real hosting from a real
           phone.
         </p>

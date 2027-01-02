@@ -13,7 +13,7 @@ test('all configured speech languages retain the complete current tool and appro
   assert.deepEqual(new Set(Object.keys(config.languages)), new Set(buildifyLanguages));
   for (const language of buildifyLanguages) {
     assert.ok(config.languages[language].system_prompt.startsWith(policy));
-    assert.equal(config.languages[language].agent_name, 'Buildify');
+    assert.equal(config.languages[language].agent_name, 'HostAny');
   }
   assert.match(config.languages.hi.handoff_message, /हिंदी/);
   assert.match(config.languages.te.handoff_message, /తెలుగు/);

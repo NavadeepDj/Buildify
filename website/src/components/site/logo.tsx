@@ -7,7 +7,7 @@ export function Logo({ className }: { className?: string }) {
         "relative inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg",
         className
       )}
-      aria-label="Buildify logo"
+      aria-label="HostAny logo"
     >
       <span
         aria-hidden

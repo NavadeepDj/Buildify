@@ -14,7 +14,7 @@ if (Test-Path -LiteralPath $sessionPath) {
     if ($existing.ok) {
       foreach ($property in $previousSession.PSObject.Properties) { $session[$property.Name] = $property.Value }
       $status = $existing
-      Write-Output 'Reusing the running Buildify app; checking its tool connection.'
+      Write-Output 'Reusing the running HostAny app; checking its tool connection.'
     }
   } catch { }
 }

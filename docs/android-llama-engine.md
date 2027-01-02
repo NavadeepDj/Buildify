@@ -44,7 +44,7 @@ That is **SELinux + W^X policy**, not a missing `INTERNET` permission or “stor
 ## Official tarball vs random Windows build
 
 - Use **`llama-*-bin-android-arm64.tar.gz`** from releases — **not** Windows x64 binaries.
-- The tarball contains many tools (`llama-cli`, `llama-bench`, …). For Buildify you only need **`llama-server`** + the **`.so` set** it depends on (see docs / README in jniLibs).
+- The tarball contains many tools (`llama-cli`, `llama-bench`, …). For HostAny you only need **`llama-server`** + the **`.so` set** it depends on (see docs / README in jniLibs).
 
 ## Emulator
 

@@ -7,7 +7,7 @@ import { listDocs, docHref } from "@/lib/docs";
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "Architecture, models, API, security, troubleshooting — everything you need to ship Buildify.",
+    "Architecture, models, API, security, troubleshooting — everything you need to ship HostAny.",
 };
 
 export default async function DocsIndexPage() {
@@ -21,10 +21,10 @@ export default async function DocsIndexPage() {
           Docs
         </span>
         <h1 className="mt-4 text-4xl font-bold tracking-tight">
-          Buildify documentation
+          HostAny documentation
         </h1>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Everything Buildify knows about itself. Read the architecture before
+          Everything HostAny knows about itself. Read the architecture before
           you read the code, then jump to the specific guide you need.
         </p>
       </div>

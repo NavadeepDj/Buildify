@@ -1,18 +1,18 @@
-# Have Bolna call your phone with Buildify status
+# Have Bolna call your phone with HostAny status
 
 This guide sets up an ordinary incoming telephone call to your Android phone.
-Buildify reads its status, and a separate Bolna notification agent tells you
+HostAny reads its status, and a separate Bolna notification agent tells you
 that timestamped snapshot. Answer in your phone's normal dialer. Keep the
-computer running the helper and the selected Buildify host online.
+computer running the helper and the selected HostAny host online.
 
-The notification agent has no Buildify action tools. Use the interactive voice
+The notification agent has no HostAny action tools. Use the interactive voice
 operator to request changes; this callback reports an observation.
 
 ## Current setup
 
 The live configuration check found a valid Bolna API key, zero telephone numbers
 listed in the account, and no configured callback recipient or caller ID. A
-read-only preview reached the Windows Buildify host. No telephone call was placed
+read-only preview reached the Windows HostAny host. No telephone call was placed
 and no notification agent was created during these checks.
 
 The existing phone-browser helper currently targets the laptop. The callback
@@ -22,7 +22,7 @@ phone does not automatically mean its tools run on Android.
 ## 1. Connect a caller number
 
 In the [Bolna dashboard](https://platform.bolna.ai/agent-studio), connect a
-telephone provider and a voice-enabled caller number. The current Buildify
+telephone provider and a voice-enabled caller number. The current HostAny
 operator uses Plivo. Follow [Plivo's Bolna connection guide](https://www.plivo.com/docs/audio-streaming/integration-guides/bolna)
 to connect your account under **Settings → Integrations → Plivo**. Complete the
 provider's activation requirements and ensure the accounts have call credit.

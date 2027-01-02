@@ -65,7 +65,7 @@ export function SiteFooter() {
             <Link href="/" className="flex items-center gap-2">
               <Logo className="h-8 w-8" />
               <span className="text-base font-semibold tracking-tight">
-                Buildify
+                HostAny
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
@@ -119,7 +119,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/5 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} Buildify. Built on top of{" "}
+            © {new Date().getFullYear()} HostAny. Built on top of{" "}
             <a
               href="https://github.com/ggml-org/llama.cpp"
               className="underline-offset-2 hover:underline"

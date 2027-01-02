@@ -20,8 +20,8 @@ const siteUrl = "https://buildify.me";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Buildify · Your phone speaks API now",
-    template: "%s · Buildify",
+    default: "HostAny · Your phone speaks API now",
+    template: "%s · HostAny",
   },
   description:
     "Turn your Android phone into a private AI and backend HTTP server. Open-source, local, free base. Stop renting cloud servers — your pocket is the cloud now.",
@@ -31,24 +31,24 @@ export const metadata: Metadata = {
     "llama.cpp android",
     "private ai",
     "offline ai",
-    "buildify",
+    "hostany",
     "gguf",
     "ollama on phone",
     "custom domain",
     "pricing",
   ],
-  authors: [{ name: "Buildify" }],
+  authors: [{ name: "HostAny" }],
   openGraph: {
-    title: "Buildify · Host anything from your pocket",
+    title: "HostAny · Host anything from your pocket",
     description:
       "Open-source Android app that runs local LLMs and exposes an OpenAI-compatible API on your Wi-Fi or public tunnel.",
     url: siteUrl,
-    siteName: "Buildify",
+    siteName: "HostAny",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buildify · Your phone speaks API now",
+    title: "HostAny · Your phone speaks API now",
     description:
       "Open-source Android app that runs local LLMs and exposes an OpenAI-compatible API on your Wi-Fi.",
   },

@@ -1,4 +1,4 @@
-# Contributing to Buildify
+# Contributing to HostAny
 
 Thanks for your interest in contributing! This guide covers how to get set up,
 the quality bar, and how to propose changes.

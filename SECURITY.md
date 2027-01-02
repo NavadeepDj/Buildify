@@ -21,7 +21,7 @@ before any public disclosure.
 
 ## Scope & threat model
 
-Buildify turns a device into a local LLM HTTP server that can be exposed
+HostAny turns a device into a local LLM HTTP server that can be exposed
 publicly through a tunnel. Security-sensitive areas include:
 
 - **The HTTP server** (`lib/services/static_site_server.dart`, the AI server) —

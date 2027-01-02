@@ -32,7 +32,7 @@ if (!(Test-Path -LiteralPath $cloudflared)) { throw 'The local cloudflared execu
 if ($plan.runOn -eq 'phone') {
   if ($FromClipboard -and $PairingFile) { throw 'Choose a pairing file or clipboard input.' }
   $pairingText = if ($FromClipboard) { Get-Clipboard -Raw } elseif ($PairingFile) { Get-Content -LiteralPath $PairingFile -Raw } else {
-    throw 'Enable Call Buildify in the APK, copy pairing details, then use -FromClipboard or -PairingFile <private-file>.'
+    throw 'Enable Call HostAny in the APK, copy pairing details, then use -FromClipboard or -PairingFile <private-file>.'
   }
   $null = $pairingText | & node $routingScript 'configure-android' @routingArgs
 } else {
@@ -45,7 +45,7 @@ $helper = $null
 $ready = $false
 try {
   & node (Join-Path $PSScriptRoot 'connect-bolna-status.mjs') "--session=$sessionPath"
-  if ($LASTEXITCODE -ne 0) { throw "Bolna pairing failed for $($plan.runOn) mode. Keep the selected Buildify host connected and retry." }
+  if ($LASTEXITCODE -ne 0) { throw "Bolna pairing failed for $($plan.runOn) mode. Keep the selected HostAny host connected and retry." }
   $tunnelLog = Join-Path $demoDir 'webcall-tunnel.log'
   $tunnel = Start-Process -FilePath $cloudflared -ArgumentList @('tunnel', '--url', "http://127.0.0.1:$Port", '--no-autoupdate') -WindowStyle Hidden -RedirectStandardError $tunnelLog -RedirectStandardOutput (Join-Path $demoDir 'webcall-tunnel.stdout.log') -PassThru
   $deadline = [DateTime]::UtcNow.AddSeconds(45)
@@ -77,10 +77,10 @@ try {
   $ready = $true
   Write-Output "Voice ready in $($plan.runOn) mode. Your private phone call link is in $stateFile (phone_url)."
   if ($plan.runOn -eq 'phone') {
-    Write-Output 'Paste phone_url into Call Buildify in the APK, then tap Call with Bolna. Keep this computer online.'
+    Write-Output 'Paste phone_url into Call HostAny in the APK, then tap Call with Bolna. Keep this computer online.'
     Write-Output 'Disconnect voice separately in the APK to revoke Android pairing.'
   } else {
-    Write-Output 'Open phone_url in Chrome on your phone. Keep Buildify and this laptop online. Android pairing is not required.'
+    Write-Output 'Open phone_url in Chrome on your phone. Keep HostAny and this laptop online. Android pairing is not required.'
   }
   Write-Output "Stop this helper with ./scripts/stop-android-voice.ps1 -RunOn $($plan.runOn)."
 } finally {

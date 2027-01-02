@@ -1,4 +1,4 @@
-Buildify AI Server — bundled native binaries (Android arm64)
+HostAny AI Server — bundled native binaries (Android arm64)
 
 Why this folder (and not assets/):
   Android 10+ refuses to execute files from app writable storage

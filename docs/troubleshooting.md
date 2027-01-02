@@ -29,7 +29,7 @@ Symptoms: immediate crash, `Exec format error`, or linker errors.
 
 ## LAN cannot reach phone
 
-- Server must bind **`0.0.0.0`** (Buildify passes this to llama-server).
+- Server must bind **`0.0.0.0`** (HostAny passes this to llama-server).
 - Same Wi‑Fi segment; some routers isolate clients (“AP isolation”).
 - Firewall / VPN on PC or phone.
 - Wrong IP (Wi‑Fi IP changes with DHCP).

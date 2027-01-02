@@ -43,7 +43,7 @@ if ($PreviousHelperScript) {
 $processId = [int]$state.pid
 $process = Get-CimInstance Win32_Process -Filter "ProcessId=$processId" -ErrorAction SilentlyContinue
 if ($process -and ($process.Name -ne 'node.exe' -or !$process.CommandLine -or $process.CommandLine.Replace('/', '\').IndexOf($expectedPreviousScript.Replace('/', '\'), [StringComparison]::OrdinalIgnoreCase) -lt 0)) {
-  throw 'The recorded process is no longer the Buildify call helper. It was not stopped.'
+  throw 'The recorded process is no longer the HostAny call helper. It was not stopped.'
 }
 if ($process -and ($Target -ne 'windows' -or $process.CommandLine -match '--session=')) {
   $sessionArgument = [regex]::Escape("--session=$sessionPath".Replace('/', '\'))

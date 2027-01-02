@@ -47,7 +47,7 @@ export function Waitlist() {
         throw new Error(data.error ?? "Something went wrong");
       }
       setStatus("success");
-      toast.success("You’re on the list. Welcome to Buildify.");
+      toast.success("You’re on the list. Welcome to HostAny.");
       confettiRef.current?.fire({
         particleCount: 140,
         spread: 90,

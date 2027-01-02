@@ -22,7 +22,7 @@ export function LiveDemo() {
           <span className="text-brand-gradient">One answer from your pocket.</span>
         </h2>
         <p className="mt-4 text-balance text-muted-foreground">
-          This is a real Buildify response, formatted exactly the way you&apos;d
+          This is a real HostAny response, formatted exactly the way you&apos;d
           see it in Postman. No mock, no cloud.
         </p>
       </div>

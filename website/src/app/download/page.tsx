@@ -71,7 +71,7 @@ export default function DownloadPage() {
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-muted-foreground">
             <span className="flex h-2 w-2 rounded-full bg-[oklch(0.82_0.16_195)]" />
-            Buildify Release v0.1.0-beta
+            HostAny Release v0.1.0-beta
           </div>
 
           <h1 className="mt-6 text-balance text-4xl font-bold tracking-tight sm:text-6xl">
@@ -134,7 +134,7 @@ export default function DownloadPage() {
                     <Smartphone className="h-6 w-6 text-[oklch(0.82_0.16_195)]" />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-bold tracking-tight">Buildify Android Server</h2>
+                    <h2 className="text-2xl font-bold tracking-tight">HostAny Android Server</h2>
                     <p className="text-xs text-muted-foreground">Version 0.1.0-beta · ARM64-v8a</p>
                   </div>
                 </div>

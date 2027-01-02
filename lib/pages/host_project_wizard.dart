@@ -827,7 +827,7 @@ class _GithubConnectPageState extends State<GithubConnectPage>
                         ),
                     child: const Text('Copy code and open GitHub'),
                   ),
-                  const Text('Approve on GitHub to return to Buildify.'),
+                  const Text('Approve on GitHub to return to HostAny.'),
                 ],
                 if (_busy || _managing)
                   const Padding(
@@ -1263,7 +1263,7 @@ class _HostProjectSelectPageState extends State<HostProjectSelectPage> {
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                'Choose an account to see the repositories shared with Buildify.',
+                                'Choose an account to see the repositories shared with HostAny.',
                                 style: TextStyle(color: _muted, fontSize: 16),
                               ),
                               SizedBox(height: compact ? 16 : 32),

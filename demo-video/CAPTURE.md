@@ -1,4 +1,4 @@
-# Capture guide — recording the real Buildify UI for the brief
+# Capture guide — recording the real HostAny UI for the brief
 
 You record 6 short clips of the **real app** (and one laptop terminal). I drop them into
 the brand-motion compositor (`demo-video/`) which frames them, adds the title cards,

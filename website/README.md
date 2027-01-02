@@ -1,6 +1,6 @@
-# Buildify · marketing site
+# HostAny · marketing site
 
-Promotional site for **Buildify AI Server** — `https://buildify.me`.
+Promotional site for **HostAny AI Server** — `https://buildify.me`.
 
 Built with Next.js 16 (App Router) + Tailwind 4 + shadcn/ui + Magic UI components.
 
@@ -59,7 +59,7 @@ Recommended next-up integrations:
 
 - **Resend** — confirmation email + transactional sends.
 - **Supabase / PlanetScale** — persistent storage if you grow past 100 signups.
-- **Loops.so** — onboarding + drip emails if Buildify becomes a product line.
+- **Loops.so** — onboarding + drip emails if HostAny becomes a product line.
 
 ## Customising
 

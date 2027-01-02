@@ -1,4 +1,4 @@
-# Buildify README brief — render guide
+# HostAny README brief — render guide
 
 A **~44s, 1280×720, looping** brief that composites your **real app screen recordings**
 into the brand motion (title cards, captions, particles, phone/terminal frames, fades),
@@ -57,7 +57,7 @@ ffmpeg -i buildify-brief.webm -vf "fps=20,scale=960:-1:flags=lanczos,split[s0][s
 
 Embed:
 ```md
-![Buildify demo](https://user-images.githubusercontent.com/…/buildify-brief.gif)
+![HostAny demo](https://user-images.githubusercontent.com/…/buildify-brief.gif)
 <!-- or MP4 uploaded to an issue/release: -->
 https://github.com/NavadeepDj/Buildify/assets/…/buildify-brief.mp4
 ```

@@ -80,7 +80,7 @@ const categories = [
 ];
 
 const competitors = [
-  { key: "buildify" as const, name: "Buildify", highlight: true },
+  { key: "buildify" as const, name: "HostAny", highlight: true },
   { key: "ollama" as const, name: "Ollama", highlight: false },
   { key: "openai" as const, name: "OpenAI API", highlight: false },
   { key: "cloudVm" as const, name: "Cloud VM", highlight: false },
@@ -97,7 +97,7 @@ export function Comparison() {
           Compare
         </span>
         <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-          See how Buildify{" "}
+          See how HostAny{" "}
           <span className="text-brand-gradient">stacks up.</span>
         </h2>
         <p className="mt-4 text-balance text-muted-foreground">
