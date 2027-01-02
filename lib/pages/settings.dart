@@ -15,17 +15,29 @@ import 'env_management_page.dart';
 // ==========================================
 // SHARED SETTINGS DROPDOWN
 // ==========================================
-class ProjectSettingsMenuButton extends StatelessWidget {
-  const ProjectSettingsMenuButton({
+class DetailSettingsMenuButton extends StatelessWidget {
+  const DetailSettingsMenuButton.project({
     super.key,
-    required this.onOpenEnvironment,
+    required VoidCallback onOpenEnvironment,
     required this.onOpenSettings,
     this.icon = Icons.settings_outlined,
     this.iconColor,
     this.iconSize = 20,
-  });
+  }) : isModel = false,
+       onOpenFeature = onOpenEnvironment;
 
-  final VoidCallback onOpenEnvironment;
+  const DetailSettingsMenuButton.model({
+    super.key,
+    required VoidCallback onOpenSkills,
+    required this.onOpenSettings,
+    this.iconColor,
+  }) : isModel = true,
+       onOpenFeature = onOpenSkills,
+       icon = Icons.settings_outlined,
+       iconSize = 24;
+
+  final bool isModel;
+  final VoidCallback onOpenFeature;
   final VoidCallback onOpenSettings;
   final IconData icon;
   final Color? iconColor;
@@ -34,7 +46,7 @@ class ProjectSettingsMenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
-      tooltip: 'Project settings',
+      tooltip: isModel ? 'Model settings' : 'Project settings',
       icon: Icon(
         icon,
         size: iconSize,
@@ -49,12 +61,15 @@ class ProjectSettingsMenuButton extends StatelessWidget {
         side: const BorderSide(color: _SettingsPalette.outlineVariant),
       ),
       onSelected: (value) {
-        if (value == 'environment') onOpenEnvironment();
+        if (value == 'feature') onOpenFeature();
         if (value == 'settings') onOpenSettings();
       },
       itemBuilder:
           (context) => [
-            _menuItem('environment', Icons.key_outlined, 'Environment'),
+            if (isModel)
+              _menuItem('feature', Icons.extension_outlined, 'Skills')
+            else
+              _menuItem('feature', Icons.key_outlined, 'Environment'),
             _menuItem('settings', Icons.settings_outlined, 'Settings'),
           ],
     );
@@ -1260,7 +1275,7 @@ class _SettingsTopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          ProjectSettingsMenuButton(
+          DetailSettingsMenuButton.project(
             onOpenEnvironment: fallbackEnvironment ?? () {},
             onOpenSettings: onOpenSettings,
           ),

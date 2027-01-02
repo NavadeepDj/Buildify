@@ -12,6 +12,8 @@ import '../models/ai_server_models.dart';
 import '../providers/ai_server_provider.dart';
 import '../services/subdomain.dart';
 import '../widgets/buildify_logo.dart';
+import 'settings.dart';
+import 'model_skills_page.dart';
 
 /// Project service detail — matches the Project---X HTML screen.
 class ServiceDetailPage extends ConsumerStatefulWidget {
@@ -232,7 +234,10 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
               SafeArea(
                 child: Column(
                   children: [
-                    _DetailTopBar(horizontalPadding: horizontalPadding),
+                    _DetailTopBar(
+                      model: model,
+                      horizontalPadding: horizontalPadding,
+                    ),
                     Expanded(
                       child: ColoredBox(
                         color: _DetailPalette.background,
@@ -503,7 +508,8 @@ class _MeshBackground extends StatelessWidget {
 }
 
 class _DetailTopBar extends StatelessWidget {
-  const _DetailTopBar({required this.horizontalPadding});
+  const _DetailTopBar({required this.model, required this.horizontalPadding});
+  final ModelProfile model;
 
   final double horizontalPadding;
 
@@ -562,18 +568,20 @@ class _DetailTopBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          IconButton(
-            tooltip: 'Model settings',
-            onPressed:
+          DetailSettingsMenuButton.model(
+            iconColor: _DetailPalette.onSurface,
+            onOpenSkills:
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ModelSkillsPage(model: model),
+                  ),
+                ),
+            onOpenSettings:
                 () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const _ModelSettingsPage(),
                   ),
                 ),
-            icon: const Icon(
-              Icons.settings_outlined,
-              color: _DetailPalette.onSurface,
-            ),
           ),
         ],
       ),

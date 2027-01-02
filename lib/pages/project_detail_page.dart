@@ -694,7 +694,7 @@ class _DetailTopBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          ProjectSettingsMenuButton(
+          DetailSettingsMenuButton.project(
             onOpenEnvironment: onOpenEnvironment,
             onOpenSettings: onOpenSettings,
             iconColor: _DetailPalette.onSurface,

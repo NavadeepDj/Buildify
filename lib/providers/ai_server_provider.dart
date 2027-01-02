@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../models/ai_server_models.dart';
+import '../models/model_skill.dart';
 import '../services/native_server_bridge.dart';
 import '../services/server_bridge_factory.dart';
 import '../services/mdns_service.dart';
@@ -1211,6 +1212,17 @@ class AiServerController extends StateNotifier<AiServerState> {
     state = state.copyWith(tokenLimit: value.round());
   }
 
+  Future<List<ModelSkill>> loadSkills(String modelId) async {
+    final data = await _secure.read(key: 'model_skills_v1_$modelId');
+    if (data == null) return [];
+    return (jsonDecode(data) as List)
+        .map((entry) => ModelSkill.fromJson(entry as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveSkills(String modelId, List<ModelSkill> skills) =>
+      _secure.write(key: 'model_skills_v1_$modelId', value: jsonEncode(skills));
+
   Future<void> sendPrompt(String prompt) async {
     final cleaned = prompt.trim();
     if (cleaned.isEmpty) return;
@@ -1232,14 +1244,7 @@ class AiServerController extends StateNotifier<AiServerState> {
     final maxTokens = state.tokenLimit;
     final temperature = state.temperature;
     final url = Uri.parse('http://127.0.0.1:$port/v1/chat/completions');
-    final body = jsonEncode({
-      'messages': [
-        {'role': 'user', 'content': cleaned},
-      ],
-      'max_tokens': maxTokens,
-      'temperature': temperature,
-    });
-
+    final modelId = state.selectedModelId;
     final stopwatch = Stopwatch()..start();
     String answer;
     final sec = state.security;
@@ -1249,6 +1254,18 @@ class AiServerController extends StateNotifier<AiServerState> {
         'Authorization': 'Bearer ${sec.apiKey}',
     };
     try {
+      final skills = await loadSkills(modelId);
+      if (!mounted) return;
+      if (state.status != ServerStatus.running ||
+          state.selectedModelId != modelId ||
+          state.port != port) {
+        throw StateError('Server changed. Send the message again.');
+      }
+      final body = jsonEncode({
+        'messages': ModelSkill.messages(skills, cleaned),
+        'max_tokens': maxTokens,
+        'temperature': temperature,
+      });
       final resp = await http
           .post(url, headers: headers, body: body)
           .timeout(const Duration(seconds: 120));

@@ -307,6 +307,42 @@ void main() {
       expect(calls, 2);
     },
   );
+  testWidgets('access watcher detects revocation of the last repository', (
+    tester,
+  ) async {
+    final service = GithubAuthService(
+      client: MockClient(
+        (_) async => http.Response('{"installations":[]}', 200),
+      ),
+    );
+    addTearDown(service.close);
+    final result = service.waitForAccessChange('token', const [
+      GithubRepository(7, 'team/project', 'main'),
+    ], () => false);
+    await tester.pump(const Duration(seconds: 3));
+    expect(await result, isEmpty);
+  });
+
+  testWidgets('unchanged access times out without further requests', (
+    tester,
+  ) async {
+    var requests = 0;
+    final service = GithubAuthService(
+      client: MockClient((_) async {
+        requests++;
+        return http.Response('{"installations":[]}', 200);
+      }),
+    );
+    addTearDown(service.close);
+    final result = service.waitForAccessChange('token', const [], () => false);
+    await tester.pump(const Duration(minutes: 3));
+    expect(await result, isNull);
+    final count = requests;
+    expect(count, greaterThan(0));
+    await tester.pump(const Duration(seconds: 15));
+    expect(requests, count);
+  });
+
   for (final selection in ['all', 'selected']) {
     test(
       'refuses $selection installation with excessive permissions',
@@ -434,7 +470,9 @@ void main() {
                           'full_name': 'owner/last',
                           'language': 'Python',
                           'updated_at': '2026-01-16T12:00:00Z',
+                          'pushed_at': '2026-01-15T10:00:00Z',
                           'owner': {
+                            'type': 'Organization',
                             'avatar_url':
                                 'https://avatars.githubusercontent.com/u/123',
                           },
@@ -457,6 +495,10 @@ void main() {
       expect(repos.last.visibility, 'Public');
       expect(repos.last.language, 'Python');
       expect(repos.last.updatedAt, DateTime.utc(2026, 1, 16, 12));
+      expect(repos.last.pushedAt, DateTime.utc(2026, 1, 15, 10));
+      expect(repos.last.isOrganization, isTrue);
+      expect(repos.first.pushedAt, isNull);
+      expect(repos.first.isOrganization, isFalse);
       expect(
         repos.last.avatarUrl,
         'https://avatars.githubusercontent.com/u/123',
